@@ -6,8 +6,10 @@ import (
 	"compress/zlib"
 	"encoding/base64"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -294,5 +296,36 @@ func TestPlannerFolder(t *testing.T) {
 	}
 	if _, err := a.do(request{Action: "import", Link: string(readFile(t, "pob2-witch.txt"))}); err != nil || a.S.Build.URL != "" || !a.S.Build.Finished {
 		t.Error("a pasted code", err)
+	}
+}
+
+// TestDocs finds what is easily forgotten in a new version.
+func TestDocs(t *testing.T) {
+	text := func(name string) string {
+		raw, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	readme, page := text("README.md"), text(filepath.Join("web", "index.html"))
+	if _, news, _ := strings.Cut(text("CHANGELOG.md"), "\n## "); !strings.HasPrefix(news, version+"\n") {
+		t.Error("CHANGELOG.md doesn't start with version", version)
+	}
+	for _, s := range codeSites {
+		u, _ := url.Parse(s.raw)
+		if !strings.Contains(readme, u.Host) {
+			t.Error("README.md doesn't name", u.Host)
+		}
+	}
+	for _, m := range regexp.MustCompile(`exile-coach/main/(docs/[\w-]+\.png)`).FindAllStringSubmatch(readme, -1) {
+		if _, err := os.Stat(m[1]); err != nil {
+			t.Error("README.md shows a missing picture:", m[1])
+		}
+	}
+	for _, name := range []string{"mobalytics.gg", "pobb.in", ".build", "Path of Building 2"} {
+		if !strings.Contains(page, name) || !strings.Contains(readme, name) {
+			t.Error("the app and README.md must both name", name)
+		}
 	}
 }

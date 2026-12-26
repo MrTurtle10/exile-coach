@@ -2,7 +2,7 @@
 
 A free build coach for Path of Exile 2 on Windows. It sits next to your game, follows the build guide you picked, and tells you what to do next.
 
-**[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
+**[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Guides](#guides-it-can-load) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Your skills and their gem levels">
 
@@ -11,6 +11,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 ## What it does
 Path of Exile 2 has a huge passive tree, many gems and items full of stats. A build guide helps, but you keep switching between the game and a web page, and the guide can't see your character. Exile Coach reads the guide once, follows your progress through the game's own log, and answers the questions you have while you play:
 
+- **Which guides work?** A Mobalytics or pobb.in link, a Path of Building 2 code, or a `.build` file. See [Guides it can load](#guides-it-can-load).
 - **What do I do next?** The next passive point, gem and upgrade, in one list.
 - **Is this item better than mine?** Point at it and press a key. You get a clear answer, with the change in damage.
 - **Where do I go?** In each new campaign area: how to find your way, where the bosses are and which loot is worth finding.
@@ -62,6 +63,8 @@ The pictures show a made-up character and guide.
 | A **pobb.in** link | Paste the link. |
 | A code link from **poe.ninja** or **maxroll.gg** (`/poe2/pob/...`) | Paste the link. These sites may refuse apps. Then copy the code on the site and paste that. |
 | A `.build` file for the game's **Build Planner** | Pick it from the list if it is in the game's Build Planner folder, or choose the file. |
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/guide.png" width="270" alt="The first start: paste a guide link or code, or pick a file">
 
 Guides with a part for each act or level help most while you level. In Path of Building, the app reads each tree as one part, and sorts them by an act or level in their titles, such as "Act 2" or "Level 30". It warns you when a code was made for an older version of the game.
 
