@@ -15,6 +15,8 @@ type GemReport struct {
 	Text                  string
 	Setup                 []string // what to do with it
 	Key                   string   `json:"key"` // the tick box F7 marks
+	Gear                  bool     // the skill comes with something you wear
+	Other                 bool     // a skill the guide doesn't use, that you may use all the same
 }
 
 type copiedGem struct {
@@ -155,14 +157,17 @@ func (a *App) checkGem(g *copiedGem) error {
 	if g.uncut != "" {
 		a.gem = a.judgeUncut(g, i)
 	} else {
-		if g.worn && len(usesOf(a.S.Build.Stages[i], func(n string) bool { return n == g.name })) > 0 && hasLevels(g.name) {
+		if g.worn && hasLevels(g.name) {
 			a.S.Gems[g.name] = true
 		}
 		a.gem = a.judgeGem(g, i)
-		if own, top := g.ownLevel(), gemCap(a.level()); own > 0 && hasLevels(g.name) && top > 0 {
+		if from, ok := a.granted()[g.name]; ok {
+			a.judgeGranted(g, from)
+		} else if own, top := g.ownLevel(), gemCap(a.level()); own > 0 && hasLevels(g.name) && top > 0 {
 			a.noteGemLevel(g.name, own)
 			a.noteGemBonus(g.name, g.written-own)
 			a.judgeGemLevel(g, own, top)
+			a.gem.Other = !a.S.Gems[g.name] && (a.gem.Verdict == "Skip" || a.gem.Verdict == "Done with it")
 		}
 	}
 	a.alert("equip", a.gem.Verdict+": "+a.gem.Name, a.gem.Reason, true)

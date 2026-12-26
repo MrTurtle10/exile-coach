@@ -27,7 +27,7 @@ import (
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.2"
+	version     = "4.3"
 	address     = "127.0.0.1:47613"
 )
 
@@ -621,6 +621,7 @@ func (a *App) view() obj {
 	}
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()
+	v["extra"] = a.extraSkills(s)
 	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes)}
 	v["stages"], v["stage"], v["stageTitle"] = titles, i, s.Title
 	v["next"], v["next1"], v["next2"], v["nextAsc"] = a.points(a.next(mainPts, 3), false), a.points(a.nextHere(s.Set1), true), a.points(a.nextHere(s.Set2), true), a.points(a.nextAscend(), false)

@@ -163,6 +163,7 @@ func (a *App) clash(one, two Item) bool {
 
 // wear saves an item in a slot and remembers how things were, for Undo.
 func (a *App) wear(slot string, it Item) {
+	defer a.forgetGranted(a.granted())
 	p := &placement{Slot: slot, Name: it.Name, Rarity: it.Rarity, before: maps.Clone(a.S.Worn)}
 	for _, s := range slotsFor(it) {
 		if s != slot && s != "Extra ring" {
@@ -326,6 +327,7 @@ func (a *App) undo() {
 }
 
 func (a *App) takeOff(slot string) {
+	defer a.forgetGranted(a.granted())
 	delete(a.S.Worn, slot)
 	delete(a.scanned, slot)
 	a.placed = nil

@@ -76,3 +76,39 @@ func TestOldGemLevels(t *testing.T) {
 		t.Error("a level read from the game is gone", b.S.GemLevels)
 	}
 }
+
+func TestExtraSkills(t *testing.T) {
+	a, _ := realApp(t, "10")
+	wand := func(level string) {
+		t.Helper()
+		if _, err := a.check(item("Wands", "Normal", "Withered Wand", "Grants Skill: Level "+level+" Chaos Bolt")); err != nil {
+			t.Fatal(err)
+		}
+		a.use()
+	}
+	extra := func() []extraSkill { return a.extraSkills(a.S.Build.Stages[a.stageIndex()]) }
+	wand("3")
+	if x := extra(); len(x) != 1 || x[0].Name != "Chaos Bolt" || !x[0].Gear || x[0].Level != 0 {
+		t.Fatalf("%+v", x)
+	}
+	a.check(item("Skill Gems", "Gem", "Chaos Bolt", "Level: 4", "+1 Level from Global Modifiers"))
+	if x := extra(); a.gem.Verdict != "You have it" || !a.gem.Gear || x[0].Level != 3 || x[0].Bonus != 1 {
+		t.Errorf("%+v %+v", a.gem, x)
+	}
+	wand("5")
+	if x := extra(); x[0].Level != 0 {
+		t.Errorf("the level of the old wand is still there: %+v", x)
+	}
+	a.check(item("Skill Gems", "Gem", "Fireball", "Level: 4"))
+	if !a.gem.Other || len(extra()) != 1 {
+		t.Errorf("%+v", a.gem)
+	}
+	a.S.Gems["Fireball"] = true
+	if x := extra(); len(x) != 2 || x[1].Name != "Fireball" || x[1].Gear {
+		t.Errorf("%+v", x)
+	}
+	a.check(item("Skill Gems", "Gem", "Spark", "Level: 2", "--------", "Skills can be managed in the Skills Panel."))
+	if len(extra()) != 3 {
+		t.Errorf("a gem from the Skills window isn't listed: %+v", extra())
+	}
+}

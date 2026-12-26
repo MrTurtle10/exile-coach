@@ -120,12 +120,13 @@ func (a *App) gemLevels() obj {
 	if level == 0 || len(order) == 0 {
 		return nil
 	}
-	top := gemCap(level)
+	top, gear := gemCap(level), a.granted()
 	list := []levelRow{}
 	for _, n := range order {
 		x := levelRow{Name: n, Level: a.S.GemLevels[a.S.Hero][n], Bonus: a.S.GemBonus[a.S.Hero][n], Have: a.S.Gems[n]}
 		x.Have = x.Have || x.Level > 0
-		x.Behind = x.Level > 0 && x.Level < top
+		_, fixed := gear[n]
+		x.Behind = x.Level > 0 && x.Level < top && !fixed
 		if g, ok := a.sums.raises[n]; ok && x.Behind && a.counted() {
 			x.Gain = &g
 		}
@@ -155,7 +156,11 @@ func raised(char obj, name string, level int) obj {
 // levelNext picks the gem to raise to level n: the first in the guide's order that you have and that is lower.
 func (a *App) levelNext(n int, kind string) string {
 	order, _ := a.levelOrder()
+	gear := a.granted()
 	for _, name := range order {
+		if _, fixed := gear[name]; fixed {
+			continue
+		}
 		have := a.S.GemLevels[a.S.Hero][name]
 		if gemKinds[name].Kind == kind && (a.S.Gems[name] || have > 0) && have < n {
 			return name
