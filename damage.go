@@ -295,12 +295,28 @@ func charKey(char obj, more []string) string {
 	return string(b) + strings.Join(more, ",")
 }
 
+// useNumbers turns the calculator on or off. Without it, only the guide judges an item.
+func (a *App) useNumbers(on bool) {
+	a.S.NoNumbers = !on
+	a.sums.engine.off.Store(!on)
+	if on {
+		a.count()
+		return
+	}
+	a.sums.forget()
+	a.sums.problem, a.sums.failed = "", ""
+	if r := a.last; r != nil && r.counted != "" {
+		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false
+	}
+	go a.sums.engine.Stop() // it waits for the question it's working on
+}
+
 // countItem compares the item checked last with the one you wear. It does so again when your character has changed.
 func (a *App) countItem() {
 	a.mu.Lock()
 	r := a.last
 	char, assumed := a.character()
-	if r == nil || r.same || r.slotKey == "" || char == nil || len(slotsFor(r.Item)) == 0 {
+	if a.S.NoNumbers || r == nil || r.same || r.slotKey == "" || char == nil || len(slotsFor(r.Item)) == 0 {
 		a.mu.Unlock()
 		return
 	}
@@ -327,8 +343,13 @@ func (a *App) countItem() {
 	err := engine.askInto(question, &got)
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if r.counted != key { // the calculator was turned off meanwhile
+		return
+	}
 	r.Counting = false
-	if err != nil {
+	if errors.Is(err, errOff) {
+		r.counted = ""
+	} else if err != nil {
 		r.Watch = []string{"I couldn't work out its damage. " + sentence(err)}
 	} else {
 		r.Damage = changes(got.Before, got.After, order, 3)
@@ -379,7 +400,7 @@ func (a *App) countAll() {
 	if char == nil {
 		a.sums.forget()
 	}
-	if !a.sums.wanted || char == nil || key == a.sums.key || key == a.sums.failed && time.Since(a.sums.at) < time.Minute {
+	if a.S.NoNumbers || !a.sums.wanted || char == nil || key == a.sums.key || key == a.sums.failed && time.Since(a.sums.at) < time.Minute {
 		a.mu.Unlock()
 		return
 	}
@@ -492,7 +513,10 @@ func (a *App) countAll() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.sums.busy, a.sums.problem = false, ""
-	if err != nil {
+	if errors.Is(err, errOff) {
+		a.sums.forget()
+		a.count() // it may be on again by now
+	} else if err != nil {
 		a.sums.forget()
 		a.sums.problem, a.sums.failed, a.sums.at = sentence(err), key, time.Now()
 	} else if a.sums.key == key {
@@ -701,7 +725,7 @@ func weigh(r *ItemReport, before, after Sums, order []string, x sure) {
 // numbersView is what the page gets to know.
 func (a *App) numbersView() obj {
 	v := obj{"busy": a.sums.busy, "problem": a.sums.problem, "sums": nil}
-	if a.who() == "" {
+	if a.who() == "" || a.S.NoNumbers {
 		return obj{"busy": false, "problem": "", "sums": nil}
 	}
 	if a.counted() {

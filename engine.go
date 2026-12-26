@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -35,8 +36,9 @@ func isEngine() bool { return len(os.Args) == 2 && os.Args[1] == engineFlag }
 // It starts with the first question and stops when nobody asked anything for a while. When the app
 // ends in any way, the calculator ends too.
 type Engine struct {
-	mu        sync.Mutex // one question at a time
-	dir       string     // the app's data folder
+	mu        sync.Mutex  // one question at a time
+	off       atomic.Bool // the player turned it off, so nothing starts it
+	dir       string      // the app's data folder
 	run       *engineRun
 	last      int // the last question's id
 	used      time.Time
@@ -61,6 +63,8 @@ type engineSays string
 
 func (e engineSays) Error() string { return string(e) }
 
+var errOff = errors.New("the damage calculator is turned off")
+
 var errStopped = errors.New("the damage calculator stopped unexpectedly")
 
 func newEngine(dir string) *Engine {
@@ -72,6 +76,9 @@ func newEngine(dir string) *Engine {
 func (e *Engine) Ask(question map[string]any, wait time.Duration) (json.RawMessage, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.off.Load() {
+		return nil, errOff
+	}
 	if err := e.start(); err != nil {
 		return nil, err
 	}

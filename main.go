@@ -51,6 +51,7 @@ type Saved struct {
 	Mini      bool
 	OneKey    bool // F6 and F7 press Ctrl+C too
 	Tuck      bool // hide the window while another program is in front of the game
+	NoNumbers bool // the damage calculator stays off
 	Started   bool // the getting-started list is done or dismissed
 	Snap      *Snapshot
 	Cleared   bool // the log was cleared while following this character, so it no longer holds the whole story
@@ -159,6 +160,7 @@ func newApp(dir string) *App {
 	}
 	a.S.Version = version
 	a.sums = counter{engine: newEngine(dir), wake: make(chan bool, 1)}
+	a.sums.engine.off.Store(a.S.NoNumbers)
 	a.fill()
 	if !a.S.GemsRead {
 		a.S.GemsRead, a.S.GemLevels, a.S.GemBonus = true, nil, nil
@@ -600,7 +602,7 @@ func (a *App) view() obj {
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -1050,6 +1052,8 @@ func (a *App) do(r request) (any, error) {
 		}
 	case "onekey":
 		a.S.OneKey = r.On
+	case "calculator":
+		a.useNumbers(r.On)
 	case "tuck":
 		if a.S.Tuck = r.On; !r.On && !a.hidden {
 			showWindow(true)

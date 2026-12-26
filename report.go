@@ -73,8 +73,8 @@ func (a *App) report(browser, page string) string {
 	}
 	b := &strings.Builder{}
 	fmt.Fprintf(b, "Exile Coach %s\n%s\nBrowser: %s\n", version, systemName(), browser)
-	fmt.Fprintf(b, "Settings: one-key checks %s, voice %s, on top %s, tuck away %s, mini %s, text %s, window %d%% solid\n",
-		yes(a.S.OneKey), yes(a.S.Voice), yes(a.S.OnTop), yes(a.S.Tuck), yes(a.S.Mini), size, solid)
+	fmt.Fprintf(b, "Settings: one-key checks %s, voice %s, on top %s, tuck away %s, calculator %s, mini %s, text %s, window %d%% solid\n",
+		yes(a.S.OneKey), yes(a.S.Voice), yes(a.S.OnTop), yes(a.S.Tuck), yes(!a.S.NoNumbers), yes(a.S.Mini), size, solid)
 	fmt.Fprintf(b, "Keys: %s\n", strings.Join(a.keys(), ", "))
 	guide := "none"
 	if a.S.Build != nil {

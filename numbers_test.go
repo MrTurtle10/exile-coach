@@ -348,6 +348,33 @@ func TestNumbersFit(t *testing.T) {
 	if look(); wrong != "" {
 		t.Error(wrong)
 	}
+	act(request{Action: "calculator"}) // off
+	act(request{Action: "item", Text: "Item Class: Rings\nRarity: Magic\nIron Ring\n--------\nItem Level: 10\n--------\n+8 to maximum Life\n"})
+	time.Sleep(200 * time.Millisecond)
+	a.mu.Lock()
+	if a.counted() || a.sums.busy || a.last.Damage != nil || a.last.Counting || a.numbersView()["sums"] != nil {
+		t.Errorf("turned off, it still counts: %+v", a.last)
+	}
+	a.mu.Unlock()
+	a.sums.engine.mu.Lock()
+	if a.sums.engine.run != nil {
+		t.Error("turned off, the calculator still runs")
+	}
+	a.sums.engine.mu.Unlock()
+	if _, err := a.exportCode(); err == nil {
+		t.Error("turned off, it still answers")
+	}
+	act(request{Action: "calculator", On: true})
+	act(request{Action: "calculator"})
+	act(request{Action: "calculator", On: true})
+	for try := 0; !calm(); try++ {
+		if time.Sleep(20 * time.Millisecond); try > 500 {
+			t.Fatalf("turned on again, it never finished: %+v", a.sums.problem)
+		}
+	}
+	if look(); wrong != "" {
+		t.Error(wrong)
+	}
 	if seen == 0 || items == 0 || slowest > time.Second {
 		t.Errorf("%d totals and %d items seen. The slowest look took %v", seen, items, slowest)
 	}

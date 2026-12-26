@@ -4,6 +4,7 @@ The release workflow puts the lines of a version into `update.json`, and the app
 
 ## 4.6
 
+- A switch in Setup to turn the damage calculator off, for slower PCs
 - The notice that this app isn't affiliated with Grinding Gear Games is now always visible at the bottom of the window
 
 ## 4.5

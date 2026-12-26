@@ -123,7 +123,7 @@ The app reads the game's log. If it can't find it, paste the path in Setup. It e
 Use Mini, make the window see-through in Setup, or turn on **Hide when I switch to another program**. If clicks go through the window and you want it back, press F9.
 
 ### It's heavy on my PC
-The damage calculator uses about 400 MB of memory while it works. It starts only when a number is needed and closes after two minutes without use.
+The damage calculator uses about 400 MB of memory while it works. It starts only when a number is needed and closes after two minutes without use. You can turn it off in Setup with **Damage calculator**. Items are then judged by their stats only.
 
 ### I found a mistake
 [Open an issue](https://github.com/MrTurtle10/exile-coach/issues/new/choose). **Copy a problem report** in Setup, under **About Exile Coach**, gives you the details to paste. It holds no names, notes or chat, and the app sends it nowhere.
