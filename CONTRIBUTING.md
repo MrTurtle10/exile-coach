@@ -22,16 +22,40 @@ go vet .
 go test .
 ```
 
+To build the app, use this on Windows. On Linux and macOS, put `GOOS=windows GOARCH=amd64` in front.
+
+```
+go build -trimpath -ldflags "-H=windowsgui -s -w" -o ExileCoach.exe .
+```
+
 Tests run on Linux, macOS and Windows. Hotkeys and the window are in `win_windows.go` and need a try on real Windows.
 
 ## Where things are
-- `tracker.go`: reads the log. `importer.go`: reads a guide page
-- `stats.go`, `items.go`, `priorities.go`: rate gear. `gems.go`, `gemlevels.go`: gems. `maps.go`: waystones
-- `planner.go`: the Build Planner file. `trade.go`: trade searches
+- `main.go`: starts the app and answers the page. `tracker.go`: reads the log. `importer.go`: reads a guide page
+- `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`: waystones
+- `route.go`: where to go and the hints for new areas. `tree.go`: the passive tree. `journal.go`, `diary.go`: the Journal
+- `engine.go`, `damage.go`, `engine/`: the damage calculator
+- `planner.go`: the Build Planner file. `trade.go`: trade searches. `update.go`: updates from the app's folder
 - `web/index.html`: the whole page
 - `data/`: made by the scripts in `tools/`, except `rewards.json`, which is kept by hand
 
+## The damage calculator
+It is Path of Building 2's own code, packed in `data/engine.zip`. The app starts it as a second process with `-engine`, and it never goes online. After a change in `engine/`, or to use a newer Path of Building, pack it again with a copy of [its repository](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2):
+
+```
+python3 -I tools/build_engine.py <Path of Building folder> .
+python3 tools/engine_check/test.py <Path of Building folder>/src
+```
+
+The second line compares the results with Path of Building and needs the Python package `lupa`. Outside Windows, `EC_LUA="python3 luarun.py" go test -run RealEngine .` uses a Lua runner of your own.
+
+## After a game patch
+Run the `build_*.py` scripts in `tools/` again. The start of each one says how. The area texts in `build_route.py` and `build_guide.py` are written by hand, so check those against the patch notes.
+
+## Prepared build files
+A `*.coach.json` file next to the app loads by itself, or shows up as a choice if there are several. `tools/make_example.py` makes the one the tests use.
+
 ## Release
-1. Change `version` in `main.go` and add a section to `CHANGELOG.md`.
-2. Push a tag such as `v3.2`. It must match `version`.
-3. GitHub Actions tests, builds and publishes the release.
+1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
+2. Publish a release on GitHub with a new tag such as `v4.5`, or push that tag. It must match `version`.
+3. GitHub Actions runs the tests, builds the app and adds the files to the release.
