@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.7"
+	version     = "4.8"
 	address     = "127.0.0.1:47613"
 )
 
@@ -65,6 +65,9 @@ type Saved struct {
 	League    string                    // where the player trades. Empty means the current league
 	Planner   map[string]planned        // the Build Planner files the app saved, by file name
 	Keys      []string                  // the keys for the four jobs, see keys.go. Empty means the usual ones
+	GainsRead bool                      // the log was read for permanent rewards
+	Guess     string                    // a character the app picked by itself, until you say it's yours
+	NotMe     []string                  // names that belong to other players
 	TextSize  string                    // small, large, or empty for normal
 }
 
@@ -100,11 +103,13 @@ type App struct {
 	plain             map[string]bool // points taken normally, not in a weapon set
 	tracking          bool
 	endgame           bool
-	hidden            bool   // the player hid the window with F9
-	tucked            bool   // the window is hidden because another program is in front
-	kept              bool   // F9 brought the window back over another program, so it stays until the player is in the game again
-	lastArea          string // the last area in the log, whoever was playing
-	newHero           string // a character that looks like the player's new one
+	hidden            bool            // the player hid the window with F9
+	tucked            bool            // the window is hidden because another program is in front
+	kept              bool            // F9 brought the window back over another program, so it stays until the player is in the game again
+	lastArea          string          // the last area in the log, whoever was playing
+	newHero           string          // a character that may be the player's new one
+	others            map[string]bool // players who joined your area, so they aren't you
+	gained            map[string]bool // the rewards ticked from the log since it was read from the start
 	areaLevel, lastID int
 	run               Run
 	diary             *Diary
@@ -188,6 +193,7 @@ func (a *App) reset() {
 	a.act, a.seq, a.offset, a.area, a.tracking = 1, 0, 0, "", false
 	a.areaLevel, a.endgame, a.lastArea, a.newHero = 0, false, "", ""
 	a.run, a.diary = Run{}, &Diary{}
+	a.others, a.gained = map[string]bool{}, map[string]bool{}
 }
 
 func (a *App) snapshot() *Snapshot {
@@ -234,6 +240,12 @@ func (a *App) restore() bool {
 
 // start catches up with whatever the game logged while the app was closed.
 func (a *App) start() {
+	if _, err := os.Stat(a.S.LogPath); err == nil && !a.S.GainsRead && !a.S.Cleared && a.S.Snap != nil && a.S.Snap.Log == a.S.LogPath {
+		a.S.GainsRead = true
+		a.replay() // versions before 4.8 passed over the rewards in the log
+		return
+	}
+	a.S.GainsRead = true
 	if !a.restore() {
 		a.replay()
 		return
@@ -363,9 +375,13 @@ func (a *App) replay() {
 	}
 	if a.S.Hero == "" {
 		a.follow(a.guessHero(ev))
+		a.S.Guess = a.S.Hero
 	}
 	for _, e := range ev {
 		a.apply(e, false)
+	}
+	if len(a.heroes) == 1 {
+		a.S.Guess = "" // there is nobody else it could be
 	}
 	a.offset = off
 }
@@ -374,7 +390,7 @@ func (a *App) replay() {
 func (a *App) guessHero(ev []event) string {
 	name := ""
 	for _, e := range ev {
-		if b := a.S.Build; e.kind == "level" && b != nil && b.plays(e.b) {
+		if b := a.S.Build; e.kind == "level" && b != nil && b.plays(e.b) && !contains(a.S.NotMe, e.a) {
 			name = e.a
 		}
 	}
@@ -539,7 +555,8 @@ func (a *App) poll() {
 				for _, e := range ev {
 					if a.S.Hero == "" {
 						if a.follow(a.guessHero([]event{e})); a.S.Hero != "" {
-							a.alert("info", "Following "+a.S.Hero, "If that isn't you, change it in Setup.", true)
+							a.S.Guess = a.S.Hero
+							a.alert("info", "Following "+a.S.Hero, "If that isn't you, say so in the Now tab.", true)
 						}
 					}
 					a.apply(e, !fresh)
@@ -611,7 +628,7 @@ func (a *App) view() obj {
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -632,8 +649,9 @@ func (a *App) view() obj {
 			sup = append(sup, obj{"name": n, "text": gemText[n], "key": g.Name + "+" + n, "done": a.S.Gems[g.Name+"+"+n]})
 		}
 		gems = append(gems, obj{"name": g.Name, "set": weaponSet(g.Set), "text": gemText[g.Name], "key": g.Name, "done": a.S.Gems[g.Name], "supports": sup,
-			"kind": gemKinds[g.Name].Kind, "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name)})
+			"kind": gemKinds[g.Name].Kind, "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name), "when": a.gemWhen(g.Name)})
 	}
+	v["laterGems"] = a.laterGems(i)
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()
 	v["extra"] = a.extraSkills(s)
@@ -971,7 +989,16 @@ func (a *App) do(r request) (any, error) {
 	case "stage":
 		a.S.Stage = r.Value
 		a.refresh() // another stage judges the item on screen in its own way
+	case "itsme":
+		a.S.Guess = ""
+	case "notme": // the character the app picked is somebody else's
+		if a.S.Hero != "" {
+			a.S.NotMe, a.S.Hero, a.S.Guess = append(a.S.NotMe, a.S.Hero), "", ""
+			a.replay()
+		}
 	case "hero":
+		a.S.Guess = ""
+		a.S.NotMe = slices.DeleteFunc(a.S.NotMe, func(n string) bool { return n == r.Text })
 		if r.Text != a.S.Hero && r.Text != "" {
 			a.switchHero(r.Text)
 			a.replay()
@@ -1066,6 +1093,9 @@ func (a *App) do(r request) (any, error) {
 	case "undo":
 		a.undo()
 	case "resume":
+		if a.newHero != "" && len(a.S.NotMe) < 200 {
+			a.S.NotMe = append(a.S.NotMe, a.newHero)
+		}
 		a.tracking, a.newHero = true, ""
 	case "quest":
 		if r.On {

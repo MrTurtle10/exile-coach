@@ -16,6 +16,7 @@ import (
 
 type event struct {
 	kind, a, b string // level: name, class. passive: id, name. area: id, seed. death: name.
+	// gain: who, what they got for good. joined: name of another player.
 	// focus: the game window came to the front (n is 1) or went to the back. trade, whisper: sender, text
 	n       int
 	at, end int64 // when it was logged, and where its line ends in the file
@@ -31,12 +32,16 @@ var (
 	focusRe   = regexp.MustCompile(`\] \[WINDOW\] (Lost|Gained) focus\s*$`)
 	tradeRe   = regexp.MustCompile(`\] : Trade accepted\.\s*$`)
 	whisperRe = regexp.MustCompile(`^[^\[]*\[INFO Client \d+\] @From (?:<[^>]*> )?([^\s:]+): (.*would like to buy your .*?)\s*$`)
+	gainRe    = regexp.MustCompile(`^[^\[]*\[INFO Client \d+\] : (.+?) (?:has received|have received|gained) (.+?)\.\s*$`)
+	joinedRe  = regexp.MustCompile(`^[^\[]*\[INFO Client \d+\] : (\S+) has joined the area\.\s*$`)
+	markupRe  = regexp.MustCompile(`\[(?:[^\[\]|]*\|)?([^\[\]|]*)\]`) // [Resistances|Cold Resistance] shows as Cold Resistance
 	chatRe    = regexp.MustCompile(`\[INFO Client \d+\] (?:[#@$%&]|<|[^\s:]+: )`)
 )
 
 // telling holds a piece of every line that parseLine knows.
 var telling = [][]byte{[]byte("is now level"), []byte("allocated passive"), []byte("Generating level"), []byte("been refunded"),
-	[]byte("has been slain"), []byte("[WINDOW] "), []byte("Trade accepted"), []byte("@From ")}
+	[]byte("has been slain"), []byte("[WINDOW] "), []byte("Trade accepted"), []byte("@From "),
+	[]byte(" received "), []byte(" gained "), []byte("has joined the area")}
 
 // parseLine picks out the few log lines the coach uses. Chat lines are ignored, so nobody can fake an event.
 func parseLine(line []byte) (event, bool) {
@@ -70,6 +75,12 @@ func parseLine(line []byte) (event, bool) {
 	}
 	if m := focusRe.FindStringSubmatch(s); m != nil {
 		return event{kind: "focus", n: map[string]int{"Gained": 1}[m[1]]}, true
+	}
+	if m := gainRe.FindStringSubmatch(s); m != nil {
+		return event{kind: "gain", a: m[1], b: markupRe.ReplaceAllString(m[2], "$1")}, true
+	}
+	if m := joinedRe.FindStringSubmatch(s); m != nil {
+		return event{kind: "joined", a: m[1]}, true
 	}
 	if tradeRe.MatchString(s) {
 		return event{kind: "trade"}, true
@@ -209,10 +220,20 @@ func (a *App) apply(e event, live bool) {
 		if live {
 			a.alert("info", e.a+" wants to buy something", e.b, true)
 		}
+	case "gain":
+		if a.tracking && (e.a == "You" || e.a == a.S.Hero) {
+			a.onGain(e.b, live)
+		}
+	case "joined":
+		a.others[e.a] = true
+		if a.newHero == e.a {
+			a.tracking, a.newHero = true, ""
+		}
 	case "level":
 		a.seq++
 		h := a.heroes[e.a]
-		if h == nil {
+		fresh := h == nil
+		if fresh {
 			h = &Hero{Name: e.a}
 			a.heroes[e.a] = h
 		}
@@ -220,12 +241,18 @@ func (a *App) apply(e event, live bool) {
 		again := e.n < h.Level // levels never go down, so this is a new character with an old name
 		h.Class, h.Level, h.Seen = e.b, e.n, a.seq
 		if e.a != a.S.Hero {
+			if a.S.Hero == "" || a.others[e.a] || contains(a.S.NotMe, e.a) {
+				return
+			}
 			// A friend can reach level 2 as well. Only a level 2 in the first area looks like your own new character.
-			if e.n == 2 && a.lastArea == "G1_1" && a.S.Hero != "" {
+			// For any other new name the app only asks, and goes on following you.
+			if e.n == 2 && a.lastArea == "G1_1" {
 				a.newHero = e.a
 				if me := a.heroes[a.S.Hero]; me != nil && me.Level > 3 {
 					a.tracking = false
 				}
+			} else if live && fresh && a.tracking {
+				a.newHero = e.a
 			}
 			return
 		}
@@ -235,6 +262,11 @@ func (a *App) apply(e event, live bool) {
 			if live {
 				a.forget()
 			}
+			for key := range a.gained { // those were the old character's
+				delete(a.S.Visited, key)
+				delete(a.S.Visited, "log|"+key)
+			}
+			clear(a.gained)
 		}
 		if live {
 			a.onLevel(e.n)
@@ -606,6 +638,71 @@ func (a *App) onStage(before int) {
 		text += " When your gear is ready, pick " + b.Stages[i+1].Title + " at the top of the window."
 	}
 	a.alert("stage", "New stage: "+b.Stages[i].Title, text, true)
+}
+
+// onGain ticks a permanent reward when the game logs it. The log gives only the text, so the area tells which one it was.
+// Each is ticked once: if you untick it, it stays that way.
+func (a *App) onGain(text string, live bool) {
+	q, unsure := a.rewardFor(text)
+	if q == nil {
+		if unsure && live {
+			a.alert("info", "Reward: "+text, "I can't tell which one this was. Tick it under Permanent rewards in the Journal.", false)
+		}
+		return
+	}
+	key := q.key()
+	if a.S.Visited["log|"+key] {
+		return
+	}
+	a.S.Visited[key], a.S.Visited["log|"+key], a.gained[key] = true, true, true
+	if live {
+		a.alert("info", "Reward ticked: "+text, q.Name+", "+q.Area, false)
+	}
+}
+
+func plainReward(s string) string {
+	return strings.ReplaceAll(strings.ToLower(s), "two ", "2 ")
+}
+
+// rewardFor finds the reward behind a text such as "+30 to Spirit". When more than one fits, unsure is true.
+func (a *App) rewardFor(text string) (found *Quest, unsure bool) {
+	if a.S.Build == nil {
+		return nil, false
+	}
+	text = plainReward(text)
+	ar := areas[a.area]
+	act := fmt.Sprintf("Act %d", ar.Act)
+	been := func(q Quest) bool { return q.Area == ar.Name || a.S.Visited[a.S.Hero+"|"+q.Area] }
+	known := false
+	var fit, near, pick []Quest
+	for _, q := range a.S.Build.quests() {
+		done, own := a.S.Visited[q.key()], plainReward(q.Reward)
+		if strings.Contains(own, text) {
+			known = true
+			if q.Area == ar.Name && q.Act == act {
+				if done { // a second line for the same reward, or you ticked it yourself
+					return nil, false
+				}
+				return &q, false
+			}
+			if !done && been(q) {
+				if fit = append(fit, q); q.Act == act {
+					near = append(near, q)
+				}
+			}
+		} else if !done && been(q) && strings.HasPrefix(own, "pick ") {
+			pick = append(pick, q)
+		}
+	}
+	switch {
+	case len(near) == 1:
+		return &near[0], false
+	case len(fit) == 1:
+		return &fit[0], false
+	case !known && len(pick) == 1 && strings.Contains(text, "% "): // you chose one of several, so the text can be any of them
+		return &pick[0], false
+	}
+	return nil, len(fit) > 1
 }
 
 // questsHere lists the permanent rewards in the area you're in.

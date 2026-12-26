@@ -2,6 +2,14 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.8
+
+- Permanent rewards tick themselves when the game logs them
+- Buttons in Mini for the next point, step, reward or gem, so you don't have to expand it
+- Gems to get are sorted into now, later this act and after this act
+- "Is this you?" when a new character shows up, with one click to answer
+- Setup shows what stays on your PC and what goes online
+
 ## 4.7
 
 - Load almost any build: paste a Path of Building 2 code or a pobb.in link, or open a .build file

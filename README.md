@@ -37,7 +37,7 @@ Your path on the passive tree, a waystone check and the Journal:
 
 Mini, the small overlay for while you fight:
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/mini.png" width="360" alt="The small overlay with the next point and the way through the area">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/mini.png" width="360" alt="The small overlay with the next point, the way through the area and a button to tick each step">
 
 The pictures show a made-up character and guide.
 
@@ -50,7 +50,7 @@ The pictures show a made-up character and guide.
 1. Download `ExileCoach-X.Y.zip` from [Releases](https://github.com/MrTurtle10/exile-coach/releases/latest) and unpack it into a new folder of its own, not in Downloads.
 2. Run `ExileCoach-X.Y.exe`. [Windows may warn you](#windows-warns-me) the first time.
 3. Choose a guide: paste its link or code and press **Load**, or pick a file. See [Guides it can load](#guides-it-can-load). If you are new to the game, take a levelling guide from mobalytics.gg.
-4. Choose your character. If it isn't in the list, level up once.
+4. Choose your character. If it isn't in the list, level up once. When a new name shows up later, the app asks if it is you.
 5. Turn on **One-key checks** in Setup if you want to check items with a single key.
 6. In the Gear tab, press **Save all my gear** and point at each piece you wear. The game doesn't say what you wear, so the app needs this once to compare items.
 
@@ -86,11 +86,11 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 ## What you get
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom.
-- **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need.
+- **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it.
 - **Gear:** your last item check, what you wear, your weakest slot, your damage and resistances, and the stats that help you most right now.
-- **Journal:** your notes, times, deaths, maps and permanent rewards.
+- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them. If the app can't tell which quest a reward was for, it asks you to tick it.
 
-The buttons at the top right open search, **Mini** (a small overlay) and Setup.
+The buttons at the top right open search, **Mini** (a small overlay with a button to tick each step) and Setup.
 
 ### Checking items
 F6 shows the new item next to yours with a clear answer, what it does to your damage and how well you survive, and each stat that is better or worse. Stats that matter most, such as skill levels, damage and life, count for far more than minor ones.
@@ -148,9 +148,9 @@ The damage calculator uses about 400 MB of memory while it works. It starts only
 The app doesn't look for updates online. Download the new `ExileCoach-X.Y.exe` and `update.json` from [Releases](https://github.com/MrTurtle10/exile-coach/releases/latest) and put both in the app's folder. The app checks the file, then offers **Update now**. Your progress stays, and older versions go to the Recycle Bin. The check finds damaged files but doesn't prove who made them, so take both files only from this page.
 
 ## Privacy
-There are no accounts and no tracking.
+There are no accounts and no tracking. In Setup, green labels mark what stays on your PC and gold ones what goes online.
 
-- **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, trades and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
+- **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, permanent rewards, trades, who joins your area and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
 - **It looks for saved guides:** `.html` files next to the app until a guide is loaded, and new ones in Downloads, Desktop and Documents for up to 30 minutes after you ask to load a link.
 - **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it.
 - **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.

@@ -63,6 +63,45 @@ func opensAt(name string) int {
 	return 1
 }
 
+// gemWhen says when you can have a gem: now, later in this act, or after it.
+func (a *App) gemWhen(name string) string {
+	end := topLevel
+	if !a.endgame {
+		end = int(stageEnd(Stage{Act: max(a.act, 1)}))
+	}
+	switch opens := opensAt(name); {
+	case opens <= a.level():
+		return "now"
+	case opens <= end:
+		return "act"
+	}
+	return "later"
+}
+
+type laterGem struct{ Name, Tint, Text, Part string }
+
+// laterGems lists the skills that only later parts of the guide use. It stays empty when you picked a part yourself,
+// because that part may be one of several setups.
+func (a *App) laterGems(i int) []laterGem {
+	out := []laterGem{}
+	if a.S.Stage >= 0 {
+		return out
+	}
+	seen := map[string]bool{}
+	for _, g := range a.S.Build.Stages[i].Gems {
+		seen[g.Name] = true
+	}
+	for _, s := range a.S.Build.Stages[i+1:] {
+		for _, g := range s.Gems {
+			if !seen[g.Name] && !a.S.Gems[g.Name] {
+				seen[g.Name] = true
+				out = append(out, laterGem{g.Name, gemTint(g.Name), gemText[g.Name], s.Title})
+			}
+		}
+	}
+	return out
+}
+
 // gemTint is the kind of damage a gem's picture should be coloured for.
 func gemTint(name string) string {
 	for _, t := range []string{"chaos", "fire", "cold", "lightning", "plant", "physical"} {
