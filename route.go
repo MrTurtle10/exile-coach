@@ -14,6 +14,38 @@ type Leg struct {
 	Next      string
 }
 
+// AreaGuide says how to find your way in an area. The hints come from tools/build_guide.py.
+type AreaGuide struct {
+	Way    string
+	Bosses []struct{ Name, Where, Tip string }
+	Finds  []struct{ Name, Where string }
+}
+
+type areaView struct {
+	AreaGuide
+	New bool // it's the newest area you've been to, so the hints open by themselves
+}
+
+func (a *App) areaGuide() *areaView {
+	g, ok := guides[a.area]
+	if !ok {
+		return nil
+	}
+	return &areaView{g, a.S.Newest[a.S.Hero] == a.area}
+}
+
+// firstVisit remembers an area as the newest one, until you find the next.
+func (a *App) firstVisit() {
+	a.S.Visited[a.S.Hero+"|"+areas[a.area].Name] = true
+	if strings.HasSuffix(a.area, "_town") {
+		return
+	}
+	if a.S.Newest == nil {
+		a.S.Newest = map[string]string{}
+	}
+	a.S.Newest[a.S.Hero] = a.area
+}
+
 type stepView struct {
 	ID, Text string
 	Done     bool

@@ -259,8 +259,8 @@ func (a *App) apply(e event, live bool) {
 		} else if campaignRe.MatchString(e.a) && ar.Act > a.act {
 			a.act = ar.Act
 		}
-		if !live && campaignRe.MatchString(e.a) {
-			a.S.Visited[a.S.Hero+"|"+ar.Name] = true
+		if !live && campaignRe.MatchString(e.a) && !a.visited(e.a) {
+			a.firstVisit()
 		}
 		if live {
 			a.onStage(before)
@@ -303,6 +303,7 @@ func (a *App) forget() {
 	a.placed, a.scanned = nil, nil
 	delete(a.S.GemLevels, a.S.Hero)
 	delete(a.S.GemBonus, a.S.Hero)
+	delete(a.S.Newest, a.S.Hero)
 	a.last, a.before = nil, nil
 	a.sums.forget()
 }
@@ -634,7 +635,7 @@ func (a *App) onArea(ar Area) {
 	if a.S.Visited[key] {
 		return
 	}
-	a.S.Visited[key] = true
+	a.firstVisit()
 	var lines []string
 	for _, q := range a.questsHere() {
 		lines = append(lines, q.Name+" gives "+q.Reward+".")
@@ -642,6 +643,9 @@ func (a *App) onArea(ar Area) {
 	reward := len(lines) > 0
 	if leg != nil && len(leg.Do) > 0 {
 		lines = append([]string{strings.Join(leg.Do, ". ") + "."}, lines...)
+	}
+	if way := guides[a.area].Way; way != "" {
+		lines = append(lines, way)
 	}
 	seen := map[string]bool{}
 	for _, n := range b.Notes {

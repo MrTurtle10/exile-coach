@@ -30,7 +30,7 @@ These are the usual keys. You can pick others in Setup, under **Keys**: F1 to F1
 - **Mini** (top right): shrink to a small overlay. **Expand** brings the window back.
 
 ## The screens
-- **Now:** one card with what to do next: the point to take, where to go, the next gem, your weakest gear and, in town, the search text for shops. Below it: your progress, what's coming up, and a check of whether you're ready to move on. After three deaths in one area it adds one general tip. The log doesn't say what killed you, so the app doesn't guess.
+- **Now:** in a new campaign area, how to find your way, where the bosses are and loot worth finding. Then one card with what to do next: the point to take, where to go, the next gem, your weakest gear and, in town, the search text for shops. Below it: your progress, what's coming up, and a check of whether you're ready to move on. After three deaths in one area it adds one general tip. The log doesn't say what killed you, so the app doesn't guess.
 - **Points:** your path drawn on the passive tree. Drag to move, scroll to zoom, click a point to read it. The full list is below.
 - **Gems:** laid out like the Skills window in the game. Your skills with their sockets, one thing to do next, and the gems still to get. F6 on the big round gem of a skill in the Skills window ticks it and reads its level. The game copies nothing for names, sockets and skills from a weapon, so the app works those levels out from your gear. The level-up plan shows which gem to raise next and how much damage it adds. Every tick has an Undo.
 - **Gear:** the last item you checked, what you wear, your numbers and your best stats.

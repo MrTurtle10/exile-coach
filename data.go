@@ -50,6 +50,7 @@ var (
 	areas    = map[string]Area{}
 	gemText  = map[string]string{}
 	route    []Leg
+	guides   = map[string]AreaGuide{}
 	rewards  []Quest // permanent campaign rewards, for guides that list none
 	byLogID  = map[string]string{}
 	ascendID = map[string]string{} // ascendancy name -> the game's own id, such as "Warrior1"
@@ -59,7 +60,7 @@ func init() {
 	if isEngine() { // the calculator brings its own data
 		return
 	}
-	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "rewards": &rewards, "ascendancies": &ascendID} {
+	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "areaguide": &guides, "rewards": &rewards, "ascendancies": &ascendID} {
 		b, err := files.ReadFile("data/" + name + ".json")
 		if err == nil {
 			err = json.Unmarshal(b, dst)

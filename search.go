@@ -183,6 +183,15 @@ func (a *App) search(q string) []Hit {
 	}
 	for _, l := range route {
 		text := strings.Join(append(append([]string{}, l.Do...), l.Extra...), ". ") + ". Next: " + l.Next
+		if g := guides[l.ID]; g.Way != "" {
+			text += ". " + g.Way
+			for _, x := range g.Bosses {
+				text += " " + strings.TrimSpace(x.Name+": "+x.Where+". "+x.Tip)
+			}
+			for _, x := range g.Finds {
+				text += " " + x.Name + ": " + x.Where + "."
+			}
+		}
 		add("Area", fmt.Sprintf("Act %d, %s", areas[l.ID].Act, areas[l.ID].Name), text, 1)
 	}
 	if contains(words, "boss") {
