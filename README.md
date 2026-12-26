@@ -23,7 +23,7 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 - **Returning players and anyone levelling a new character** who want to move through the campaign without a guide open on a second screen.
 - **Players in maps** who want quick checks of items and waystones, and to know which slot to upgrade first.
 
-It works for every class, as long as there is a guide for your build on mobalytics.gg. It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
+It works for every class, with a guide from [most places players share builds](#guides-it-can-load). It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
 
 ## More pictures
 A wide window shows two columns. Here is an item check next to the gear you wear:
@@ -48,10 +48,22 @@ The pictures show a made-up character and guide.
 ## Set up
 1. Download `ExileCoach-X.Y.zip` from [Releases](https://github.com/MrTurtle10/exile-coach/releases/latest) and unpack it into a new folder of its own, not in Downloads.
 2. Run `ExileCoach-X.Y.exe`. [Windows may warn you](#windows-warns-me) the first time.
-3. Find a Path of Exile 2 build on mobalytics.gg, paste its link and press **Load**. If your browser opens instead, press Ctrl+S there and save the page to Downloads. The app picks it up by itself. A page you saved earlier works too.
+3. Choose a guide: paste its link or code and press **Load**, or pick a file. See [Guides it can load](#guides-it-can-load). If you are new to the game, take a levelling guide from mobalytics.gg.
 4. Choose your character. If it isn't in the list, level up once.
 5. Turn on **One-key checks** in Setup if you want to check items with a single key.
 6. In the Gear tab, press **Save all my gear** and point at each piece you wear. The game doesn't say what you wear, so the app needs this once to compare items.
+
+## Guides it can load
+
+| What you have | How to load it |
+|---|---|
+| A build link from **mobalytics.gg** | Paste the link. If your browser opens instead, press Ctrl+S there and save the page to Downloads. The app picks it up by itself. |
+| A **Path of Building 2** code | Paste the code. |
+| A **pobb.in** link | Paste the link. |
+| A code link from **poe.ninja** or **maxroll.gg** (`/poe2/pob/...`) | Paste the link. These sites may refuse apps. Then copy the code on the site and paste that. |
+| A `.build` file for the game's **Build Planner** | Pick it from the list if it is in the game's Build Planner folder, or choose the file. |
+
+Guides with a part for each act or level help most while you level. In Path of Building, the app reads each tree as one part, and sorts them by an act or level in their titles, such as "Act 2" or "Level 30". It warns you when a code was made for an older version of the game.
 
 ## Keys
 
@@ -97,6 +109,7 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - Jewels aren't counted, and neither are flasks and charms in use.
 - The app counts attribute points as your class's main attribute, because the game's log doesn't say which one you took.
 - How important a stat is, how dangerous a waystone is and the resistance goals are judgements, not game data.
+- A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
 - Area hints come from public guides, and areas are random. They say where things usually are.
 - Game data and hints are for game version 1.0. A patch can make them wrong.
 
@@ -136,7 +149,8 @@ There are no accounts and no tracking.
 
 - **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, trades and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
 - **It looks for saved guides:** `.html` files next to the app until a guide is loaded, and new ones in Downloads, Desktop and Documents for up to 30 minutes after you ask to load a link.
-- **It goes online** only when you press Load, to get that guide from mobalytics.gg. Trade searches open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
+- **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it.
+- **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
 - **It saves** your progress in `%APPDATA%\ExileCoach`, including character names. To remove everything, delete that folder and the app's folder.
 
 ## The game's rules

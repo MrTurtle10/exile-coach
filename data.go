@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	"strings"
 )
 
 //go:embed data/*.json web/index.html web/fonts
@@ -53,6 +54,7 @@ var (
 	guides   = map[string]AreaGuide{}
 	rewards  []Quest // permanent campaign rewards, for guides that list none
 	byLogID  = map[string]string{}
+	gemsByID = map[string]string{} // the end of the game's id, in lower case -> the gem's name
 	ascendID = map[string]string{} // ascendancy name -> the game's own id, such as "Warrior1"
 )
 
@@ -67,6 +69,11 @@ func init() {
 		}
 		if err != nil {
 			panic(err)
+		}
+	}
+	for name, g := range gemKinds {
+		if g.ID != "" {
+			gemsByID[strings.ToLower(lastPart(g.ID))] = name
 		}
 	}
 	for id, p := range passives {

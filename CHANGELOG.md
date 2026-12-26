@@ -2,6 +2,13 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.7
+
+- Load almost any build: paste a Path of Building 2 code or a pobb.in link, or open a .build file
+- Builds in the game's Build Planner folder show up in a list, ready to pick
+- If a guide gives no order for the passives, the app suggests one
+- The app tells you when a guide shows only the finished build, or was made for an older version of the game
+
 ## 4.6
 
 - A switch in Setup to turn the damage calculator off, for slower PCs

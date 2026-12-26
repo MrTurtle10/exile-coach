@@ -1,6 +1,6 @@
-// Exile Coach follows a Mobalytics Path of Exile 2 guide while you play.
+// Exile Coach follows a Path of Exile 2 build guide while you play.
 // It reads the game's log file, and it reads the clipboard once each time you press F6.
-// It goes online for one thing: when the player presses Load, it asks mobalytics.gg for that guide page.
+// It goes online for one thing: when the player presses Load, it asks the site of that link for the guide.
 // It never touches the game's memory or files, except that it saves one build file of its own for the
 // game's Build Planner when the player asks. It sends the game nothing, unless the player turns on
 // one-key checks: then each F6 or F7 press sends one Ctrl+C. The player can pick other keys (keys.go).
@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.6"
+	version     = "4.7"
 	address     = "127.0.0.1:47613"
 )
 
@@ -136,9 +136,11 @@ type App struct {
 	wantFrom          time.Time
 	wantNote          string   // why the last saved page could not be used
 	ready             []string // prepared build files next to the app
-	looked            string   // what lookForGuide saw in the folders last time
-	saved             []byte   // what state.json holds
-	told              string   // the state the page has
+	planned           []string // .build files in the game's Build Planner folder and next to the app
+	plannedAt         time.Time
+	looked            string // what lookForGuide saw in the folders last time
+	saved             []byte // what state.json holds
+	told              string // the state the page has
 }
 
 func newApp(dir string) *App {
@@ -455,6 +457,13 @@ func readyBuilds() (names []string, builds []*Build) {
 
 // lookForGuide loads a saved guide page when one turns up.
 func (a *App) lookForGuide() {
+	if time.Since(a.plannedAt) > 5*time.Second {
+		a.plannedAt = time.Now()
+		if names, _ := plannerBuilds(); !slices.Equal(names, a.planned) {
+			a.planned = names
+			a.push()
+		}
+	}
 	if a.wantLink != "" && a.S.Build != nil && time.Since(a.wantFrom) > 30*time.Minute {
 		a.wantLink = ""
 	}
@@ -602,7 +611,7 @@ func (a *App) view() obj {
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -628,7 +637,7 @@ func (a *App) view() obj {
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()
 	v["extra"] = a.extraSkills(s)
-	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes)}
+	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes), "finished": b.Finished, "guessed": b.Guessed, "old": b.Old}
 	v["stages"], v["stage"], v["stageTitle"] = titles, i, s.Title
 	v["next"], v["next1"], v["next2"], v["nextAsc"] = a.points(a.next(mainPts, 3), false), a.points(a.nextHere(s.Set1), true), a.points(a.nextHere(s.Set2), true), a.points(a.nextAscend(), false)
 	v["main"], v["set1"], v["set2"], v["ascend"] = a.points(s.Main, false), a.points(s.Set1, true), a.points(s.Set2, true), a.points(s.Ascend, false)
@@ -845,7 +854,14 @@ func (a *App) setBuild(b *Build) {
 	a.placed, a.scanned = nil, nil
 	a.gem, a.mapped, a.lastGem = nil, nil, false
 	a.replay()
-	a.alert("info", "Build loaded", fmt.Sprintf("%s, with %d stages and %d searchable notes.", b.Name, len(b.Stages), len(b.Notes)), false)
+	text := fmt.Sprintf("%s, in %d parts.", b.Name, len(b.Stages))
+	if b.Finished {
+		text = b.Name + ". It shows the finished build only."
+	}
+	if b.Old {
+		text += " It was made for an older version of the game, so parts of it may not work anymore."
+	}
+	a.alert("info", "Build loaded", text, false)
 }
 
 // follow picks the first character. Notes written before that become this character's.
@@ -910,7 +926,11 @@ func (a *App) do(r request) (any, error) {
 	if r.Action == "import" { // the download runs outside the lock, so alerts keep flowing
 		page, link, err := []byte(r.Page), "", error(nil)
 		if r.Page == "" {
-			page, link, err = fetchGuide(r.Link)
+			if text := strings.TrimSpace(r.Link); looksLikeLink.MatchString(text) {
+				page, link, err = fetch(text)
+			} else {
+				page = []byte(text) // a code
+			}
 		}
 		if errors.Is(err, errNeedsBrowser) {
 			a.mu.Lock()
@@ -922,14 +942,12 @@ func (a *App) do(r request) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		var b *Build
-		if strings.HasPrefix(strings.TrimSpace(string(page[:min(len(page), 99)])), "{") {
-			b, err = parseBuildFile(page)
-		} else {
-			b, err = parseGuide(page, link)
-		}
+		b, err := readBuild(page, link)
 		if err != nil {
 			return nil, err
+		}
+		if b.URL == "" {
+			b.URL = link
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
@@ -968,6 +986,11 @@ func (a *App) do(r request) (any, error) {
 			}
 		} else {
 			err = errors.New("that build file is gone")
+		}
+	case "planned":
+		var b *Build
+		if b, err = openPlanned(r.Text); err == nil {
+			a.setBuild(b)
 		}
 	case "log":
 		a.S.Cleared = false

@@ -14,13 +14,16 @@ import (
 	"time"
 )
 
-// Build is the app's own, compact copy of one Mobalytics guide.
+// Build is the app's own, compact copy of one guide.
 type Build struct {
 	Name, URL, Class, Ascendancy string
 	Stages                       []Stage
 	Notes                        []Note
 	Quests                       []Quest
 	Aliases                      map[string]string // game log passive id -> tree node id
+	Finished                     bool              // it shows only the end, not how to get there
+	Guessed                      bool              // it gives no order for the passives, so the app made one
+	Old                          bool              // it was made for an older passive tree
 }
 
 // Stage is one tab of the guide, such as "ACT 1".

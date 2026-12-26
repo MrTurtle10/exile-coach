@@ -54,6 +54,8 @@ type planned struct{ Path, Sum string }
 
 const topLevel = 100
 
+const ownPlan = "Exile Coach - "
+
 // plannerSlots holds the game's inventory ids. Path of Building 2 reads the same ones from the game's own table.
 // Flasks and charms share one inventory: the two flasks first, then the charms.
 var plannerSlots = map[string]plannerSlot{
@@ -372,7 +374,7 @@ func (a *App) plannerFile() (name string, data []byte, err error) {
 		return "", nil, errors.New("load a build first")
 	}
 	sp := b.spans(a.S.Stage)
-	title := "Exile Coach - " + fileSafe(b.Name)
+	title := ownPlan + fileSafe(b.Name)
 	f := plannerBuild{Name: title, Link: b.URL, Ascendancy: ascendID[b.Ascendancy], Passives: b.plannerPassives(sp), Slots: b.plannerGear(sp)}
 	var unknown []string
 	f.Skills, unknown = b.plannerSkills(sp)

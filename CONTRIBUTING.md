@@ -8,7 +8,7 @@ Thanks for helping. Small, focused changes are the easiest to review.
 
 ## Rules for every change
 - **No personal data.** Never paste a real log, and replace every character name. Log lines hold chat and other players' names.
-- **No copied guides.** Don't add text or builds from a guide site. Tests use `testdata/example.coach.json`, a made-up build.
+- **No copied guides.** Don't add text or builds from a guide site. Tests use `testdata/example.coach.json`, a made-up build, and `testdata/pob2-witch.*`, which Path of Building wrote for a made-up character.
 - **One key press, one action.** The app may read the clipboard or send one input only after a key press by the player. No timers, no loops, no screen reading, no game memory, no changes to the game's files. See the [developer guidelines](https://www.pathofexile.com/developer/docs).
 - **No new internet requests** without an issue that agrees on it, and a line in the README's Privacy section.
 - It must work for every class, not only for your build.
@@ -31,7 +31,7 @@ go build -trimpath -ldflags "-H=windowsgui -s -w" -o ExileCoach.exe .
 Tests run on Linux, macOS and Windows. Hotkeys and the window are in `win_windows.go` and need a try on real Windows.
 
 ## Where things are
-- `main.go`: starts the app and answers the page. `tracker.go`: reads the log. `importer.go`: reads a guide page
+- `main.go`: starts the app and answers the page. `tracker.go`: reads the log. `importer.go`: reads a Mobalytics page. `formats.go`: reads `.build` files and Path of Building codes
 - `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`: waystones
 - `route.go`: where to go and the hints for new areas. `tree.go`: the passive tree. `journal.go`, `diary.go`: the Journal
 - `engine.go`, `damage.go`, `engine/`: the damage calculator
@@ -57,5 +57,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
-2. Publish a release on GitHub with a new tag such as `v4.6`, or push that tag. It must match `version`.
+2. Publish a release on GitHub with a new tag such as `v4.7`, or push that tag. It must match `version`.
 3. GitHub Actions runs the tests, builds the app and adds the files to the release.

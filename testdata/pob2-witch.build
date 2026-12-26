@@ -1,0 +1,254 @@
+{
+  "ascendancy":"Witch3b",
+  "inventory_slots":[{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nOffering Wand}}\n\n<rgb(136, 136, 255)>{60% increased Spell Damage}\n<rgb(136, 136, 255)>{20% increased Cast Speed}\n<rgb(136, 136, 255)>{+2 to Level of all Spell Skills}",
+      "inventory_id":"Weapon1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nRunemastered Crystal Focus}}\n",
+      "inventory_id":"Offhand1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nGold Circlet}}\n\n<rgb(136, 136, 255)>{+40 to maximum Energy Shield}\n<rgb(136, 136, 255)>{+30% to Cold Resistance}\n<rgb(136, 136, 255)>{+60 to maximum Life}",
+      "inventory_id":"Helm1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nAltar Robe}}\n\n<rgb(136, 136, 255)>{+40 to maximum Energy Shield}\n<rgb(136, 136, 255)>{+30% to Cold Resistance}\n<rgb(136, 136, 255)>{+60 to maximum Life}",
+      "inventory_id":"BodyArmour1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nRunemastered Sombre Gloves}}\n\n<rgb(136, 136, 255)>{+40 to maximum Energy Shield}\n<rgb(136, 136, 255)>{+30% to Cold Resistance}\n<rgb(136, 136, 255)>{+60 to maximum Life}",
+      "inventory_id":"Gloves1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nRunemastered Feathered Sandals}}\n\n<rgb(136, 136, 255)>{20% increased Movement Speed}\n<rgb(136, 136, 255)>{+40 to maximum Energy Shield}\n<rgb(136, 136, 255)>{+30% to Cold Resistance}\n<rgb(136, 136, 255)>{+60 to maximum Life}",
+      "inventory_id":"Boots1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nMail Belt}}\n\n<rgb(136, 136, 255)>{+60 to maximum Life}\n<rgb(136, 136, 255)>{+20% to Fire Resistance}",
+      "inventory_id":"Belt1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nCorona Amulet}}\n\n<rgb(136, 136, 255)>{+60 to maximum Life}",
+      "inventory_id":"Amulet1",
+      "slot_x":0
+    },{
+      "additional_text":"<rgb(255, 255, 119)>{<b>{Grim Test\nBreach Ring}}\n\n<rgb(136, 136, 255)>{+60 to maximum Life}\n<rgb(136, 136, 255)>{+20% to Fire Resistance}",
+      "inventory_id":"Ring1",
+      "slot_x":0
+    }],
+  "name":"Test 11",
+  "passives":[{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence84",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence17",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"attributes40",
+      "weapon_set":0
+    },{
+      "id":"energy_shield27",
+      "weapon_set":0
+    },{
+      "id":"witch595",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"attributes38",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"attributes2",
+      "weapon_set":0
+    },{
+      "id":"mana_regeneration21",
+      "weapon_set":0
+    },{
+      "id":"chaos13",
+      "weapon_set":1
+    },{
+      "id":"energy_shield21",
+      "weapon_set":0
+    },{
+      "id":"energy_shield_recovery29",
+      "weapon_set":0
+    },{
+      "id":"mana_regeneration14",
+      "weapon_set":0
+    },{
+      "id":"cold2",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"strength95",
+      "weapon_set":1
+    },{
+      "id":"energy_shield_recovery20",
+      "weapon_set":0
+    },{
+      "id":"spells18",
+      "weapon_set":0
+    },{
+      "id":"energy_shield37",
+      "weapon_set":0
+    },{
+      "id":"elemental15",
+      "weapon_set":0
+    },{
+      "id":"spell_criticals2__",
+      "weapon_set":0
+    },{
+      "id":"fire3",
+      "weapon_set":0
+    },{
+      "id":"lightning6",
+      "weapon_set":0
+    },{
+      "id":"cast_speed15_",
+      "weapon_set":0
+    },{
+      "id":"life_recoup12",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence14",
+      "weapon_set":0
+    },{
+      "id":"spell_criticals10",
+      "weapon_set":2
+    },{
+      "id":"energy_shield_recovery23",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence11",
+      "weapon_set":0
+    },{
+      "id":"energy_shield_recovery14",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence16",
+      "weapon_set":0
+    },{
+      "id":"energy_shield_recovery19",
+      "weapon_set":0
+    },{
+      "id":"energy_shield_recovery24",
+      "weapon_set":0
+    },{
+      "id":"energy_shield11",
+      "weapon_set":0
+    },{
+      "id":"energy_shield15",
+      "weapon_set":0
+    },{
+      "id":"cast_speed36_",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence27",
+      "weapon_set":0
+    },{
+      "id":"mana_regeneration22_",
+      "weapon_set":0
+    },{
+      "id":"witch_sorceress_notable1",
+      "weapon_set":0
+    },{
+      "id":"AscendancyWitch3Start_",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence15",
+      "weapon_set":0
+    },{
+      "id":"cast_speed10",
+      "weapon_set":0
+    },{
+      "id":"energy_shield10_",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"attributes39",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence12",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence26",
+      "weapon_set":0
+    },{
+      "id":"spells15",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence21",
+      "weapon_set":0
+    },{
+      "id":"mana8",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence81",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence35_",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence20",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence18",
+      "weapon_set":0
+    },{
+      "id":"energy_shield14",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence19",
+      "weapon_set":0
+    },{
+      "id":"spell_criticals1",
+      "weapon_set":0
+    },{
+      "id":"mana25",
+      "weapon_set":0
+    },{
+      "id":"elemental14",
+      "weapon_set":0
+    },{
+      "additional_text":"Allocate Strength",
+      "id":"intelligence13",
+      "weapon_set":0
+    },{
+      "id":"witch_sorceress_notable2",
+      "weapon_set":0
+    }],
+  "skills":[{
+      "additional_text":"Level 5",
+      "id":"Metadata/Items/Gems/SkillGemContagion",
+      "support_skills":["Metadata/Items/Gems/SupportGemUnleash"]
+    },{
+      "additional_text":"Level 5",
+      "id":"Metadata/Items/Gems/SkillGemEssenceDrain",
+      "support_skills":["Metadata/Items/Gems/SupportGemUnleash"]
+    },{
+      "additional_text":"Level 5",
+      "id":"Metadata/Items/Gems/SkillGemDespair",
+      "support_skills":["Metadata/Items/Gems/SupportGemUnleash"]
+    },{
+      "additional_text":"Level 5",
+      "id":"Metadata/Items/Gem/SkillGemDarkEffigy",
+      "support_skills":["Metadata/Items/Gems/SupportGemUnleash"]
+    }]
+}
