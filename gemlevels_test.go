@@ -1,0 +1,47 @@
+package main
+
+import "testing"
+
+func TestGemLevels(t *testing.T) {
+	for lv, want := range map[int]int{1: 1, 2: 1, 3: 2, 8: 3, 9: 3, 10: 4, 64: 15, 90: 20, 100: 20} {
+		if got := gemCap(lv); got != want {
+			t.Errorf("level %d: %d, want %d", lv, got, want)
+		}
+	}
+	for _, x := range []struct{ written, needs, want int }{{3, 6, 3}, {4, 6, 3}, {1, 0, 1}, {0, 10, 4}} {
+		if got := (&copiedGem{written: x.written, level: x.needs}).ownLevel(); got != x.want {
+			t.Errorf("%+v: %d", x, got)
+		}
+	}
+}
+
+func TestLevelUpGem(t *testing.T) {
+	a := &App{S: Saved{Hero: "Me", Stage: -1}, clients: map[chan string]bool{}}
+	a.fill()
+	a.reset()
+	a.heroes["Me"] = &Hero{Name: "Me", Class: "Witch", Level: 8}
+	a.S.Build = &Build{Class: "Witch", Stages: []Stage{{Title: "ACT 1", Gems: []Gem{{Name: "Contagion"}, {Name: "Essence Drain"}}}},
+		Notes: []Note{{"ACT 1", "Skill Gems", "Skill Gem Level Priority:", "Essence Drain"}, {"ACT 1", "Skill Gems", "Skill Gem Level Priority:", "Contagion"}}}
+	a.S.Gems["Contagion"], a.S.Gems["Essence Drain"] = true, true
+	check := func(text, verdict string) {
+		t.Helper()
+		if err := a.checkGem(parseGem(text)); err != nil || a.gem.Verdict != verdict {
+			t.Errorf("%v %+v", err, a.gem)
+		}
+	}
+	const uncut = "Rarity: Currency\nUncut Skill Gem (Level 3)\n--------\nItem Level: 3"
+	check(uncut, "Level up Essence Drain")
+	check("Item Class: Skill Gems\nRarity: Gem\nEssence Drain\n--------\nLevel: 3\n--------\nRequires: Level 6, 14 Int", "You have it")
+	check(uncut, "Level up Contagion")
+	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, true, false}) || l[1].Name != "Contagion" {
+		t.Errorf("%+v", l)
+	}
+	a.onLevel(10)
+	found := false
+	for _, x := range a.alerts {
+		found = found || x.Title == "Your gems can now be level 4" && x.Text == "Start with Essence Drain. Use an uncut skill gem of level 4 on it."
+	}
+	if !found {
+		t.Errorf("%+v", a.alerts)
+	}
+}

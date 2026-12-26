@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exile Coach</title>
+<style>
+@font-face{font-family:Caps;src:url(/fonts/alegreya-sc-latin-400-normal.woff2)}@font-face{font-family:Caps;font-weight:700;src:url(/fonts/alegreya-sc-latin-700-normal.woff2)}
+@font-face{font-family:Body;src:url(/fonts/alegreya-sans-latin-400-normal.woff2)}@font-face{font-family:Body;font-weight:700;src:url(/fonts/alegreya-sans-latin-700-normal.woff2)}
+/* Gold is for headings and the one thing to do next. Green and red only ever mean good and bad. */
+:root{color-scheme:dark;--bg:#0b0a08;--panel:#15120e;--well:#0a0806;--hair:#2b2419;--line:#3d3223;--edge:#6b5533;--text:#ece3d0;--dim:#ab9e87;--gold:#d9b36a;--green:#7ecb84;--red:#ec8a74;--blue:#8a9cf0;--normal:#d0d0d0;--magic:#9a9aff;--rare:#f5f07a;--unique:#e08a4a;--caps:Caps,"Palatino Linotype",Georgia,serif;
+--stone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .03' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .52 0 0 0 0 .38 .55 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;font-variant-numeric:lining-nums!important}html{scroll-padding-top:110px;scrollbar-color:var(--edge) var(--bg);scrollbar-width:thin}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#33231355,transparent),var(--stone),var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.4 Body,"Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}.row{display:flex;gap:8px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dim{color:var(--dim)}.small{font-size:14.5px;line-height:1.35}.gold,.tag{color:var(--gold)}.tag{font-size:14.5px}.ok,.up{color:var(--green)}.bad,.down,.red{color:var(--red)}.big{font-size:18px;font-weight:700;line-height:1.3}
+.r-Normal{color:var(--normal)}.r-Magic{color:var(--magic)}.r-Rare{color:var(--rare)}.r-Unique{color:var(--unique)}
+/* Header */
+header{position:sticky;top:0;z-index:2;background:linear-gradient(#1e1811,#100d09);padding:10px max(12px,calc(50vw - 580px)) 0;border-bottom:1px solid var(--edge);box-shadow:0 6px 14px #0009}
+main{padding:14px max(12px,calc(50vw - 580px)) 24px}.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}.tools{display:flex;gap:6px}#q{margin:8px 0}
+#who{font:700 20px/1.15 var(--caps);color:var(--gold)}.where{display:flex;gap:8px;min-width:0}#where{flex:0 3 auto;min-width:0}
+.part{position:relative;flex:0 1 auto;min-width:64px;display:flex;gap:5px;color:var(--gold);cursor:pointer}.part::after{content:"";flex:none;width:6px;height:6px;margin-top:5px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.part.fixed{color:var(--blue)}.part:hover{color:#ffe7b5}.part select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.part:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+nav{grid-column:1/-1;display:flex}nav button{position:relative;flex:1 1 0;background:none;border:0;box-shadow:none;color:var(--dim);padding:7px 2px 10px;font-size:17px}
+nav button[aria-selected=true]{color:#ffe7b5;background:radial-gradient(70% 90% at 50% 100%,#d9b36a33,transparent)}
+nav button[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:var(--gold);border:1px solid #2a1c0a;transform:translateX(-50%) rotate(45deg)}
+.bar{background:linear-gradient(#5e2a1c,#3a170e);border:1px solid #a1543d;padding:7px 10px;margin-bottom:8px;font-weight:700}.bar.up{background:linear-gradient(#2b4a2f,#182b1b);border-color:#5d9462;color:var(--text)}
+/* Controls */
+input,select,button,textarea{font:inherit;color:inherit;background:var(--well);border:1px solid var(--line);border-radius:3px;padding:6px 10px;min-width:0}
+input[type=text],textarea,select{width:100%;box-shadow:inset 0 1px 4px #000}input::placeholder,textarea::placeholder{color:var(--dim)}textarea{display:block;resize:vertical}
+input[type=file]{max-width:100%;width:100%;border:0;background:none;padding:0;color:var(--dim);font-size:14.5px}
+button,input::file-selector-button{cursor:pointer;flex:none;white-space:nowrap;font:700 15.5px/1.3 var(--caps);letter-spacing:.02em;color:#dcc79b;background:linear-gradient(#2a2117,#18130d);border:1px solid var(--edge);border-radius:3px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff12}input::file-selector-button{margin-right:10px}
+button:hover,input::file-selector-button:hover{color:#fff0cd;border-color:var(--gold)}button:disabled{opacity:.6}
+button.go{color:#fff1cf;background:linear-gradient(#7a5320,#46290d);border-color:#c79a4d;box-shadow:inset 0 1px 0 #ffffff2e,0 1px 3px #000}button.go:hover{background:linear-gradient(#93662a,#573411)}
+input[type=checkbox]{appearance:none;flex:none;width:16px;height:16px;padding:0;border:1px solid #8a6e42;border-radius:0;background:radial-gradient(#1c1710,#070605);transform:rotate(45deg) scale(.8);cursor:pointer}
+input[type=checkbox]:checked{background:radial-gradient(#ffe3a0,#c08a35 55%,#5a3b12);border-color:var(--gold);box-shadow:0 0 6px #d9b36a88}
+input[type=range]{appearance:none;height:20px;padding:0;border:0;background:linear-gradient(var(--edge),var(--edge)) center/100% 3px no-repeat}input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--gold);border:1px solid #2a1c0a;transform:rotate(45deg)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}.ico{display:grid;place-items:center;width:34px;height:32px;padding:0}.ico[aria-expanded=true],.ico[aria-pressed=true]{color:#ffe7b5;border-color:var(--gold)}
+kbd{display:inline-block;font:700 13px/1.3 Body,sans-serif;color:var(--text);padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:3px;background:#1d1811;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Panels: card, a card that leads the page, and a row that folds open */
+.card{position:relative;background:linear-gradient(#1a1611f5,#120f0bf5);border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:12px;overflow-wrap:anywhere;box-shadow:0 2px 6px #0008}
+.card>b:first-child,h2,.cap{font:700 17px/1.25 var(--caps);color:#e3cd9d}
+.lead{border-color:#7d6236;background:radial-gradient(90% 120px at 50% 0,#4a341444,transparent),linear-gradient(#1b1712,#120f0b)}
+.lead::before,.lead::after{content:"";position:absolute;width:14px;height:14px;border:solid var(--gold);pointer-events:none}.lead::before{left:-1px;top:-1px;border-width:2px 0 0 2px}.lead::after{right:-1px;bottom:-1px;border-width:0 2px 2px 0}
+.warn{border-color:#8a4030}.stage{border-color:#46507e}.good,.no,.wait{border-top-width:2px}.good{border-color:#3f7046;background:radial-gradient(90% 110px at 50% 0,#3f704640,transparent),#14110d}.no{border-color:#7d3a2c;background:radial-gradient(90% 110px at 50% 0,#7d3a2c40,transparent),#14110d}.wait{border-color:#8a6a35;background:radial-gradient(90% 110px at 50% 0,#8a6a3540,transparent),#14110d}
+h2{display:flex;align-items:baseline;gap:10px;margin:20px 0 8px;font-size:18px}h2>.small{font-family:Body,sans-serif;font-weight:400;letter-spacing:0}h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--edge),transparent);align-self:center}.cols>*>h2:first-child{margin-top:2px}
+summary{cursor:pointer;color:var(--dim);padding:5px 0}summary:hover{color:var(--gold)}
+.fold{background:#14110df0;border:1px solid var(--line);border-radius:3px;margin-bottom:8px;overflow-wrap:anywhere}.fold>summary{display:flex;align-items:center;gap:10px;padding:9px 14px;list-style:none}.fold>summary .dim{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fold>summary .cap{flex:0 0 auto;max-width:75%}
+.fold>summary::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border:solid var(--edge);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.fold[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}.fold>summary:hover .cap{color:#fff0cd}.fold>.in{padding:2px 14px 12px}
+/* Lists */
+label.pt,.stat,.todo{border-top:1px solid var(--hair)}label.pt:first-child,.stat:first-child,.todo:first-child{border-top:0}
+label.pt{display:flex;gap:10px;padding:8px 0;align-items:flex-start;cursor:pointer}label.pt input{margin-top:3px}label.pt:hover b{color:#fff0cd}.done{opacity:.7}
+.stat{display:flex;gap:8px;padding:8px 0}.stat>b:first-child{flex:0 0 30px;white-space:nowrap;text-align:center}.stat>.at{flex-basis:44px!important;text-align:left!important;color:var(--gold)}
+.todo{display:grid;grid-template-columns:56px 1fr auto;gap:2px 10px;padding:11px 0;align-items:start}.todo:first-child{padding-top:2px}.todo:last-child{padding-bottom:2px}.todo>.cap{color:var(--gold);font-size:16px}.todo label.pt{padding:3px 0;border:0}.todo button span{display:none}ul{margin:4px 0;padding-left:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));border:1px solid var(--line);border-radius:3px;background:#14110df0;margin-bottom:12px;overflow:hidden}.tile{white-space:normal;font:14px/1.25 Body,sans-serif;letter-spacing:0;color:var(--dim);padding:9px 6px;text-align:center;background:none;border:0;border-radius:0;box-shadow:1px 0 0 var(--hair),0 1px 0 var(--hair)}.tile b{display:block;font-size:18px;color:var(--text)}.prog{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.prog .tile{padding:9px 2px}button.tile:hover{background:#d9b36a14}.in>.tiles{margin:0 0 8px}
+.hbar{display:grid;grid-template-columns:minmax(0,42%) 1fr 58px;gap:8px;align-items:center;padding:4px 0}.hbar i{display:block;height:8px;min-width:2px;border-radius:0 4px 4px 0;background:#b0813a}.hbar:hover i{background:#d9a64f}.hbar b{text-align:right;font-weight:400}
+.pip{display:block;height:3px;margin:6px auto 0;width:80%;background:var(--hair)}.pip i{display:block;height:3px}mark{background:none;color:var(--gold)}
+/* What a check says. Names look like the game's own item labels. */
+.verdict{font:700 26px/1.15 var(--caps)}.good .verdict,.verdict.good{color:var(--green)}.no .verdict{color:var(--red)}.wait .verdict{color:var(--gold)}
+.loot{font:700 17px/1.25 var(--caps);text-align:center;margin:8px 0;padding:5px 10px;border-block:1px solid color-mix(in srgb,currentColor 35%,transparent);background:linear-gradient(90deg,transparent,color-mix(in srgb,currentColor 16%,transparent),transparent)}
+.stat>b:last-child:not(:first-child){margin-left:auto;text-align:right}
+.gain{display:flex;flex-wrap:wrap;gap:0 12px;font-size:14px;font-weight:700}
+.dmg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.dmg span{padding:3px 9px;border:1px solid;border-radius:3px;font-size:15px;font-weight:700;background:var(--well)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}.plate{border:1px solid var(--line);border-radius:3px;background:var(--well);padding:7px 8px;text-align:center;min-width:0}.plate .cap{font-size:16px}.cap.r-Normal{color:var(--normal)}.cap.r-Magic{color:var(--magic)}.cap.r-Rare{color:var(--rare)}.cap.r-Unique{color:var(--unique)}.plate b{display:block}.plate.win{border-color:var(--gold);box-shadow:0 0 10px #d9b36a33}.gets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.duel{display:grid;grid-template-columns:1fr auto 76px;gap:0 10px;padding:8px 0;border-top:1px solid var(--hair);align-items:baseline}.duel>b{white-space:nowrap;text-align:right}.duel>.dim.small{grid-column:1/-1}.lite .duel,.lite .stat{padding:5px 0}
+.ask{margin:12px 0;padding:10px 12px;border:1px solid #8a6a35;border-radius:3px;background:var(--well)}
+/* What you wear, laid out like the inventory in the game */
+.doll{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(72px,auto);gap:6px;grid-template-areas:"main helm off" "main body amu" "ringl body ringr" "glove belt boot" "life . mana";margin-bottom:12px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;white-space:normal;text-align:center;font:13.5px/1.2 Body,sans-serif;letter-spacing:0;padding:7px 6px;background:radial-gradient(#1c1711,#090706);border-color:var(--line);color:var(--dim);overflow:hidden}.slot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 15px/1.15 var(--caps);margin-top:2px}.slot svg{opacity:.45;margin-bottom:3px}.slot.none{border-style:dashed}.slot.weak{border-color:#a1543d}.slot[aria-expanded=true]{border-color:var(--gold);box-shadow:0 0 8px #d9b36a44}
+/* Gems */
+.gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}.gem{margin:0;padding:9px 12px}.gem.own{border-color:#6b5533}.gem .no1{flex:0 0 14px;text-align:center}.gem label{display:flex;gap:8px;align-items:center;cursor:pointer;min-width:0}.chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin:5px 0 0 22px}.chips label{color:var(--dim);font-size:14.5px}.chips label.have{color:var(--text)}.q{width:26px;padding:2px 0;color:var(--dim);border-color:transparent;background:none;box-shadow:none}
+.step{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;padding:14px 0;border-top:1px solid var(--hair)}.step>i{display:grid;place-items:center;width:26px;height:26px;font:700 15px/1 var(--caps);color:var(--gold);border:1px solid var(--edge)}.step>i.ok{color:var(--green);border-color:#3f7046}
+pre{font:12.5px/1.4 Consolas,monospace;white-space:pre-wrap;max-height:260px;overflow:auto;padding:8px;background:var(--well);border:1px solid var(--line)}
+.mini{padding:7px 9px}.mini .big{font-size:17px;line-height:1.25}.mini .verdict{font-size:22px}.mini>div{margin-bottom:4px}.mini .card{padding:8px 11px}.mini .loot{margin:4px 0;padding:2px 8px;font-size:16px}.mini .duel{padding:2px 0}.mini .duel>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini button{padding:3px 9px;font-size:14.5px}
+@media(max-width:380px){nav button{font-size:16px}}@media(max-width:380px){.large nav button{font-size:14.5px;padding-inline:0}}@media(min-width:480px){.todo button span{display:inline}.todo{grid-template-columns:72px 1fr auto}}@media(max-height:480px){header{position:static}}
+/* With room for two columns, the thing to act on stays left and the overview goes right. */
+@media(min-width:800px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 16px;align-items:start}.cols>:nth-child(2){grid-column:2;grid-row:1/3}.cols.main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.cols.side{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+.top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.tools{justify-self:end;order:3}nav{grid-column:auto}nav button{padding:9px 13px 14px;font-size:18px}.top{align-items:start}html{scroll-padding-top:70px}.solo{max-width:620px;margin:0 auto}}
+</style></head><body>
+<header>
+ <div class="bar" id="bar" role="status" hidden></div>
+ <div class="top"><div><b id="who" class="cut">Exile Coach</b><div class="where small"><span class="dim cut" id="where"></span><label class="part" id="part" title="Part of the guide" hidden><span id="partname" class="cut"></span><select id="stage" aria-label="Part of the guide"></select></label></div></div>
+ <div class="tools"><button class="ico" id="find" title="Search the guide" aria-label="Search the guide" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="ico" id="mini" title="Shrink to a small overlay" aria-label="Mini"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg></button><button class="ico" id="t-Setup" title="Setup" aria-label="Setup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+ <nav role="tablist" id="tabs"></nav></div>
+ <input type="text" autocomplete="off" id="q" placeholder="Search the guide" aria-label="Search the guide" hidden>
+</header><main id="view"></main>
+<script>
+const $=s=>document.querySelector(s);let S=null,first=true,tab='Now',msg='',hits=null,busy=false,draft={},held=false,chosen='',stale=false,copied='',flash=0;const opened={levels:true};
+const TABS=['Now','Points','Gems','Gear','Journal'];let find=false;
+function el(t,p,...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p||{}))a.startsWith('on')?e.addEventListener(a.slice(2),v):a in e?e[a]=v:e.setAttribute(a,v);for(const c of k.flat(3))if(c!=null&&c!==false)e.append(c);return e}
+async function act(Action,x={}){try{const r=await(await fetch('/do',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Action,...x})})).json();const had=msg;msg=r.error?r.error[0].toUpperCase()+r.error.slice(1)+'.':'';if(r.error||had)draw();return r}catch{closed(true);return{error:'closed'}}}
+// The last errors in this page, for the problem report.
+let report='';const pageErrors=[];addEventListener('error',e=>{pageErrors.push('page: '+e.message+' at '+e.lineno+':'+e.colno);pageErrors.splice(0,pageErrors.length-5)});addEventListener('unhandledrejection',e=>{pageErrors.push('page: '+e.reason);pageErrors.splice(0,pageErrors.length-5)});
+let updating=0,later='';
+function closed(on){const b=$('#bar');if(on&&Date.now()<updating){b.className='bar up';b.textContent='Updating. This window closes and opens again by itself.';b.hidden=false}else if(on){b.className='bar';b.textContent='Exile Coach has closed. Start it again.';b.hidden=false}else if(S?.update&&later!==S.update.Version){b.className='bar up';b.hidden=false;b.replaceChildren(el('div',{className:'row wrap'},el('span',{className:'grow'},'Version '+S.update.Version+' is ready'),el('button',{className:'go',onclick:async()=>{updating=Date.now()+30000;const r=await act('update');if(r.error)updating=0;else{closed(true);setTimeout(()=>ev.readyState!==1&&closed(true),31000)}}},'Update now'),el('button',{title:'It updates by itself the next time you start the app',onclick:()=>{later=S.update.Version;closed(false)}},'Later')),el('div',{className:'small',style:'font-weight:400'},(S.update.Notes||[]).join(' ')))}else b.hidden=true}
+const card=(c,...k)=>el('div',{className:'card '+(c||'')},...k),dim=(...t)=>el('div',{className:'dim small'},...t),acts=(...k)=>el('div',{className:'acts'},...k);
+const more=(id,title,...k)=>el('details',{open:!!opened[id],ontoggle:e=>opened[id]=e.target.open},el('summary',{id:'more-'+id,className:'small'},title),...k);
+// A panel that folds. Some start open when there is room, and that isn't remembered until you click.
+const fold=(id,title,note,k,start=false)=>el('details',{className:'fold',open:opened[id]??start,ontoggle:e=>{if(id in opened||e.target.open!==start)opened[id]=e.target.open}},el('summary',{id:'more-'+id},el('span',{className:'cap'},title),note&&el('span',{className:'dim small'},note)),el('div',{className:'in'},k));
+const room=matchMedia('(min-width:800px)');room.addEventListener('change',()=>draw());
+// On a wide window the second part goes on the right. On a narrow one the parts follow each other.
+const cols=(kind,...parts)=>el('div',{className:'cols '+kind},parts.map(p=>el('div',{},p)));
+// The player can pick the four keys, so no text names one itself: K(1) checks, K(2) is "I wear it", K(3) searches, K(4) hides.
+const K=n=>S?.keys?.[n-1]||'F'+(n+5);
+const keyed=t=>t.split(/(Ctrl\+[CVS]\b|(?:(?:Ctrl|Alt|Shift)\+)*F(?:1[0-2]|[1-9])\b)/).map((x,i)=>i%2?el('kbd',{},x):x);
+const keys=()=>['check','I wear it','search','hide or show'].map((t,i)=>[K(i+1),t]).map(([k,t])=>el('span',{style:'margin-right:12px;white-space:nowrap'},el('kbd',{},k),' '+t));
+const count=(n,one,many)=>n+' '+(n===1?one:many);
+function pt(p,tag,k=''){const kind=p.Name.toLowerCase()===p.Kind?'':p.Kind;return el('label',{className:'pt'+(p.Done&&!k.startsWith('r')?' done':'')},el('input',{type:'checkbox',id:'p'+k+p.ID,checked:p.Done,onchange:e=>act('point',{ID:p.ID,On:e.target.checked})}),el('div',{},el('b',{},p.Name),' ',el('span',{className:'tag'},[kind,p.Toward&&'toward '+p.Toward,tag].filter(Boolean).join(', ')),dim((p.Stats||[]).join(', ')),!p.Done&&p.Gain?.length>0&&el('div',{className:'gain'},p.Gain.map(d=>el('span',{className:d.Change<0?'bad':'ok'},sign(d.Change)+' '+d.Name)))))}
+const meter=(n,v)=>el('div',{style:'margin-top:8px'},el('div',{className:'row small'},el('span',{className:'grow'},n),el('b',{},v+'%')),el('div',{style:'height:5px;border-radius:3px;background:var(--line);margin:3px 0'},el('div',{style:`height:5px;border-radius:3px;width:${v}%;background:var(--${v>=60?'green':v>=30?'gold':'red'})`})));
+const paste=async()=>{try{await act('item',{Text:await navigator.clipboard.readText()})}catch{msg="The window couldn't read the clipboard. If it asks for permission, allow it and click again."+(noF6()?'':` Or press ${K(1)}.`);draw()}};
+const noF6=()=>S.keyErrors?.some(k=>k.startsWith(K(1)+' ')||/only on/.test(k));
+const press=k=>S.oneKey?'press '+k:'press Ctrl+C, then '+k;
+const wornRow=n=>S.overview?.find(x=>x.Name===n);
+const oneKeyOffer=()=>more('onekey','Make it one key',el('div',{className:'small'},`${K(1)} and ${K(2)} can press Ctrl+C in the game for you, once for each press. The game's rules allow one action for each key press. It's off until you turn it on, because it's the only thing this app would ever send to your game.`),el('button',{id:'onekey',className:'go',style:'margin:8px 0',onclick:()=>act('onekey',{On:true})},'Turn on one-key checks'));
+// How to check something. After the first answer, one line is enough.
+function howto(what,again){const taken=noF6(),b=(taken||!S.oneKey)&&el('button',{id:'paste',className:taken&&!again?'go':'',onclick:paste},'Check what I copied');
+ if(again)return el('div',{className:'row wrap dim small',style:'margin:0 2px 14px'},el('span',{className:'grow',style:'min-width:190px'},taken?keyed('To check another one, press Ctrl+C over it in game, then:'):keyed(`To check another one, point at it in game and ${press(K(1))}.`)),taken&&b);
+ return card(taken?'warn':'lead',el('b',{},taken?K(1)+" isn't available on this PC right now":`Is ${what} good for you?`),el('div',{},keyed(taken?'Point at it in game and press Ctrl+C, then click the button.':`Point at it in game and ${press(K(1))}.`)),b&&acts(b))}
+const copyBtn=(id,text,label='Copy')=>el('button',{id,onclick:async()=>{await navigator.clipboard.writeText(text);copied=text;draw()}},copied===text?'✓ Copied':label);
+// Texts for the game's own search boxes.
+const searchCard=()=>[S.find&&['copyfind','Upgrades','Items with a useful stat light up.',S.find],S.mapFind&&['copymaps','Waystones to avoid','Waystones that light up have something dangerous for your build.',S.mapFind]].filter(Boolean).map(([id,t,d,text])=>el('div',{className:'stat'},el('div',{className:'grow'},el('b',{},t),dim(d)),copyBtn(id,text))).concat(dim(keyed("Click Copy. In game, click the search box of a shop or your stash and press Ctrl+V. In shops it's at the bottom. If everything turns grey, that tab has none.")));
+function starter(){if(S.started)return[];const steps=[[!S.logError,'Find your game'],[S.hero&&S.level,'Find your character'],[S.item||S.gem||Object.keys(S.worn||{}).length,'Check your first item: hold the mouse over it, '+press(K(1))]];
+ return[card('lead',el('b',{},'Getting started'),steps.map(([ok,t])=>el('div',{className:ok?'ok':''},(ok?'✓ ':'○ '),keyed(t))),dim(keys()),!S.oneKey&&!noF6()&&oneKeyOffer(),el('button',{id:'started',style:'margin-top:8px',onclick:()=>act('started')},'Got it'))]}
+const say1={Equip:'Wear it','Good for now':'Wear it for now',Skip:'Skip it',Weak:"Don't bother",'Save it':'Save it for later',Wearing:"You're wearing this"};
+const lineIcon={good:['▲▲','ok','Helps a lot'],some:['▲','gold','Helps a little'],none:['–','dim','No use to you'],bad:['▼','red','Makes you weaker'],unknown:['?','dim','Not sure']};
+const order=['good','some','bad','unknown','none'];
+const statRow=(l,k='')=>{const[i,c,t]=lineIcon[l.Level]||lineIcon.unknown;return el('div',{className:'stat'},el('b',{className:c,title:t},i),el('div',{},el('div',{style:'font-weight:700'},l.Text,rankTag(l.Rank),tierTag(l.Tier)),dim(l.Why)))};
+const rare=(name,rarity)=>el('div',{className:'cap r-'+(rarity||'Normal')},name);
+const swapWord={swap:['Swap it','good'],catch:['Swap it, but read this','wait'],even:['No need to swap','wait'],keep:['Keep yours','no'],later:['Save it for later','wait']};
+const arrow={up:'▲ ',down:'▼ ',same:'= '};
+const tierTag=t=>t>0&&el('span',{className:'dim small',title:'The tier of this modifier, from the game'},' tier '+t);
+const rankTag=r=>r===3?el('span',{className:'tag'},' matters most'):r===1?el('span',{className:'dim small'},' minor'):null;
+const loot=(name,rarity)=>el('div',{className:'loot r-'+(rarity||'Normal')},name);
+// What the item changes, such as "+12% Essence Drain damage". Older states don't have it.
+const sign=n=>(n>0?'+':'')+Math.round(n*10)/10+'%';
+const chip=(d,small)=>el('span',{className:!d.Change?'dim':d.Change<0?'bad':'ok'},(typeof d.Change==='string'?d.Change:d.Change?sign(d.Change):'Same')+' '+d.Name);
+const damage=(r,mini)=>r.Counting?dim('Working out the damage…'):(r.Damage?.length>0||r.Watch?.length>0)&&el('div',{},r.Damage?.length>0&&el('div',{className:'dmg'},(r.Damage.some(d=>d.Change&&/ damage$/.test(d.Name))?r.Damage:[{Name:'damage',Change:0},...r.Damage.filter(d=>d.Change)]).slice(0,mini?3:9).map(d=>chip(d))),r.Numbers&&el('div',{className:'small gold'},r.Numbers),!mini&&(r.Watch||[]).map(w=>el('div',{className:'bad small'},w)));
+const priceBtn=()=>!S.scanning&&el('button',{id:'price',title:'Opens the official trade site in your browser. You may need to log in.',onclick:()=>act('price')},'What is it worth? ↗');
+const duel=(p,mini)=>el('div',{className:'duel'},el('span',{style:p.Rank===3?'font-weight:700':'',title:p.Why},p.Name,p.Rank===3&&!mini&&rankTag(3),!mini&&tierTag(p.Tier)),el('span',{className:'dim'},p.Yours||'none'),el('b',{className:p.Way||'dim'},(arrow[p.Way]||'')+(p.New||'none')),!mini&&p.Rank!==1&&p.Way&&dim(p.Why));
+// The compare view: the stats that matter, with what you wear first and the new item after it. The rest is one click away.
+function compareCard(r,mini){const[word,c]=swapWord[r.Swap],use=r.Pairs.filter(p=>p.Way),big=use.filter(p=>p.Rank!==1),minor=use.filter(p=>p.Rank===1),rest=r.Pairs.filter(p=>!p.Way),win=r.Score-r.Equipped,yes=r.Swap==='swap'||r.Swap==='catch',title=r.Swap==='later'?'Save it for level '+r.Item.Level:word,
+ tally=w=>{const l=use.filter(p=>p.Way===w),n=l.filter(p=>p.Rank>1).length,m=l.length-n;return[n&&n+(n>1?' that matter':' that matters'),m&&m+' minor'].filter(Boolean).join(', ')||'none'};
+ if(mini)return card(c,el('div',{className:'row'},el('div',{className:'verdict grow'},title),el('b',{title:'How well each fits your build'},el('span',{className:'dim'},r.Equipped+'% → '),r.Score+'%')),el('div',{className:'cut r-'+r.Item.Rarity},r.Item.Name),damage(r,1)||el('div',{className:'small'},r.Reason),[...big,...minor].filter(p=>p.Way!=='same').slice(0,r.Damage?.length?2:3).map(p=>duel(p,1)));
+ const plate=(t,name,rarity,score,w)=>el('div',{className:'plate'+(w?' win':'')},dim(t),rare(name,rarity),el('div',{className:'small'},'Fits your build ',el('b',{style:'display:inline'},score+'%')));
+ return card(c,el('div',{className:'verdict'},title),el('div',{},r.Reason),damage(r),
+ el('div',{className:'vs'},plate('You wear'+(/ring$|^charm|hand, /i.test(r.Slot)?' ('+r.Slot.toLowerCase().replace('weapon ','')+')':''),r.Wears,wornRow(r.Wears)?.Rarity,r.Equipped,win<=-3),plate('New item',r.Item.Name,r.Item.Rarity,r.Score,win>=3)),
+ el('div',{className:'small',style:'text-align:center;margin-bottom:6px'},el('span',{className:'ok'},'▲ Better: '+tally('up')),' · ',el('span',{className:'bad'},'▼ Worse: '+tally('down'))),
+ (big.length?big:minor).map(p=>duel(p)),
+ big.length>0&&minor.length>0&&more('minor',count(minor.length,'minor stat','minor stats'),el('div',{className:'lite'},minor.map(p=>duel(p)))),
+ rest.length>0&&more('rest',`${count(rest.length,'stat','stats')} that won't change much for you`,el('div',{className:'lite'},rest.map(p=>duel(p)))),
+ acts(r.CanWear&&el('button',{id:'wear',className:yes?'go':'',onclick:()=>act('wear',{ID:'item'})},`I put it on (${K(2)})`),priceBtn()))}
+const legend=ls=>dim(Object.entries(lineIcon).filter(([k])=>ls.some(l=>l.Level===k)).map(([,x])=>x[0]+' '+x[2].toLowerCase()).filter((x,i,a)=>a.indexOf(x)===i).join(' · '));
+function itemCard(r,mini){if(r.Swap&&r.Pairs?.length)return compareCard(r,mini);const v=r.Verdict,wear=v==='Equip'||v==='Good for now'||v==='Useful',word=v==='Keep'?'Save it for level '+r.Item.Level:say1[v]||v,ls=[...(r.Lines||[])].sort((a,b)=>order.indexOf(a.Level)-order.indexOf(b.Level)),good=ls.filter(l=>l.Level==='good').length,unk=r.CanWear&&!r.HasEquipped&&v!=='Keep'&&v!=='Wearing',
+ big=ls.filter(l=>l.Rank!==1&&l.Level!=='none'),rest=ls.filter(l=>!big.includes(l)),c=wear||v==='Wearing'?'good':v==='Keep'||v==='Save it'?'wait':'no';
+ if(mini)return card(c,el('div',{className:'verdict'},word),el('div',{className:'cut r-'+r.Item.Rarity},r.Item.Name),damage(r,1),el('div',{className:'small'},r.Reason),ls.length>0&&dim(good+' of '+ls.length+' stats help a lot'),unk&&dim(keyed('Wearing it? Press '+K(2)+'. To compare, point at yours and '+press(K(2))+'.')));
+ return card(c,el('div',{className:'verdict'},word),loot(r.Item.Name,r.Item.Rarity),el('div',{},r.Reason),damage(r),
+ unk&&el('div',{className:'ask'},el('b',{className:'cap'},'Are you wearing this?'),dim(keyed(`If not, point at the one you do wear in game and ${press(K(2))}. Then I can compare them.`)),acts(el('button',{id:'wear',className:'go',onclick:()=>act('wear',{ID:'item'})},`Yes, save it (${K(2)})`),priceBtn())),
+ ls.length>0&&el('div',{style:'margin-top:12px'},el('b',{className:'cap'},'What each stat does for you'),legend(big.length?big:rest),el('div',{style:'margin-top:4px'},(big.length?big:rest).map(l=>statRow(l))),big.length>0&&rest.length>0&&more('small',count(rest.length,'smaller stat','smaller stats'),el('div',{className:'lite'},rest.map(l=>statRow(l))))),
+ r.Lose?.length>0&&el('div',{style:'margin-top:12px'},el('b',{className:'cap'},'What your '+r.Wears+' has'),r.Lose.map(l=>statRow(l))),
+ r.Target&&more('why','More detail',meter('Type of gear',r.Type),dim(r.TypeNote),r.HasStats&&meter('Stats for your level',r.Stats),r.Missing&&el('ul',{className:'small dim'},r.Missing.map(x=>el('li',{},"The guide's item also has "+x)))),
+ !unk&&acts(v!=='Wearing'&&v!=='Keep'&&r.CanWear&&el('button',{id:'wear',onclick:()=>act('wear',{ID:'item'})},`I put it on (${K(2)})`),v==='Wearing'&&wornRow(r.Item.Name)&&el('button',{id:'unwear',onclick:()=>act('unwear',{ID:wornRow(r.Item.Name).Slot})},"I'm not wearing this"),priceBtn()))}
+function gemCard(g,mini){const bad=/^(Skip|Done|Nothing)/.test(g.Verdict),later=/^(Save|Optional|You have)/.test(g.Verdict);
+ return card(bad?'no':later?'wait':'good',el('div',{className:'verdict'},g.Verdict==='Skip'?'Skip it':g.Verdict),el('b',{},g.Name),el('div',{className:'small'},g.Reason),g.Setup&&el('ul',{className:'small'},g.Setup.slice(0,mini?1:9).map(x=>el('li',{},x))),!mini&&g.Text&&more('gemtext','What it does',dim(g.Text)),!mini&&acts(g.key&&!bad&&el('button',{id:'wear',className:'go',onclick:()=>act('wear',{ID:'gem'})},`I socketed it (${K(2)})`),priceBtn()))}
+const nextGem=()=>{for(const g of S.gems){if(!g.done)return{name:g.name,key:g.key};for(const s of g.supports)if(!s.done)return{name:s.name,into:g.name,key:s.key}}};
+function trouble(){const o=[];
+ if(S.logError)o.push(card('warn',el('b',{},"I can't see your game yet"),el('div',{className:'small'},'Start Path of Exile 2 and I will find it by myself. If this stays, set the log file in Setup.'),el('button',{id:'tosetup',style:'margin-top:8px',onclick:()=>{tab='Setup';draw()}},'Open Setup')));
+ else if(!S.hero||!S.level)o.push(card('warn',el('b',{},'Which character is yours?'),S.heroes.length?el('div',{className:'row wrap',style:'margin-top:8px'},S.heroes.slice(0,4).map(h=>el('button',{id:'h-'+h.Name,onclick:()=>act('hero',{Text:h.Name})},`${h.Name}, ${h.Class} ${h.Level}`))):el('div',{className:'small'},'It appears here the next time you level up.')));
+ else if(S.newHero)o.push(card('warn',el('b',{},`Is ${S.newHero} your new character?`),el('div',{className:'row wrap',style:'margin-top:8px'},el('button',{id:'follow',className:'go',onclick:()=>act('hero',{Text:S.newHero})},'Follow '+S.newHero),el('button',{id:'stay',onclick:()=>act('resume')},"I'm playing "+S.hero))));
+ else if(!S.tracking)o.push(card('warn',el('b',{},`Paused for ${S.hero}`),el('button',{id:'stay',style:'margin-top:8px',onclick:()=>act('resume')},"I'm playing "+S.hero)));
+ return o}
+const questRow=(q,where)=>{const ID=['done',q.Act,q.Area,q.Name].join('|');return el('label',{className:'pt'},el('input',{type:'checkbox',id:'q-'+q.Name,checked:!!q.Done,onchange:e=>act('quest',{ID,On:e.target.checked})}),el('div',{},el('b',{},q.Name),where&&el('span',{className:'dim small'},' '+where),el('div',{className:'tag'},q.Reward)))};
+const stepRow=x=>el('label',{className:'pt'+(x.Done?' done':'')},el('input',{type:'checkbox',id:x.ID,checked:x.Done,onchange:e=>act('quest',{ID:x.ID,On:e.target.checked})}),el(x.Done?'b':'div',{style:'font-weight:400'},x.Text));
+const readyRow=(only='')=>S.ready?.some(n=>n.includes(only))?el('div',{className:'row wrap',style:'margin-top:8px'},S.ready.map((n,i)=>n.includes(only)&&el('button',{id:'ready'+i,style:'white-space:normal;text-align:left;max-width:100%',onclick:async()=>{if(!(await act('ready',{Text:n})).error){tab='Now';draw()}}},n))):null;
+const wrong=()=>S.wrongClass?[card('warn',el('b',{},`This guide is for a ${S.build.class}, and ${S.hero} is a ${S.wrongClass}`),dim('Its points and gear are for the other class. Load a guide for yours. Each character keeps its own.'),readyRow('('+S.wrongClass+')'),el('button',{id:'swap',className:'go',style:'margin-top:8px',onclick:()=>{tab='Setup';draw()}},'Load another guide'))]:[];
+const resistCard=()=>{const r=S.resist;return [el('div',{className:'row wrap',style:'margin:6px 0'},r.list.map(x=>el('div',{style:'flex:1;min-width:70px'},dim(x.Name),el('b',{className:x.Total>=75?'ok':x.Total>=30?'gold':'red'},x.Total+'%')))),dim(`From ${count(r.pieces,'saved item','saved items')} and the rewards you ticked${r.penalty?`, after the campaign's -${r.penalty}% penalty (not on chaos)`:''}. Passives aren't counted. Aim for 75% fire, cold and lightning before maps.`)]};
+let slot='';
+// What was just saved, with a way to fix it.
+const placedCard=mini=>{const p=S.placed;return card('good',el('div',{className:'small'},el('b',{className:'ok'},'✓ Saved as what you wear: '),p.Slot),rare(p.Name,p.Rarity),!mini&&el('div',{className:'row wrap',style:'margin-top:8px'},el('button',{id:'undo',onclick:()=>act('undo')},'Undo'),(p.Options||[]).map(o=>el('button',{id:'to-'+o,onclick:()=>act('move',{ID:o})},'Move to '+o.toLowerCase())),/ring/i.test(p.Slot)&&el('button',{id:'twin',onclick:()=>act('twin')},'I wear two of these')))};
+// Going through everything you wear, one press for each piece.
+function scanCard(mini){const l=S.overview.filter(x=>x.Basic&&!x.Note),left=l.filter(x=>!x.Name),how=el('b',{},press(K(1)));
+ return card('lead',S.redo?[el('div',{className:'verdict ok'},'All your gear is saved'),el('div',{},'Changed something? Point at it in game and ',how,'.')]:[el('div',{className:'verdict gold'},`${l.length-left.length} of ${l.length} saved`),el('div',{},'Open your inventory in game. Point at each thing you wear and ',how,'.'),el('div',{style:'margin-top:4px'},'Still to do: ',el('b',{className:'gold'},left.map(x=>x.Slot.replace(', weapon set 1','').toLowerCase()).join(', '))),!mini&&dim('Any order works. Skip slots with nothing in them.')],
+ el('div',{className:'row wrap',style:'margin-top:8px'},noF6()&&el('button',{className:'go',id:'scanpaste',onclick:paste},'Save what I copied'),el('button',{id:'scandone',className:noF6()?'':'go',onclick:()=>act('scan',{On:false})},"I'm done")))}
+const saveAll=(main,label='Save all my gear')=>el('button',{id:'scan',className:main?'go':'',onclick:async()=>{await act('scan',{On:true});scrollTo(0,0)}},label);
+const slotName=s=>s.replace(', weapon set 1','').replace(', weapon set 2',', set 2');
+// Where each slot sits, as in the game's inventory, with a small drawing for an empty one.
+const PLACE=[['Main hand, weapon set 1','main','M5 19l3-3M7 14l3 3M9 15 19 5l1-1-1 5-8 8'],['Off hand, weapon set 1','off','M12 3l7 2.5v6c0 4.500-3 7.500-7 9.500-4-2-7-5-7-9.500v-6z'],['Helmet','helm','M5 19v-7a7 7 0 0 1 14 0v7h-4v-5h-2v-3h-2v3H9v5z'],['Body armour','body','M8 4 4 7l2 5 1-1v9h10v-9l1 1 2-5-4-3c-1 2.500-7 2.500-8 0z'],['Gloves','glove','M8 20v-5l-3-4 2-1 2 2V5h2v5h1V4h2v6h1V5h2v9l-1 6z'],['Boots','boot','M8 4h6v9l5 3v4H8z'],['Belt','belt','M3 9h18v6H3zM9 7h6v10H9z'],['Amulet','amu','M5 4c0 6 4 8 7 9 3-1 7-3 7-9M12 13l3 4-3 4-3-4z'],['Left ring','ringl','M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 6l3-3 3 3-3 3z'],['Right ring','ringr','M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 6l3-3 3 3-3 3z']];
+const FLASK='M9 3h6M10 3v5l-4 6v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5l-4-6V3M7 14h10',CHARM='M12 4l5 5-5 11L7 9zM7 9h10';
+PLACE.push(['Life flask','life',FLASK],['Mana flask','mana',FLASK],['Main hand, weapon set 2','',PLACE[0][2]],['Off hand, weapon set 2','',PLACE[1][2]],['Extra ring','',PLACE[8][2]]);
+const drawing=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');for(const[k,v]of Object.entries({viewBox:'0 0 24 24',width:26,height:26,fill:'none',stroke:'currentColor','stroke-width':1.3,'stroke-linejoin':'round','aria-hidden':'true'}))s.setAttribute(k,v);p.setAttribute('d',d);s.append(p);return s};
+const pick=s=>{slot=slot===s?'':s;draw();document.getElementById('picked')?.scrollIntoView({block:'nearest'})};
+function overview(){const l=S.overview||[],have=l.filter(x=>x.Name),basic=l.filter(x=>x.Basic&&!x.Note),left=basic.filter(x=>!x.Name),first=S.upgrade,g=S.gear?.find(g=>g.Slot===slot),x=l.find(x=>x.Slot===slot),o=[];
+ if(have.length<4&&!S.scanning)o.push(card('lead',el('b',{},'Show me what you wear'),el('div',{},"The game doesn't tell me what you have on. Save it once, with one press for each piece, and I can compare what you find."),acts(saveAll(true))));
+ else if(!S.scanning)o.push(el('div',{className:'row wrap',style:'margin-bottom:10px'},el('div',{className:'grow small',style:'min-width:170px'},left.length?`${basic.length-left.length} of ${basic.length} saved`:el('span',{className:'ok'},'✓ All saved'),first&&el('div',{},'Upgrade first: ',el('b',{className:'gold'},slotName(first.Slot).toLowerCase()),first.Old&&dim(first.Why))),saveAll(false,left.length?'Save the rest':'Update my gear')));
+ o.push(el('div',{className:'doll'},l.map(x=>{const at=PLACE.find(p=>p[0]===x.Slot)||['','',CHARM],low=x.Slot===first?.Slot;return el('button',{className:'slot'+(x.Name?low?' weak':'':' none'),id:'slot-'+x.Slot,style:at[1]?'grid-area:'+at[1]:'','aria-expanded':String(slot===x.Slot),title:x.Name?`Fits your build ${x.Score}%`:x.Note||'Not saved yet',onclick:()=>pick(x.Slot)},!x.Name&&drawing(at[2]),slotName(x.Slot),x.Name?[el('b',{className:'r-'+x.Rarity},x.Name),el('span',{className:'pip'},el('i',{style:`width:${x.Score}%;background:var(--${x.Score>=60?'green':x.Score>=30?'gold':'red'})`}))]:x.Note&&el('span',{},x.Note))})));
+ if(x)o.push(card('',el('div',{id:'picked',className:'cap'},slotName(x.Slot)),x.Name?[loot(x.Name,x.Rarity),dim(`Fits your build ${x.Score}%`),(x.Lines||[]).map(l=>statRow(l))]:el('div',{className:'small'},x.Note||keyed(`Point at the one you wear in game and ${press(K(2))}.`)),
+  g&&el('div',{style:'margin-top:12px'},dim('Your guide wants, for '+S.stageTitle),loot(g.Name,g.Unique?'Unique':'Rare'),g.Mods?el('ul',{className:'small'},g.Mods.map(m=>el('li',{},m))):dim('The guide lists no stats for this one.')),
+  acts(el('button',{id:'better',className:'go',title:'Opens the official trade site in your browser. You may need to log in.',onclick:()=>act('upgrade',{ID:x.Slot})},'Find a better one ↗'),el('button',{id:'put',onclick:async()=>{try{await act('put',{ID:x.Slot,Text:await navigator.clipboard.readText()})}catch{msg="The window couldn't read the clipboard.";draw()}}},'Save what I copied here'),x.Name&&el('button',{id:'off',onclick:()=>act('unwear',{ID:x.Slot})},"I'm not wearing this"))));
+ return o}
+const clock=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h}h ${m%60}m`:m+'m'};
+const goTo=(t,id)=>{tab=t;hits=null;msg='';if(id)opened[id]=true;draw();id?document.getElementById('more-'+id)?.scrollIntoView({block:'center'}):scrollTo(0,0)};
+// Everything that can be ticked off, as small tiles.
+function tiles(){const all=[...S.main,...S.set1,...S.set2],gem=S.gems.flatMap(g=>[g,...g.supports]),gear=(S.overview||[]).filter(x=>x.Basic&&!x.Note),
+ t=(name,d,n,go,id)=>n>0&&el('button',{className:'tile',id:'tile-'+name,title:`${name}: ${d} of ${n} in ${S.stageTitle}`,onclick:()=>goTo(go,id)},name,el('b',{},d>=n?'✓ all':d+'/'+n),el('span',{className:'pip'},el('i',{style:`width:${100*d/n}%;background:var(--${d>=n?'green':'gold'})`})));
+ return el('div',{className:'tiles prog'},t('Points',all.filter(x=>x.Done).length,all.length,'Points'),t('Ascendancy',S.ascend.filter(x=>x.Done).length,S.ascend.length,'Points'),t('Gems',gem.filter(x=>x.done).length,gem.length,'Gems'),t('Gear',gear.filter(x=>x.Name).length,gear.length,'Gear'),t('Rewards',S.rewards.filter(x=>x.Done).length,S.rewards.length,'Journal','rewards'))}
+const rewardsCard=()=>{const d=S.rewards.filter(x=>x.Done).length;return fold('rewards','Permanent rewards',d+' of '+S.rewards.length,[S.missed?.length>0&&dim(`${count(S.missed.length,'area','areas')} you have been to may still have one. The game doesn't log these, so tick what you have.`),S.rewards.map(q=>questRow(q,q.Act+', '+q.Area))],room.matches)};
+const soonCard=()=>fold('soon','Coming up',S.soon[0].Title,S.soon.map(x=>el('div',{className:'stat'},el('b',{className:'at'},x.Level?'Lv '+x.Level:'Next'),el('div',{},el('b',{},x.Title),dim(x.Text)))),room.matches);
+const checksCard=()=>{const d=S.checks.filter(c=>c.OK).length,n=S.checks.length;return fold('checks','Ready to move on?',d===n?'✓ Yes':d+' of '+n,S.checks.map(c=>el('div',{className:'stat'},el('b',{className:c.OK?'ok':'gold'},c.OK?'✓':'○'),el('div',{},c.Text))),room.matches)};
+const recentCard=()=>{const l=[...(S.alerts||[])].filter(a=>!/^(Build loaded)/.test(a.Title)&&a.Kind!=='equip').reverse();return l.length>0&&fold('recent','Recent alerts',l.length,l.slice(0,15).map(a=>el('div',{style:'padding:6px 0'},el('b',{},a.Title),dim(a.Text))))};
+const tile=(n,v,t)=>el('div',{className:'tile',title:t||''},n,el('b',{},v));
+const day=at=>new Date(at*1000).toLocaleDateString(undefined,{timeZone:'UTC',month:'short',day:'numeric'}); // the log holds the PC's own time
+// One row of a bar list: a name, how much, and the number itself.
+const hbar=(name,v,most,label,tip)=>el('div',{className:'hbar small',title:tip||''},el('span',{className:'cut'},name),el('span',{},el('i',{style:`width:${100*v/Math.max(1,most)}%`})),el('b',{},label));
+function levelsCard(){const l=S.diary.levels,took=l.slice(1).map((x,i)=>({n:x.Level,s:x.Secs-l[i].Secs,d:x.Deaths-l[i].Deaths,gap:x.Level-l[i].Level})).filter(x=>x.gap===1).slice(-12).reverse(),most=Math.max(...took.map(x=>x.s));
+ return took.length>0&&fold('levels','Time for each level','',took.map(x=>hbar(`To level ${x.n}`+(x.d?`, ${count(x.d,'death','deaths')}`:''),x.s,most,clock(x.s),`Level ${x.n} took ${clock(x.s)}`)))}
+// Your time in each act next to your best with another character.
+const actsCard=()=>S.acts?.length>0&&fold('acts','Time for each act','next to your best',[S.acts.map(x=>{const d=x.Secs-x.Best,same=Math.abs(d)<60;return el('div',{className:'row small',style:'padding:3px 0'},el('span',{className:'grow'},'Act '+x.Act),x.Now?el('span',{className:'dim'},'so far'):x.Best>0&&el('span',{className:same?'dim':d<0?'ok':'bad'},same?'same':clock(Math.abs(d))+(d<0?' faster':' slower')),el('b',{style:'flex:0 0 62px;text-align:right'},clock(x.Secs)))}),dim('Without time in towns. Only characters this app has followed count.')]);
+const areasCard=()=>{const l=S.diary.areas.filter(x=>x.Secs>=30).slice(0,opened.allareas?40:8),most=Math.max(...l.map(x=>x.Secs));return l.length>0&&fold('areas','Where your time goes','',[l.map(x=>hbar(x.Name+(x.Deaths?`, ${count(x.Deaths,'death','deaths')}`:''),x.Secs,most,clock(x.Secs),`${x.Name}: ${clock(x.Secs)}, ${count(x.Visits,'visit','visits')}, ${count(x.Deaths,'death','deaths')}`)),!opened.allareas&&S.diary.areas.length>8&&el('button',{id:'allareas',style:'margin-top:8px',onclick:()=>{opened.allareas=true;draw()}},'Show more')])};
+const fallenCard=()=>S.diary.fallen.length>0&&fold('fallen','Your deaths',S.run.Deaths,S.diary.fallen.map(f=>el('div',{className:'stat'},el('b',{className:'at'},'Lv '+f.level),el('div',{},el('div',{style:'font-weight:700'},f.area),dim(`${day(f.at)}, area level ${f.areaLevel}`+(f.areaLevel-f.level>3+Math.floor(f.level/16)?'. That was well above yours':''))))));
+const mapsCard=()=>{const d=S.diary;return d.mapCount>0&&fold('maps',d.mapCount<200?'Your maps':'Your last 200 maps',d.mapCount<200&&d.mapCount,[el('div',{className:'tiles'},tile('Average time',clock(d.mapSecs/d.mapCount)),tile('Deaths',d.mapDeaths),tile('Highest level',d.mapBest||'–','A tier 1 waystone is level 65, and each tier adds one. Some maps get an extra level.')),d.maps.map(m=>el('div',{className:'row small',style:'padding:3px 0'},el('span',{className:'grow'},m.name+(m.level?`, level ${m.level}`:'')),el('span',{className:'dim'},m.deaths?count(m.deaths,'death','deaths'):''),el('b',{},clock(m.secs))))])};
+const daysCard=()=>{const l=S.diary.days,most=Math.max(...l.map(x=>x.secs));return l.length>1&&fold('days','Play time by day','',l.map(x=>hbar(day(Date.parse(x.day+'T00:00:00Z')/1000),x.secs,most,clock(x.secs))))};
+let noteTimer,noteText=null,noteHero='';
+const noteCard=(who=S.hero)=>card('',el('b',{},'My notes'),el('textarea',{id:'note',rows:3,style:'margin:6px 0','aria-label':'My notes',placeholder:'Notes for this character, such as "buy a rune" or "go back for the chest"',maxLength:6000,value:(noteHero===who?noteText:null)??S.note??'',oninput:e=>{noteText=e.target.value;noteHero=who;clearTimeout(noteTimer);noteTimer=setTimeout(saveNote,600)},onblur:saveNote}));
+async function saveNote(){clearTimeout(noteTimer);if(noteText===null)return;const t=noteText;const r=await act('note',{ID:noteHero,Text:t});if(!r.error&&noteText===t){if(noteHero===S.hero)S.note=t;noteText=null}}
+const plannerCard=()=>{const p=S.planner;return p&&card('',el('b',{},'See this guide inside the game'),dim("Saves points, gems and gear for the game's own Build Planner."),p.saved&&el('div',{className:p.old?'gold':'ok',style:'margin-top:6px'},p.old?'Your guide changed. Save it again.':'✓ Saved'),el('button',{id:'planner',className:p.old?'go':'',style:'margin-top:10px',onclick:async()=>{if(!(await act('planner')).error){opened.planner=true;draw()}}},p.saved?'Save it again':'Save for the game'),p.saved&&more('planner','How to open it in game',el('div',{className:'small'},['1. Press P for the passive tree.','2. Click the blue Build Planner button at the top left.',`3. Pick the build called "${p.name}".`,'4. For gear, hover the small icon on a gear slot.'].map(x=>el('div',{},x))),dim('Not in the list? Restart the game.')))};
+
+// Things to know before anything else. Only the first one shows, so they never pile up.
+function heads(){const late=S.level-1;
+ if(S.stuck)return card('',el('b',{title:"The log doesn't say what killed you, so this is a general tip"},S.stuck.Title),dim(S.stuck.Text));
+ if(S.hero&&late>1&&!opened.fresh&&!S.main.some(x=>x.Done))return card('warn',el('b',{},'Already spent your points?'),dim(`You've had at least ${late} by level ${S.level}. If you followed the guide, I can tick the first ${late}.`),el('button',{id:'catchup',style:'margin-top:8px',onclick:()=>act('catchup',{Value:late})},`Tick the first ${late}`),' ',el('button',{id:'fresh',onclick:()=>{opened.fresh=true;draw()}},'No thanks'));
+ if(S.refund.length||S.moved?.length)return card('warn',el('b',{},[S.refund.length&&count(S.refund.length,'point','points')+' to refund',S.moved?.length&&S.moved.length+' to refund and retake'].filter(Boolean).join(', ')),el('div',{},el('button',{id:'torefund',style:'margin-top:8px',onclick:()=>{goTo('Points');document.getElementById('refunds')?.scrollIntoView()}},'Show me which')));
+ const low=S.areaLevel-S.level;if(S.xp>=0&&S.xp<80&&low>0)return card('warn',el('b',{},`This area is ${low} levels above you`),dim(`You earn about ${S.xp}% of the usual experience here, and it hits harder.`));
+ if(S.xp>=0&&S.xp<60&&low<0&&S.areaLevel<79)return card('',el('b',{},'This area is far below your level'),dim(`You earn about ${S.xp}% of the usual experience here. ${S.areaLevel>65?'Run higher waystones':'Move on'} when you can.`))}
+const todo=(name,body,btn)=>el('div',{className:'todo'},el('div',{className:'cap'},name),el('div',{style:'min-width:0'},body),btn||el('span'));
+// Only the first one on the card is gold, so there is one clear next step.
+const tick=(id,f,label,main)=>el('button',{id,className:main?'go':'',title:label,'aria-label':label,onclick:f},'✓',el('span',{},' '+label));
+// The one card to look at while you play.
+function nowCard(){const p=S.next[0],g=nextGem(),r=S.route||{},o=[],late=S.level-1,spare=late-S.main.filter(x=>x.Done).length,left=S.main.some(x=>x.Done)&&spare>1&&spare<16?`about ${spare} left to spend`:'';
+ if(p)o.push(todo('Point',[el('div',{className:'big'},(p.Stats||[]).join(', ')||p.Name),el('div',{className:'tag'},p.Name+(p.Toward?', on the way to '+p.Toward:'')),left&&dim(left)],tick('took',()=>act('point',{ID:p.ID,On:true}),'Took it',true)));
+ for(const[l,k]of[['Set 1','next1'],['Set 2','next2'],['Trial','nextAsc']])if(S[k].length)o.push(todo(l,[el('b',{},S[k][0].Name),dim(S[k][0].Stats?.join(', ')),k==='nextAsc'&&dim('After your next ascendancy trial')]));
+ const doing=(r.Do||[]).filter(x=>!x.Done),did=(r.Do||[]).filter(x=>x.Done);
+ if(doing.length||S.quests?.length||r.Next||r.Extra?.length)o.push(todo(S.town?'Go':'Here',[doing.map(stepRow),S.quests?.length>0&&[dim('Permanent reward. Get it before you leave:'),S.quests.map(questRow)],r.Next&&el('div',{style:'margin-top:3px'},el('b',{},'Next: '),r.Next),(r.Extra?.length>0||did.length>0)&&more('extra',r.Extra?.length?`Also here (${r.Extra.length})`:'Done here',(r.Extra||[]).map(stepRow),did.map(stepRow))]));
+ if(g)o.push(todo('Gem',[el('b',{},g.name),g.into&&el('span',{},' in '+g.into)],tick('gotgem',()=>act('gem',{ID:g.key,On:true}),'Have it',!p)));
+ const up=S.gemLevels?.list.find(x=>x.Behind);if(up)o.push(todo('Gem up',[el('b',{},`${up.Name} to level ${S.gemLevels.top}`),dim(`It's level ${up.Level}. Use an uncut gem on it.`)],tick('gemup',()=>act('gemlevel',{ID:up.Name,Value:S.gemLevels.top}),'Done')));
+ const l=S.overview||[],have=l.filter(x=>x.Name),room=l.filter(x=>x.Basic&&!x.Name&&!x.Note),first=S.upgrade,open=id=>el('button',{id,onclick:()=>{if(first)slot=first.Slot;goTo('Gear')}},'Open');
+ if(have.length<4)o.push(todo('Gear',el('div',{},'Save what you wear, so I can compare items for you'),open('togear')));else if(first)o.push(todo('Gear',[el('b',{},'Upgrade your '+slotName(first.Slot).toLowerCase()),dim(first.Why)],open('togear')));else if(room.length)o.push(todo('Gear',el('div',{},'Not saved yet: '+room.map(x=>x.Slot.toLowerCase().replace(', weapon set 1','')).join(', ')),open('togear')));
+ if(S.town&&S.find)o.push(todo('Shop',[el('div',{},'Light up the useful items'),dim("Copy this, then paste it into the shop's search box.")],copyBtn('copytown',S.find)));
+ return o.length?card('lead',o):card('good',el('b',{},'You are up to date'),dim('Nothing to do for this part of the guide.'))}
+// The waystone card. In a map line, "bad" is dangerous for you and "some" is a bit harder, so it has its own icons.
+const mapIcon={bad:['!!','red','Dangerous for you'],some:['!','gold','A bit harder'],none:['–','dim','No problem'],good:['▲','ok','A bonus'],unknown:['?','dim','Not sure']};
+const mapRow=l=>{const[i,c,t]=mapIcon[l.Level]||mapIcon.unknown;return el('div',{className:'stat'},el('b',{className:c,title:t},i),el('div',{},el('div',{style:'font-weight:700'},l.Text),dim(l.Why)))};
+function mapCard(m,mini){const ls=m.Lines||[],worst=m.Worst||[],rest=ls.filter(l=>!worst.some(w=>w.Text===l.Text)),kinds=Object.entries(mapIcon).filter(([k])=>ls.some(l=>l.Level===k)).map(([,x])=>x[0]+' '+x[2].toLowerCase());
+ return card(m.Verdict==='Safe to run'?'good':m.Verdict==='Careful'?'wait':'no',el('div',{className:'verdict'},m.Verdict),loot(m.Name||'Waystone',m.Rarity),dim([m.Tier&&'Tier '+m.Tier,m.Revives>=0&&'Revives: '+m.Revives].filter(Boolean).join(' · ')),el('div',{className:'small'},m.Reason),
+ !mini&&m.Hint&&dim(m.Hint),mini&&m.Revives===0&&el('div',{className:'small red'},'No revives: one death ends the map.'),
+ !mini&&worst.length>0&&el('div',{style:'margin-top:10px'},el('b',{},'Most dangerous'),worst.map(mapRow)),
+ m.Rewards?.length>0&&(mini?dim(m.Rewards.slice(0,3).map(r=>r.Name+' '+r.Value).join(' · ')):el('div',{style:'margin-top:10px'},el('b',{},'What you get'),el('div',{className:'gets',style:'margin-top:6px'},m.Rewards.map(r=>el('div',{className:'plate'},dim(r.Name),el('b',{},r.Value)))))),
+ !mini&&rest.length>0&&el('div',{style:'margin-top:10px'},el('b',{},worst.length?'The rest':'What is on it'),dim(kinds.join(' · ')),rest.map(mapRow)),
+ !mini&&dim('How dangerous each line is for you is my own judgement.'))}
+// The picture of the passive tree. It keeps its own canvas and view, because draw() rebuilds the page on every push.
+const treeCard=(()=>{
+const SIZE=[36,58,84,56,36,90],TAU=Math.PI*2,C={gold:'#e8bd6c',path:'#b08a52',red:'#e8705a',green:'#6fc878',cross:'#ff8f78',dark:'#0b0a08'};
+let root,cv,tip,info,off,geo=null,key='',at=new Map(),links=[],failed=false,loading=false,W=0,H=0,ratio=1;
+let view={x:0,y:0,s:.2},follow=true,sel='',target='',mark={},held=new Set(),layer=null,frame=0,settle=0,move=null,pulse=0,drag=null,moved=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const kind=n=>n[3]||0,big=n=>n[3]===5&&n[4]?50:SIZE[kind(n)],shown=n=>!n[4]||n[4]===geo.mine,soon=()=>{if(!frame)frame=requestAnimationFrame(paint)};
+const fit=()=>Math.min(W,H)/26800,least=()=>fit()*.95,MOST=.55;
+function clamp(){view.s=Math.min(MOST,Math.max(least(),view.s));const lim=13000;view.x=Math.max(-lim,Math.min(lim,view.x));view.y=Math.max(-lim,Math.min(lim,view.y))}
+
+async function load(){const want=S.build?S.build.class+'|'+S.build.ascendancy:'';if(loading||want===key&&geo)return;loading=true;
+ try{const r=await fetch('/tree');if(!r.ok)throw 0;geo=await r.json();key=want;failed=false;layer=null;follow=true;target=sel='';
+  at=new Map(geo.n.map((n,i)=>[String(n[0]),i]).filter(([,i])=>shown(geo.n[i])));links=geo.e.filter(e=>shown(geo.n[e[0]])&&shown(geo.n[e[1]]))}
+ catch{failed=true}
+ loading=false;sync();if(!failed&&S.build&&S.build.class+'|'+S.build.ascendancy!==key)load()}
+
+// What the state says about each point: whose it is, and whether it's taken.
+function read(){mark={};const add=(l,o)=>{for(const p of l||[]){const m=mark[p.ID]??={p,sets:0};Object.assign(m,o,{sets:o.all||m.all?0:m.sets|(o.set||0)});m.p=p}};
+ add(S.early,{early:true,all:true});add(S.set1,{set:1,early:false});add(S.set2,{set:2,early:false});add(S.main,{all:true,early:false});add(S.ascend,{all:true,asc:true});
+ // The next point can belong to the next stage, so it may not be in the lists above.
+ for(const l of[S.next?.slice(0,1),S.next1,S.next2,S.nextAsc])for(const p of l||[]){if(!mark[p.ID])add([p],{all:true});mark[p.ID].next=true}
+ for(const p of S.refund||[])mark[p.ID]={p,sets:0,drop:true};
+ for(const p of S.moved||[])if(mark[p.ID])mark[p.ID].move=true;
+ held=new Set(Object.keys(mark).filter(id=>mark[id].p.Done||mark[id].drop||mark[id].move));if(geo?.start>=0)held.add(String(geo.n[geo.start][0]));
+ for(const n of geo?.n||[])if(kind(n)===5&&n[4]&&shown(n)&&S.ascend?.length)held.add(String(n[0]))}
+const first=()=>(S.next?.[0]||S.next1?.[0]||S.next2?.[0]||S.nextAsc?.[0])?.ID||'';
+
+function go(x,y,s){pulse=performance.now();if(calm.matches||!W){view={x,y,s};clamp();return soon()}move={from:{...view},to:{x,y,s},t:performance.now()};soon()}
+// Close enough to read the names, and far enough to see where the path comes from.
+function toNext(jump){follow=true;const i=at.get(target);if(i===undefined)return whole(jump);const n=geo.n[i],s=Math.max(.12,Math.min(.2,W/3400));if(jump){view={x:n[1],y:n[2],s};pulse=performance.now();clamp();soon()}else go(n[1],n[2],s)}
+function whole(jump){if(jump){view={x:0,y:0,s:fit()};clamp();soon()}else go(0,0,fit())}
+// Zooms around one spot of the picture, so what's under the mouse stays there.
+function zoom(f,px=W/2,py=H/2){move=null;const x=view.x+(px-W/2)/view.s,y=view.y+(py-H/2)/view.s;view.s*=f;moved=performance.now();clamp();view.x=x-(px-W/2)/view.s;view.y=y-(py-H/2)/view.s;clamp();soon()}
+
+// Adds one connection to the current shape: a straight line, or a bend around a centre worked out from its radius.
+function trace(g,e,X,Y,s){const a=geo.n[e[0]],b=geo.n[e[1]],ax=X(a[1]),ay=Y(a[2]),bx=X(b[1]),by=Y(b[2]);g.moveTo(ax,ay);if(!e[2]||s<.03)return void g.lineTo(bx,by);
+ const r=Math.abs(e[2])*s,dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,q=Math.sqrt(Math.max(0,r*r-d*d/4))*Math.sign(e[2]),cx=ax+dx/2+q*dy/d,cy=ay+dy/2-q*dx/d,a1=Math.atan2(ay-cy,ax-cx),a2=Math.atan2(by-cy,bx-cx),turn=((a2-a1)%TAU+TAU)%TAU;g.arc(cx,cy,r,a1,a2,turn>Math.PI)}
+function shape(g,k,x,y,r){if(k===2){r*=1.15;g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath()}else{g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)}}
+
+// The faint tree is drawn once on a hidden canvas that is larger than the view. Moving around only copies it.
+function rebuild(rough){const pad=.3,q=rough?1:ratio,w=W*(1+2*pad),h=H*(1+2*pad),s=view.s;off??=document.createElement('canvas');const pw=Math.ceil(w*q),ph=Math.ceil(h*q);if(off.width!==pw||off.height!==ph){off.width=pw;off.height=ph}
+ const g=off.getContext('2d'),x0=view.x-w/2/s,y0=view.y-h/2/s,X=x=>(x-x0)*s,Y=y=>(y-y0)*s,x1=x0+w/s,y1=y0+h/s,near=n=>n[1]>x0-1400&&n[1]<x1+1400&&n[2]>y0-1400&&n[2]<y1+1400;
+ g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);
+ const cx=X(0),cy=Y(0),cr=1480*s,glow=g.createRadialGradient(cx,cy,0,cx,cy,cr);glow.addColorStop(0,'#3a291655');glow.addColorStop(1,'#1a130a33');g.fillStyle=glow;g.beginPath();g.arc(cx,cy,cr,0,TAU);g.fill();g.strokeStyle='#5a462a';g.lineWidth=1;g.stroke();
+ g.strokeStyle='#54432b';g.lineWidth=Math.max(.5,9*s);g.beginPath();for(const e of links)if(near(geo.n[e[0]])&&near(geo.n[e[1]]))trace(g,e,X,Y,s);g.stroke();
+ for(const large of[false,true]){g.beginPath();for(const n of geo.n){if(!shown(n)||n[1]<x0-90||n[1]>x1+90||n[2]<y0-90||n[2]>y1+90)continue;const k=kind(n);if((k>0&&k!==4)!==large)continue;const r=Math.max(large?1.1:.75,big(n)*s),x=X(n[1]),y=Y(n[2]);if(r<1.7)g.rect(x-r*.9,y-r*.9,r*1.8,r*1.8);else shape(g,k,x,y,r)}
+  g.fillStyle=s<.035?(large?'#94764a':'#6d5836'):large?'#2a2115':'#1c160e';g.fill();if(s>=.035){g.strokeStyle=large?'#8a6d42':'#66512f';g.lineWidth=Math.max(.7,(large?9:7)*s);g.stroke()}}
+ layer={x:view.x,y:view.y,s,w,h,W,H,ratio,q}}
+
+function paint(now){frame=0;if(!cv?.isConnected||!W)return;const g=cv.getContext('2d');
+ if(move){const t=Math.min(1,(now-move.t)/380),k=1-(1-t)**3,{from:a,to:b}=move;view.x=a.x+(b.x-a.x)*k;view.y=a.y+(b.y-a.y)*k;view.s=a.s*(b.s/a.s)**k;clamp();if(t>=1)move=null;else soon()}
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,W,H);
+ if(!geo)return;
+ let L=layer;const cover=L&&L.W===W&&L.H===H&&L.ratio===ratio&&L.s/view.s<1.7&&view.s/L.s<1.7&&Math.abs(view.x-L.x)+W/2/view.s<=L.w/2/L.s&&Math.abs(view.y-L.y)+H/2/view.s<=L.h/2/L.s;
+ if(!cover){rebuild(move||drag||now-moved<200);L=layer}
+ if(L.s!==view.s||L.q!==ratio){clearTimeout(settle);settle=setTimeout(()=>{layer=null;soon()},220)} // rough while it moves, sharp once it stops
+ const s=view.s,f=s/L.s,X=x=>W/2+(x-view.x)*s,Y=y=>H/2+(y-view.y)*s;g.drawImage(off,X(L.x)-L.w/2*f,Y(L.y)-L.h/2*f,L.w*f,L.h*f);
+ // The guide's path.
+ const mine=[];for(const id in mark){const i=at.get(id);if(i!==undefined)mine.push([geo.n[i],mark[id]])}
+ const has=n=>held.has(String(n[0])),m=n=>mark[n[0]],group={path:[],gold:[],red:[],green:[],cross:[]};
+ for(const e of links){const a=geo.n[e[0]],b=geo.n[e[1]],p=m(a),q=m(b);if(!p&&!has(a)||!q&&!has(b)||!p&&!q)continue;const sets=(p?.sets||0)|(q?.sets||0);
+  if(p?.sets&&q?.sets&&!(p.sets&q.sets))continue; // each weapon set has its own path
+  const on=has(a)&&has(b),c=p?.drop||q?.drop?'cross':sets===1||sets===3?'red':sets===2?'green':on?'gold':'path';group[c].push([e,on])}
+ g.lineCap='round';const thick=Math.max(1.6,17*s);
+ for(const c in group)for(const on of[false,true]){const l=group[c].filter(x=>x[1]===on);if(!l.length)continue;g.beginPath();for(const[e]of l)trace(g,e,X,Y,s);g.strokeStyle=C[c];g.setLineDash(c==='cross'?[4,4]:[]);if(on&&c!=='cross'){g.globalAlpha=.22;g.lineWidth=thick*3;g.stroke()}g.globalAlpha=on?1:.55;g.lineWidth=on?thick:thick*.7;g.stroke();g.globalAlpha=1}
+ g.setLineDash([]);
+ for(const n of geo.n)if(kind(n)===5&&has(n)){g.beginPath();shape(g,5,X(n[1]),Y(n[2]),Math.max(3,big(n)*s));g.fillStyle='#4a3417';g.fill();g.strokeStyle=C.gold;g.lineWidth=1.5;g.stroke()}
+ const names=[];
+ for(const[n,q]of mine){const k=kind(n),x=X(n[1]),y=Y(n[2]),r=Math.max(k&&k!==4?3.6:2.4,SIZE[k]*s*1.12);if(x<-60||y<-60||x>W+60||y>H+60)continue;
+  const on=held.has(q.p.ID),main=q.drop?'#8a5a4c':q.sets===2?C.green:q.sets?C.red:C.gold;
+  g.beginPath();shape(g,k,x,y,r);g.fillStyle=on?main:C.dark;g.fill();if(q.sets===3){g.save();g.clip();g.fillStyle=on?C.green:'#1d3a22';g.fillRect(x,y-2*r,2*r,4*r);g.restore();g.beginPath();shape(g,k,x,y,r)}
+  g.strokeStyle=on?(q.sets?'#ffe0a0':'#fff0c8'):q.sets?main:'#d0a765';g.lineWidth=Math.max(1,r*.17);g.stroke();
+  if(on&&!q.drop&&r>5){g.beginPath();shape(g,k,x,y,r*.5);g.fillStyle='#ffffff40';g.fill()}
+  if(q.sets&&r>5.5){g.fillStyle=on?C.dark:q.sets===3?'#fff':main;g.font=`700 ${Math.round(r*1.35)}px Body,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(q.sets===3?'1·2':q.sets,x,y+r*.08)}
+  if(q.drop||q.move){const c=Math.max(4.5,r*.85);g.lineCap='round';for(const[w,col]of[[Math.max(4,r*.55),C.dark],[Math.max(2,r*.28),C.cross]]){g.beginPath();g.moveTo(x-c,y-c);g.lineTo(x+c,y+c);g.moveTo(x+c,y-c);g.lineTo(x-c,y+c);g.strokeStyle=col;g.lineWidth=w;g.stroke()}}
+  const id=q.p.ID,up=id===target;
+  if(up){const age=now-pulse,beat=calm.matches||age>4200?0:Math.sin(age/210)*.5+.5,R=Math.max(9,r+5)+beat*6;if(age<4200&&!calm.matches)soon(); // it stops by itself, so it costs the game nothing
+   g.beginPath();g.arc(x,y,R,0,TAU);g.strokeStyle='#0b0a08';g.lineWidth=5;g.stroke();g.strokeStyle='#fff3d0';g.lineWidth=2.4;g.stroke()}
+  else if(q.next){g.beginPath();g.arc(x,y,Math.max(7,r+4),0,TAU);g.strokeStyle=q.sets?main:'#fff3d0';g.lineWidth=1.4;g.stroke()}
+  if(id===sel&&!up){g.beginPath();g.arc(x,y,Math.max(8,r+4),0,TAU);g.strokeStyle='#8a9cf0';g.lineWidth=2;g.stroke()}
+  if(s>.09&&(k===1||k===2||up&&k!==4))names.push([up?0:on?2:1,q.p.Name,x,y,on,up?Math.max(9,r+5)+8:r+5])}
+ if(sel&&!mark[sel]&&at.has(sel)){const n=geo.n[at.get(sel)];g.beginPath();g.arc(X(n[1]),Y(n[2]),Math.max(8,big(n)*s+4),0,TAU);g.strokeStyle='#8a9cf0';g.lineWidth=2;g.stroke()}
+ // Names of the big points, where there's room.
+ const used=[],dots=[];for(const i of names.length?at.values():[]){const n=geo.n[i],x=X(n[1]),y=Y(n[2]),r=big(n)*s;if(x>-40&&x<W+40&&y>-40&&y<H+40)dots.push([x-r,y-r,x+r,y+r])}
+ const clash=(b,l)=>l.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]);
+ g.font='700 14px Caps,Georgia,serif';g.textBaseline='top';g.lineJoin='round';g.textAlign='left';
+ for(const[rank,t,x,y,on,r]of names.sort((a,b)=>a[0]-b[0])){const w=g.measureText(t).width,spots=[[x-w/2,y+r],[x-w/2,y-r-16],[x+r+2,y-8],[x-r-w-2,y-8]].map(([l,t])=>[l,t,l+w,t+16]).filter(b=>b[0]>=2&&b[1]>=2&&b[2]<=W-2&&b[3]<=H-2&&!clash(b,used));
+  const b=spots.find(b=>!clash(b,dots))||!rank&&spots[0];if(!b)continue;used.push(b);g.strokeStyle='#0b0a08e0';g.lineWidth=4;g.strokeText(t,b[0],b[1]);g.fillStyle=on?C.gold:'#e9dfcb';g.fillText(t,b[0],b[1])}}
+
+// Where the mouse is on the picture. With another text size, offsetX counts in different pixels than the picture does.
+const spot=e=>{const r=cv.getBoundingClientRect(),k=r.width/W||1;return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+// The point under the mouse. From far away only the guide's own points can be picked.
+function hit(px,py,slack){if(!geo)return'';let best='',d0=1e9;const x=view.x+(px-W/2)/view.s,y=view.y+(py-H/2)/view.s;
+ for(const[id,i]of at){const n=geo.n[i],q=mark[id];if(!q&&view.s<.045)continue;const d=Math.hypot(n[1]-x,n[2]-y)*view.s,lim=Math.max(slack,big(n)*view.s+4);if(d<lim&&d-(q?6:0)<d0){d0=d-(q?6:0);best=id}}return best}
+function status(id){const q=mark[id],set=q?.sets===3?'both weapon sets':q?.sets?'weapon set '+q.sets:'';if(!q)return kind(geo.n[at.get(id)])===5?'':'Not in this stage of your guide';
+ if(q.drop)return"Refund this one. Your guide doesn't use it from here on";if(q.move)return`Refund this one, then take it again ${set?'in '+set:'as a normal point'}`;
+ return[id===target?'Next point':q.p.Done?(q.early?'Taken early. A later stage uses it':'Taken'):q.next?'You can take this next':'Still to take',set].filter(Boolean).join(', ')}
+const about=id=>{const q=mark[id],[n,t]=geo.t[at.get(id)];return{name:q?.p.Name||n,stats:q?.p.Stats||(t?t.split('\n'):[])}};
+function hover(e){const[px,py]=spot(e),id=drag?'':hit(px,py,9);cv.style.cursor=drag?'grabbing':id?'pointer':'grab';tip.hidden=!id;if(!id)return;const a=about(id),st=status(id);
+ tip.replaceChildren(...[el('b',{},a.name),st&&el('div',{className:mark[id]?'tag':'dim small'},st),...a.stats.map(t=>el('div',{className:'small'},t))].filter(Boolean));
+ const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(2,Math.min(W-w-2,px+14+w>W?px-w-12:px+14))+'px';tip.style.top=(py+16+h>H&&py>h+10?py-h-10:py+16)+'px'}
+
+// Below the picture: the picked point, or else the next one, with its tick box.
+function panel(){const id=at.has(sel)?sel:at.has(target)?target:'';if(!geo||!id){info.replaceChildren(el('div',{className:'dim small',style:'padding-top:8px'},failed?"The picture of the tree didn't load. The list still works.":!geo?'Loading the tree.':"You have every point your guide lists so far."));return}
+ const q=mark[id],a=about(id),st=status(id);
+ info.replaceChildren(el('div',{className:q?.drop||q?.move?'bad small':'dim small',style:'padding-top:8px'},st),q?pt(q.p,'',q.drop||q.move?'rmap':'map'):el('div',{style:'padding:7px 0'},el('b',{},a.name),dim(a.stats.join(', '))))}
+
+function sync(){if(!root)return;read();const t=first();if(t!==target){const was=target;target=t;if(sel===was)sel='';if(geo&&follow)toNext(!was);else pulse=performance.now()}
+ if(sel&&!at.has(sel))sel='';
+ const all=[...S.main||[],...S.set1||[],...S.set2||[]],lost=[...all,...S.ascend||[]].filter(p=>geo&&!at.has(p.ID)).length,name=target&&mark[target]?.p.Name,label=`Picture of your passive tree. ${all.filter(p=>p.Done).length} of ${all.length} points taken.${name?` Next point: ${name}.`:''}${S.refund?.length?` ${S.refund.length} to refund.`:''} The arrow keys move it, plus and minus zoom. The same points are in the list.`;
+ cv.setAttribute('aria-label',label);
+ const has=(k,c,t)=>k&&el('span',{style:'white-space:nowrap;margin-right:12px'},el('span',{style:`color:${c}`,'aria-hidden':'true'},t[0]),t.slice(1));
+ root.querySelector('#tree-key').replaceChildren(...[has(1,C.gold,'● Taken'),has(1,'#d0a765','○ Still to take'),has(target,'#fff3d0','◎ Next'),has(S.set1?.length,C.red,'● Weapon set 1'),has(S.set2?.length,C.green,'● Weapon set 2'),has(S.refund?.length||S.moved?.length,C.cross,'✕ Refund'),lost>0&&el('div',{},count(lost,"point isn't","points aren't")+' on this picture. See the list.')].filter(Boolean));
+ root.querySelector('#tree-next').disabled=!target;panel();soon()}
+
+function size(){const w=cv.parentNode.clientWidth;if(!w)return;const h=Math.round(room.matches?Math.max(380,Math.min(620,innerHeight-290)):Math.min(430,Math.max(250,w*.64))),r=Math.min(2,(devicePixelRatio||1)*(S.textSize==='large'?1.15:1)),fresh=!W;if(w===W&&h===H&&r===ratio)return;W=w;H=h;ratio=r;cv.width=Math.round(w*r);cv.height=Math.round(h*r);cv.style.height=h+'px';layer=null;if(geo&&(fresh||follow&&target))toNext(true);clamp();cancelAnimationFrame(frame);paint(performance.now())}
+function build(){tip=el('div',{hidden:true,'aria-hidden':'true',style:'position:absolute;z-index:1;pointer-events:none;max-width:min(240px,90%);padding:6px 9px;background:#0a0806f2;border:1px solid var(--edge);box-shadow:0 2px 8px #000;line-height:1.3'});info=el('div',{style:'min-height:88px'});
+ cv=el('canvas',{id:'tree-map',tabIndex:0,style:'display:block;width:100%;touch-action:none;cursor:grab;background:radial-gradient(#17110a,#070604)'});cv.setAttribute('role','img');
+ const b=(id,t,label,f,go)=>el('button',{id,className:go?'go':'',title:label,'aria-label':label,style:t.length<2?'width:34px;padding:4px 0;text-align:center':'',onclick:f},t);
+ root=card('',el('b',{},'Your path on the tree'),el('div',{style:'position:relative;margin:8px 0;border:1px solid var(--edge);box-shadow:inset 0 0 12px #000;overflow:hidden'},cv,el('div',{className:'row',style:'position:absolute;top:6px;right:6px;gap:5px'},b('tree-out','−','Zoom out',()=>{follow=false;zoom(1/1.5)}),b('tree-in','+','Zoom in',()=>zoom(1.5))),tip),
+  el('div',{className:'row'},b('tree-next','Next point','Next point',()=>{sel='';panel();toNext()},true),b('tree-all','Whole tree','Whole tree',()=>{follow=false;sel='';panel();whole()})),info,el('div',{id:'tree-key',className:'dim small'}));
+ cv.addEventListener('wheel',e=>{const f=Math.exp(-Math.max(-120,Math.min(120,e.deltaMode?e.deltaY*33:e.deltaY))*.0022);if(f<1&&view.s<=least()*1.001||f>1&&view.s>=MOST)return;e.preventDefault();follow=false;zoom(f,...spot(e));tip.hidden=true},{passive:false}); // at the end of the zoom, the page scrolls again
+ cv.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;const[x,y]=spot(e);drag={x,y,vx:view.x,vy:view.y,far:false};move=null;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(drag){const[x,y]=spot(e),dx=x-drag.x,dy=y-drag.y;if(!drag.far&&Math.hypot(dx,dy)<5)return;drag.far=true;follow=false;view.x=drag.vx-dx/view.s;view.y=drag.vy-dy/view.s;clamp();soon()}hover(e)});
+ cv.addEventListener('pointerup',e=>{if(!drag||!e.isPrimary)return;const tap=!drag.far;drag=null;if(tap){const id=hit(...spot(e),e.pointerType==='mouse'?9:16);sel=id===target?'':id;panel();soon()}if(e.pointerType==='mouse')hover(e);else tip.hidden=true});
+ cv.addEventListener('pointercancel',()=>drag=null);cv.addEventListener('pointerleave',()=>tip.hidden=true);
+ cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.ctrlKey||e.altKey)return;if(d){view.x+=d[0]*60/view.s;view.y+=d[1]*60/view.s;clamp();move=null;follow=false;soon()}else if(e.key==='+'||e.key==='=')zoom(1.3);else if(e.key==='-')zoom(1/1.3);else return;e.preventDefault()});
+ new ResizeObserver(size).observe(cv.parentNode);addEventListener('resize',size);document.fonts?.ready.then(soon)}
+return()=>{if(!root)build();load();sync();requestAnimationFrame(size);return root}})();
+// Which stats to look for, the most important first. Where the calculator has a number, it shows.
+const wantCard=()=>{const l=S.priorities||[],num=p=>p.Damage>0?sign(p.Damage)+' damage':p.Survival>0?sign(p.Survival)+' survival':'',row=p=>el('div',{className:'stat',title:p.Why},el('span',{},p.Name),el('b',{className:num(p)?'ok':'dim'},num(p)||'good')),part=(r,t)=>{const x=l.filter(p=>p.Rank===r);return x.length>0&&el('div',{className:'small dim',style:'margin-top:8px'},el('b',{},t+': '),x.map(p=>p.Name.toLowerCase()).join(', '))};
+ return l.length>0&&fold('stats','Best stats for you',l.filter(p=>p.Rank===3).slice(0,2).map(p=>p.Name.toLowerCase()).join(', '),[l.filter(p=>p.Rank>1).slice(0,opened.allstats?99:7).map(row),l.filter(p=>p.Rank>1).length>7&&!opened.allstats&&el('button',{id:'allstats',style:'margin-top:6px',onclick:()=>{opened.allstats=true;draw()}},'Show more'),part(1,'Minor'),part(0,'Skip'),el('div',{className:'dim small',style:'margin-top:8px'},l.some(num)?'Each is what one normal roll would add right now. Stats without a number are my judgement from your guide.':'Best first, at your level. The order is my judgement, from your guide and your skills.')],room.matches)};
+// What Path of Building's calculator says about your character.
+const short=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':n>=100?Math.round(n).toLocaleString('en'):Math.round(n*10)/10;
+function numbersCard(){const n=S.numbers,x=n?.sums;if(!x)return n?.busy?card('',dim('Working out your damage. The first time takes a few seconds.')):n?.problem&&card('warn',el('b',{},"I can't work out your damage"),dim(n.problem));
+ const st=x.Stats,hit=x.Skills.filter(s=>s.DPS>0),res=k=>el('div',{className:'tile'},{fire:'Fire',cold:'Cold',lightning:'Lightning',chaos:'Chaos'}[k],el('b',{className:st[k+'Res']>=(k==='chaos'?0:75)?'ok':st[k+'Res']<(k==='chaos'?-20:20)?'red':'gold'},Math.round(st[k+'Res'])+'%'));
+ return card('',el('div',{className:'row'},el('b',{className:'grow'},'Your numbers'),n.busy&&dim('Updating…')),
+  hit.length>0?hit.slice(0,opened.allskills?99:4).map(s=>el('div',{className:'stat',title:(s.Notes||[]).join(' ')},el('span',{},s.Name,s.Set?el('span',{className:'tag'},' set '+s.Set):null,s.Count>1&&el('span',{className:'tag'},' each of '+s.Count)),el('b',{},short(s.DPS)+(s.PerUse?' per use':' per second')))):dim(x.Assumed?'Tick the gems you have on the Gems tab to see their damage.':"The gems you ticked have no damage number with what you hold now. That's normal for curses and buffs."),
+  hit.length>4&&!opened.allskills&&el('button',{id:'allskills',onclick:()=>{opened.allskills=true;draw()}},'Show all '+hit.length),
+  el('div',{className:'tiles',style:'margin-top:10px'},tile('Life',short(st.life)),st.energyShield>0&&tile('Shield',short(st.energyShield)),tile('Mana',short(st.mana)),tile('Can take',short(st.ehp),'How much damage you can take from an average mix of hits')),
+  el('div',{className:'tiles'},['fire','cold','lightning','chaos'].map(res)),
+  dim(`Damage against ${x.Against}. ${x.Assumed?"You haven't ticked any gems yet, so this uses your guide's. ":''}${x.Items<8?`Only ${count(x.Items,'saved item counts','saved items count')}, so save the rest of your gear.`:''}`),
+  x.Warnings?.length>0&&more('watch',count(x.Warnings.length,'thing to know','things to know'),el('ul',{className:'small dim'},x.Warnings.map(w=>el('li',{},w)))),
+  acts(el('button',{id:'topob',title:'Copies a code. In Path of Building 2, choose Import and paste it.',onclick:async()=>{const r=await act('export');if(r.result&&!r.error){try{await navigator.clipboard.writeText(r.result);copied='pob'}catch{msg="The window couldn't copy the code."}draw()}}},copied==='pob'?'✓ Copied for Path of Building':'Copy to Path of Building')))}
+// How high your gems should be.
+const levelHead=()=>{const g=S.gemLevels;return g&&card('',el('div',{},'At level '+S.level+', keep your gems at ',el('b',{className:'big gold'},'level '+g.top)),g.nextAt>0&&dim(`Level ${g.top+1} opens when you reach level ${g.nextAt}.`))};
+const needsCard=()=>S.gemLevels&&fold('gemneeds','Gem level chart','',[el('div',{className:'tiles'},S.gemLevels.needs.map((n,i)=>tile('Gem '+(i+1),n))),dim('The number is your character level. Higher gem levels can also need more strength, dexterity or intelligence. Support gems have no levels.')]);
+// One list for everything about your gems: what the guide wants, what you have, and which to raise first.
+function gemList(){const lv=S.gemLevels,l=lv?.list||[],at=g=>{const i=l.findIndex(x=>x.Name===g.name);return i<0?99:i},seen=new Set();let first=true;
+ // A curse inside another gem has a level of its own, so it gets a row too.
+ const inside=l.filter(x=>!S.gems.some(g=>g.name===x.Name)).flatMap(x=>S.gems.flatMap(g=>g.supports.filter(s=>s.name===x.Name).map(s=>({...s,into:g.name,supports:[]}))).slice(0,1));
+ return el('div',{className:'gems'},[...S.gems,...inside].sort((a,b)=>at(a)-at(b)).map(g=>{const x=!seen.has(g.name)&&l[at(g)],now=first&&x&&x.Have&&(x.Behind||!x.Level),text=[g,...g.supports].filter(x=>x.text);seen.add(g.name);if(now)first=false;
+  return card('gem'+(g.done?' own':''),el('div',{className:'row'},x&&el('b',{className:'dim small no1',title:'Raise them in this order'},at(g)+1),el('label',{className:'grow'},el('input',{type:'checkbox',id:(g.into?'in-':'g-')+g.key,checked:g.done,onchange:e=>act('gem',{ID:g.key,On:e.target.checked})}),el('span',{},el('b',{},g.name),g.set?el('span',{className:'tag'},' weapon set '+g.set):null,g.into&&el('span',{className:'tag'},' in '+g.into),x&&x.Have&&x.Level<lv.top&&dim(x.Level?`Level ${x.Level} now`:'Level not known'))),
+   x&&(x.Level>=lv.top?el('span',{className:'ok small'},'✓ level '+x.Level):x.Have&&el('button',{id:'lv-'+x.Name,className:now?'go':'',title:`Tick this when your ${x.Name} is level ${lv.top}`,onclick:()=>act('gemlevel',{ID:x.Name,Value:lv.top})},`It's level ${lv.top}`)),
+   text.length>0&&el('button',{className:'q',id:'i-'+g.key,title:'What these do','aria-label':'What '+g.name+' and its supports do','aria-expanded':String(!!opened['g'+g.key]),onclick:()=>{opened['g'+g.key]=!opened['g'+g.key];draw()}},'?')),
+   g.supports.length>0&&el('div',{className:'chips'},g.supports.map(s=>el('label',{className:s.done?'have':'',title:s.text},el('input',{type:'checkbox',id:'g-'+s.key,checked:s.done,onchange:e=>act('gem',{ID:s.key,On:e.target.checked})}),s.name))),
+   opened['g'+g.key]&&text.map(x=>el('div',{className:'dim small',style:'margin-top:8px'},el('b',{},x.name+': '),x.text)))}))}
+const V={
+Now(){const o=[...trouble(),...wrong(),...starter()];if(S.wrongClass)return o;
+ return[cols('main',[o,heads(),nowCard()],[tiles(),S.checks?.length>0&&checksCard(),S.soon?.length>0&&soonCard()])]},
+Journal(){const r=S.run,d=S.diary,more=d&&[d.town>=60&&clock(d.town)+' in towns',d.away>=60&&clock(d.away)+' tabbed out',d.trades>0&&count(d.trades,'trade','trades')].filter(Boolean).join(', ');
+ return[cols('',[noteCard(),S.rewards?.length>0&&rewardsCard(),recentCard()],r?.On&&d?[el('div',{className:'tiles'},tile('Today',clock(r.Session),'Since your last long break'),tile('Played',clock(r.Secs)),tile('At level '+r.Level,clock(r.LevelSecs)),tile('Deaths',r.Deaths)),mapsCard(),actsCard(),levelsCard(),areasCard(),fallenCard(),daysCard(),dim((more?more+'. ':'')+'Times come from the game log, so they are close but not exact.')]:card('',el('b',{},'Your story starts at your next level'),dim('Time, deaths and areas show up here once your character levels up.')))]},
+Points(){const fix=[],o=[];
+ if(S.refund.length)fix.push(card('warn',el('b',{id:'refunds'},'Refund these'),dim("The guide doesn't use them from here on. Untick each one after you refund it, because the game doesn't log that."),S.refund.map(p=>pt(p,'','r'))));
+ if(S.moved?.length)fix.push(card('warn',el('b',{id:S.refund.length?'':'refunds'},'Refund, then take again'),dim('The guide now uses these in the other place, such as a weapon set: '+S.moved.map(x=>x.Name).join(', '))));
+ for(const[t,k,g]of[['Passive tree','main',''],['Weapon set 1','set1','set 1'],['Weapon set 2','set2','set 2'],['Ascendancy','ascend','']]){const l=S[k];if(!l.length)continue;const d=l.filter(x=>x.Done),n=l.filter(x=>!x.Done);o.push(el('h2',{},t,el('span',{className:'dim small'},`${d.length} of ${l.length}`)),k==='set1'&&el('div',{className:'dim small',style:'margin-bottom:8px'},'These points only work while you hold that weapon set.'),n.length>0&&card('',n.slice(0,opened[k]?999:6).map(p=>pt(p,g,k)),n.length>6&&!opened[k]&&el('button',{id:'all-'+k,style:'margin-top:6px',onclick:()=>{opened[k]=true;draw()}},`Show all ${n.length}`)),d.length>0&&fold('done-'+k,'Taken',d.length,d.map(p=>pt(p,g,k))))}
+ return[cols('main',[fix,treeCard()],[o,el('div',{className:'dim small',style:'margin-top:12px'},'Points tick themselves when the game logs them. Fix any that are wrong.')])]},
+Gems(){return[cols('side',[S.gem&&gemCard(S.gem),howto('a gem',S.gem),levelHead()],[el('h2',{},'Your gems'),el('div',{className:'dim small',style:'margin-bottom:8px'},'Tick what you have, because the game doesn\'t log gems.'+(S.gemLevels?' '+(S.gemLevels.given?'Raise them in your guide\'s order, 1 first.':'Your guide gives no order for this part, so they are listed as it lists them.'):'')),gemList()],[el('div',{style:'height:12px'}),needsCard()])]},
+Gear(){const got=S.map||S.item;
+ return[cols('',[S.scanning&&scanCard(),S.placed&&placedCard(),S.map&&mapCard(S.map),S.item&&itemCard(S.item),!S.scanning&&howto('an item',got)],[el('h2',{},'Your gear'),overview()],
+ [S.waiting?.length>0&&card('wait',el('b',{},'Saved for your level'),S.waiting.map(w=>dim(`${w.Name}, level ${w.Level}`))),numbersCard(),wantCard(),S.resist&&!S.numbers?.sums&&fold('resist','Resistances',(x=>`lowest: ${x.Name.toLowerCase()} ${x.Total}%`)(S.resist.list.filter(x=>x.Name!=='Chaos').reduce((a,b)=>b.Total<a.Total?b:a)),resistCard()),(S.find||S.mapFind)&&fold('shop','Search shops and your stash','',searchCard())])]},
+Setup(){const inp=(id,ph,v)=>el('input',{type:'text',autocomplete:'off',id,placeholder:ph,value:draft[id]??v??'','aria-label':ph,oninput:e=>draft[id]=e.target.value,onkeydown:e=>{if(e.key==='Enter'){const b=e.target.nextElementSibling;b.focus();b.click()}}});
+ const load=async x=>{if(busy)return;busy=true;msg='';draw();const r=await act('import',x);busy=false;if(!r.error&&r.result!=='browser'){draft={};tab='Now'}draw()};
+ const file=V.file??=el('input',{type:'file',accept:'.html,.htm,.json','aria-label':'Saved guide page or build file',onchange:async e=>{if(e.target.files[0])load({Page:await e.target.files[0].text()})}});
+ const check=(id,on,action,name,note)=>el('label',{className:'pt'},el('input',{type:'checkbox',id,checked:on,onchange:e=>act(action,{On:e.target.checked})}),el('div',{},name,note&&dim(note)));
+ const guide=()=>[el('div',{className:'row',style:'margin-top:8px'},inp('link','Build link',S.build?.url),el('button',{id:'load',className:S.build?'':'go',onclick:()=>load({Link:$('#link').value})},busy?'Loading':'Load')),
+  S.waitingFor&&card('stage',el('b',{},'One more step in your browser'),el('div',{className:'small'},keyed('Mobalytics only shows guides to a normal browser, so I opened it there. Click the guide page, press Ctrl+S, and save it to Downloads as "Webpage, HTML Only" or "Webpage, Complete". It loads here by itself.')),S.saveNote&&el('div',{className:'bad small'},S.saveNote)),
+  el('div',{style:'margin-top:12px'},dim('Or a guide page or build file you saved:'),file)];
+ const hero=()=>el('select',{id:'s-hero','aria-label':'Character',style:'margin-top:8px',onchange:e=>act('hero',{Text:e.target.value})},!S.hero&&el('option',{value:'',selected:true},'Pick your character'),S.heroes.map(h=>el('option',{value:h.Name,selected:h.Name===S.hero},`${h.Name}, ${h.Class}, level ${h.Level}`)));
+ const log=()=>[S.logError?el('div',{className:'bad small'},S.logError):dim('Reading '+S.log),el('div',{className:'row',style:'margin-top:8px'},inp('logp','...\\Path of Exile 2\\logs\\Client.txt',S.log),el('button',{id:'uselog',onclick:()=>act('log',{Text:$('#logp').value})},'Use'))];
+ const options=()=>card('',el('b',{},'While you play'),check('s-one',S.oneKey,'onekey','One-key checks',keyed(`${K(1)} and ${K(2)} also press Ctrl+C in the game, once per press. The game's rules allow one action for each key press.`+(/\+/.test(K(1)+K(2))?' Let go of Ctrl, Alt or Shift right away, because the copy waits for that.':''))),check('s-voice',S.voice,'voice','Speak alerts'),check('s-top',S.onTop,'top','Stay on top of the game','Needs Windowed Fullscreen.'),check('s-tuck',S.tuck,'tuck','Hide when I switch to another program','It comes back with the game. Leave this off on a second screen.'),acts(el('button',{id:'s-say',onclick:()=>say('Next point: Potent Incantation')},'Test voice')));
+const MODS=['','Ctrl+','Alt+','Shift+','Ctrl+Shift+','Ctrl+Alt+','Alt+Shift+'];
+ const keyPick=()=>more('keys','Change keys',['Check','I wear it','Search','Hide or show'].map((t,i)=>{const[,m,f]=K(i+1).match(/^(.*\+)?(F\d+)$/),pick=()=>act('key',{Value:i+1,Text:$('#mod'+i).value+$('#key'+i).value}),list=(id,label,all,on)=>el('select',{id:id+i,'aria-label':t+': '+label,style:'width:auto;flex:0 1 auto',onchange:pick},all.map(v=>el('option',{value:v,selected:v===on},v.replace(/\+$/,'').replace(/\+/g,' + ')||'no extra key')));
+  return el('div',{className:'row',style:'margin-top:6px'},el('span',{className:'grow small'},t),list('mod','extra key',MODS.includes(m||'')?MODS:[...MODS,m],m||''),list('key','key',Array.from({length:12},(_,n)=>'F'+(n+1)),f))}),el('div',{className:'dim small',style:'margin-top:6px'},'Pick keys you don\'t use in the game. While this app runs, the game doesn\'t get them.'));
+ const size=()=>el('label',{className:'row',style:'margin:6px 0 10px'},el('span',{className:'grow'},'Text size'),el('select',{id:'s-size',style:'width:auto',onchange:e=>act('textsize',{Text:e.target.value})},[['small','Small'],['','Normal'],['large','Large']].map(([v,t])=>el('option',{value:v,selected:v===(S.textSize||'')},t))));
+ const problems=S.keyErrors?.length>0&&card('warn',el('b',{},"Some keys don't work"),S.keyErrors.map(k=>el('div',{className:'small'},k)));
+ const about=()=>fold('about','About Exile Coach','Version '+S.version,[dim('A new version saved to this folder is offered here by itself. Older versions go to the Recycle Bin.'),el('p',{className:'dim small'},`Reads the game log, and the clipboard once per ${K(1)} or ${K(2)} press.`+' It sends nothing to the game unless you turn on one-key checks, and it goes online only when you press Load, to get that guide from mobalytics.gg. Price buttons open the trade site in your browser. Tree, area and gem data come from the Path of Building 2 project.'),dim("This product isn't affiliated with or endorsed by Grinding Gear Games in any way, or by Mobalytics."),
+  el('button',{id:'report',style:'margin-top:10px',onclick:async()=>{const r=await act('report',{Text:navigator.userAgent,Page:pageErrors.join('\n')});if(r.error)return;report=r.result;copied='';try{await navigator.clipboard.writeText(report);copied='report'}catch{}draw()}},copied==='report'?'✓ Copied':'Copy a problem report'),
+  dim('For whoever helps you when something goes wrong. It holds settings and errors, no names, notes or chat. Nothing is sent: you paste it yourself.'),report&&el('pre',{id:'reported',tabIndex:0,'aria-label':'Problem report'},report)]);
+ // The first start: only what is needed to get going.
+ if(!S.build){const step=(n,ok,t,...k)=>el('div',{className:'step'},el('i',{className:ok?'ok':''},ok?'✓':n),el('div',{style:'min-width:0'},el('div',{className:'cap'},t),k));
+  return[el('div',{className:'solo'},card('lead',el('div',{className:'verdict gold'},'Welcome, exile'),el('div',{style:'margin:4px 0 12px'},'Pick a build guide for your class, and I tell you what to do next while you play.'),
+   step(1,false,'Choose a guide',S.ready?.length>0&&[dim('In your folder:'),readyRow(),el('div',{style:'height:10px'})],dim('Find a Path of Exile 2 build on mobalytics.gg and paste its link.'),guide()),
+   step(2,!S.logError,'Start the game',S.logError?log():dim('Found it.')),
+   step(3,!!S.hero,'Choose your character',S.heroes.length?hero():dim('It shows up here the next time you level up.'))),problems,fold('options','Options','',[options(),size()]),about())]}
+ return[cols('',[card('',el('b',{},'Your guide'),el('div',{},S.build.name),dim('For '+(S.build.ascendancy||S.build.class||'any class')),guide(),S.ready?.length>1&&[dim('Or one from the app\'s folder:'),readyRow()]),
+  card('',el('b',{},'Character and league'),hero(),el('div',{className:'dim small',style:'margin:4px 0 10px'},'Level up once if yours is missing. Party members can appear here too.'),el('select',{id:'s-league','aria-label':'League',onchange:e=>act('league',{Text:e.target.value})},[...new Set([S.league,...S.leagues])].map(n=>el('option',{value:n,selected:n===S.league},n))),el('div',{className:'dim small',style:'margin-top:4px'},'The league is used for prices.')),plannerCard()],
+ [problems,options(),card('',el('b',{},'Keys'),el('div',{className:'small',style:'margin-top:6px;line-height:1.9'},keys()),keyPick()),
+  card('',el('b',{},'This window'),size(),el('div',{className:'row',style:'margin:6px 0 10px'},el('span',{},'Solid'),el('input',{type:'range',id:'glass',min:40,max:100,step:5,value:S.glass||100,className:'grow','aria-label':'How solid the window is',onchange:e=>act('glass',{Value:+e.target.value})}),el('b',{},(S.glass||100)+'%')),el('button',{id:'through',onclick:()=>act('through',{On:true})},'Let clicks go through to the game'),el('div',{className:'dim small',style:'margin-top:6px'},keyed('Press '+K(4)+' to make it clickable again, or pick it on the taskbar.')))],
+ [fold('log','Game log',S.logError?'Not found':'✓ Found',log(),!!S.logError),about(),el('button',{id:'s-quit',style:'margin-top:4px',onclick:()=>act('quit')},'Quit Exile Coach')])]}};
+function drawMini(){const p=S.next?.[0],q=S.quests?.[0],o=[el('div',{className:'row'},el('span',{className:'dim small grow'},[S.hero&&'Lv '+(S.level||'?'),S.area].filter(Boolean).join(' · ')||'Exile Coach'),S.through&&el('span',{className:'gold small'},K(4)+': clickable'),el('button',{id:'full',title:'Back to the full window',onclick:()=>act('mini',{On:false})},'Expand'))];
+ if(S.scanning)o.push(msg&&card('warn',msg),S.placed&&placedCard(1),scanCard(1));
+ else if(Date.now()<flash&&(msg||S.map||S.item||S.gem))o.push(msg?card('warn',msg):S.map?mapCard(S.map,1):S.gem?gemCard(S.gem,1):[S.placed&&placedCard(1),!(S.placed&&S.item.Verdict==='Wearing')&&itemCard(S.item,1)]);
+ else if(!S.build)o.push(card('warn','Load your guide first. Press Expand.'));
+ else{if(trouble().length)o.push(card('warn','Something needs your attention. Press Expand.'));else if(S.wrongClass)o.push(el('div',{className:'bad small'},`This guide is for a ${S.build.class}, not a ${S.wrongClass}.`));
+ if(p)o.push(el('div',{},dim('Next point'),el('div',{className:'big'},(p.Stats||[]).join(', ')||p.Name),el('div',{className:'tag'},p.Name+(p.Toward?' → '+p.Toward:''))));
+ const d=S.route?.Do?.find(x=>!x.Done);if(d)o.push(el('div',{className:'small'},el('b',{},'Do: '),d.Text));if(q)o.push(el('div',{className:'small'},el('b',{},q.Name+': '),q.Reward));if(S.route?.Next)o.push(el('div',{className:'small'},el('b',{},'Next: '),S.route.Next));if(!d&&!q&&!S.route){const g=nextGem();if(g)o.push(el('div',{className:'small'},el('b',{},'Next gem: '),g.name+(g.into?' in '+g.into:'')))}}
+ return o.flat().filter(Boolean)}
+// Search answers, grouped by where they come from.
+const lit=t=>{const w=$('#q').value.trim().split(/\s+/).filter(x=>x.length>2).map(x=>x.replace(/[^\p{L}\p{N}]/gu,'')).filter(Boolean);return w.length?t.split(new RegExp('('+w.join('|')+')','i')).map((x,i)=>i%2?el('mark',{},x):x):t};
+const hitList=()=>[...Map.groupBy(hits,h=>h.Kind)].map(([kind,l])=>card('',el('b',{},kind),l.slice(0,opened['hits'+kind]?99:4).map(h=>el('div',{className:'stat',style:'display:block'},el('b',{style:'text-align:left'},lit(h.Title)),el('div',{className:'small'},lit(h.Text)))),l.length>4&&!opened['hits'+kind]&&el('button',{id:'hits-'+kind,onclick:()=>{opened['hits'+kind]=true;draw()}},`Show ${l.length-4} more`)));
+let looked=null;
+// The calculator works only while you can see its numbers.
+const look=()=>{const on=!!S?.build&&!document.hidden&&!S.mini&&!hits&&(tab==='Gear'||tab==='Points'||tab==='Now');if(on!==looked){looked=on;act('looking',{On:on})}};
+function draw(){if(!S)return;if(document.hidden){stale=true;return}look();if(held||document.activeElement?.id==='note'&&!msg||((tab==='Setup'||!S.build)&&!hits&&/^(SELECT|INPUT)$/.test(document.activeElement?.tagName)&&$('#view').contains(document.activeElement)&&!/^(checkbox|range)$/.test(document.activeElement.type)&&document.activeElement.id!==chosen&&!busy&&!msg)){stale=true;return}stale=false;
+ document.documentElement.style.zoom={small:.9,large:1.15}[S.textSize]||'';document.documentElement.classList.toggle('large',S.textSize==='large');
+ const a=document.activeElement?.id,f=a==='full'?'mini':a,y=scrollY,ids=[...document.querySelectorAll('#view :is(button,summary,input[type=checkbox])[id]')].map(e=>e.id),was=ids.indexOf(f);closed(false);
+ $('header').hidden=S.mini;$('#view').className=S.mini?'mini':'';if(S.mini){$('#view').replaceChildren(...drawMini());if(f==='mini')$('#full').focus({preventScroll:true});return}
+ $('#who').textContent=$('#who').title=S.hero||'Exile Coach';$('#where').textContent=[S.hero&&'Level '+(S.level||'?'),S.area].filter(Boolean).join(' · ')||'Your build guide, while you play';
+ for(const e of[$('#tabs'),$('.tools')])e.hidden=!S.build; // nothing to open yet
+ const st=$('#stage'),part=$('#part');part.hidden=!S.build;part.classList.toggle('fixed',S.stagePick>=0);part.title='Part of the guide'+(S.stagePick>=0?'. You picked this one yourself':'');$('#partname').textContent=S.stageTitle||'';$('#q').hidden=!find;$('#find').setAttribute('aria-expanded',String(find));$('#find').title=`Search the guide (${K(3)})`;$('#t-Setup').setAttribute('aria-pressed',String(!hits&&tab==='Setup'));if(S.build&&document.activeElement!==st)st.replaceChildren(el('option',{value:-1,selected:S.stagePick<0},'Automatic, by level'),...S.stages.map((t,i)=>el('option',{value:i,selected:S.stagePick===i},t)));
+ $('#tabs').replaceChildren(...TABS.map((t,i)=>el('button',{role:'tab',id:'t-'+t,'aria-selected':String(!hits&&t===tab),onkeydown:e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){tab=TABS[(i+d+5)%5];hits=null;$('#t-'+tab).focus();draw()}},onclick:()=>{shut();msg='';tab=t;draw();scrollTo(0,0)}},t)));
+ const body=hits?(hits.length?hitList():[card('',!S.build?'Load your guide first. Then you can search it here.':'Nothing in the guide matches. Try one key word, such as a gem, a boss or a stat.')]):V[S.build?tab:'Setup']();
+ $('#view').replaceChildren(...[msg&&card('warn',msg),...body].flat(3).filter(Boolean));
+ // Something you tick can move or go away. Then the next thing that is still there gets the focus, so the keyboard keeps its place.
+ if(f&&f!=='q'&&f!=='stage')for(const id of was<0?[f]:[f,...ids.slice(was+1),...ids.slice(0,was).reverse()]){const e=document.getElementById(id);e?.focus({preventScroll:true});if(e&&document.activeElement===e)break}
+ scrollTo(0,y)}
+// A list you just picked from is closed again, so the page may redraw it.
+addEventListener('change',e=>{if(e.target.tagName==='SELECT')chosen=e.target.id});for(const n of['pointerdown','keydown'])addEventListener(n,()=>chosen='',true);
+addEventListener('pointerdown',()=>held=true);addEventListener('click',()=>held=false,true);for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>setTimeout(()=>{held=false;if(stale)draw()},0));addEventListener('focusout',()=>setTimeout(()=>{if(stale)draw()},0));
+const shut=()=>{find=false;hits=null;$('#q').value=''};
+$('#t-Setup').addEventListener('click',()=>{const back=tab==='Setup'&&!hits;shut();msg='';tab=back?'Now':'Setup';draw();scrollTo(0,0)});
+$('#find').addEventListener('click',()=>{if(find)shut();else find=true;draw();if(find)$('#q').focus()});
+$('#mini').addEventListener('click',()=>act('mini',{On:true}));
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();msg="That's this app's window. Click the guide in your browser first, then press Ctrl+S there.";tab='Setup';hits=null;draw()}});
+let timer,had=false;$('#q').addEventListener('input',e=>{clearTimeout(timer);const Text=e.target.value;timer=setTimeout(async()=>{if(!Text.trim()){hits=null;return draw()}const r=await act('search',{Text});if($('#q').value===Text&&r.result){for(const k in opened)if(k.startsWith('hits'))delete opened[k];hits=r.result;draw();scrollTo(0,0)}},120)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){shut();draw();$('#find').focus()}});
+$('#stage').addEventListener('change',e=>{act('stage',{Value:+e.target.value});e.target.blur()});
+function say(t){if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(t.slice(0,220));u.rate=1.05;speechSynthesis.speak(u)}
+const ev=new EventSource('/events');ev.addEventListener('state',e=>{const old=S?.version;S=JSON.parse(e.data);if(old&&old!==S.version)return location.reload();if(first&&!S.build)tab='Setup';if(!first&&S.build&&!had)tab='Now';first=false;had=!!S.build;draw()});
+ev.addEventListener('alert',e=>{const a=JSON.parse(e.data);if(a.Speak)say(a.Title+'. '+a.Text)});
+ev.addEventListener('notice',e=>{const n=JSON.parse(e.data);msg=n.text;tab=n.tab;hits=null;find=false;$('#q').value='';flash=Date.now()+9000;setTimeout(()=>S?.mini&&draw(),9100);draw();scrollTo(0,0)});
+ev.addEventListener('focus',async()=>{if(S?.mini){await act('mini',{On:false});S.mini=false;draw()}find=true;draw();$('#q').focus();$('#q').select()});
+ev.onerror=()=>{looked=null;closed(true)};
+document.addEventListener('visibilitychange',()=>{look();if(!document.hidden)draw()});
+</script></body></html>

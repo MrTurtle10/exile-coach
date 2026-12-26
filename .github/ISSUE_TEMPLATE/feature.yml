@@ -1,0 +1,19 @@
+name: Feature
+description: An idea for the app
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Replace character names, and don't attach your log: it holds chat and other players' names."
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What do you want to do that is hard now?"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: "How could the app help?"
+    validations:
+      required: false

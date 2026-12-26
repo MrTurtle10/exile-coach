@@ -1,0 +1,1567 @@
+{
+ "Name": "Example chaos caster (made up)",
+ "URL": "https://mobalytics.gg/poe-2/builds/example",
+ "Class": "Witch",
+ "Ascendancy": "Lich",
+ "Stages": [
+  {
+   "ID": "1",
+   "Title": "ACT 1",
+   "Act": 1,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710"
+   ],
+   "Set1": [],
+   "Set2": [],
+   "Ascend": [],
+   "Gems": [
+    {
+     "Name": "Contagion",
+     "Set": "",
+     "Supports": [
+      "Unleash",
+      "Magnified Area I"
+     ]
+    },
+    {
+     "Name": "Unearth",
+     "Set": "",
+     "Supports": null
+    },
+    {
+     "Name": "Essence Drain",
+     "Set": "",
+     "Supports": [
+      "Chain I"
+     ]
+    },
+    {
+     "Name": "Volcano",
+     "Set": "",
+     "Supports": [
+      "Zenith I"
+     ]
+    },
+    {
+     "Name": "Ravenous Swarm",
+     "Set": "",
+     "Supports": null
+    },
+    {
+     "Name": "Bonestorm",
+     "Set": "",
+     "Supports": [
+      "Burgeon I"
+     ]
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "wand",
+     "Name": "Withered Wand",
+     "Unique": false,
+     "Mods": [
+      "10% increased Cast Speed",
+      "25% increased Spell Damage",
+      "+1 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Off hand, weapon set 1",
+     "Class": "focus",
+     "Name": "Twig Focus",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 20",
+      "20% increased Spell Damage"
+     ]
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Twig Circlet",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 50",
+      "+40 to maximum Life",
+      "+20% to Cold Resistance"
+     ]
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+40 to maximum Life",
+      "+20% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+40 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+40 to maximum Life",
+      "+20% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Rawhide Belt",
+     "Unique": false,
+     "Mods": [
+      "+40 to maximum Life",
+      "+20% to Fire Resistance"
+     ]
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+40 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+40 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  },
+  {
+   "ID": "2",
+   "Title": "ACT 2",
+   "Act": 2,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",
+    "41372",
+    "6715",
+    "116",
+    "4456",
+    "34058",
+    "36286",
+    "41130"
+   ],
+   "Set1": [],
+   "Set2": [],
+   "Ascend": [],
+   "Gems": [
+    {
+     "Name": "Contagion",
+     "Set": "all",
+     "Supports": [
+      "Unleash"
+     ]
+    },
+    {
+     "Name": "Essence Drain",
+     "Set": "all",
+     "Supports": [
+      "Chain II",
+      "Swift Affliction I"
+     ]
+    },
+    {
+     "Name": "Bonestorm",
+     "Set": "all",
+     "Supports": [
+      "Burgeon I"
+     ]
+    },
+    {
+     "Name": "Ravenous Swarm",
+     "Set": "all",
+     "Supports": null
+    },
+    {
+     "Name": "Unearth",
+     "Set": "all",
+     "Supports": null
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "wand",
+     "Name": "Withered Wand",
+     "Unique": false,
+     "Mods": [
+      "10% increased Cast Speed",
+      "25% increased Spell Damage",
+      "+1 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Off hand, weapon set 1",
+     "Class": "focus",
+     "Name": "Twig Focus",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 20",
+      "20% increased Spell Damage"
+     ]
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Twig Circlet",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 50",
+      "+50 to maximum Life",
+      "+20% to Cold Resistance"
+     ]
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+50 to maximum Life",
+      "+20% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+50 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+50 to maximum Life",
+      "+20% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Rawhide Belt",
+     "Unique": false,
+     "Mods": [
+      "+50 to maximum Life",
+      "+20% to Fire Resistance"
+     ]
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+50 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+50 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  },
+  {
+   "ID": "3",
+   "Title": "ACT 3",
+   "Act": 3,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",
+    "41372",
+    "6715",
+    "116",
+    "4456",
+    "34058",
+    "36286",
+    "41130",
+    "8397",
+    "8616",
+    "46819",
+    "3472",
+    "56640",
+    "10398",
+    "14543",
+    "49512",
+    "51194",
+    "24060",
+    "3091",
+    "8782"
+   ],
+   "Set1": [],
+   "Set2": [],
+   "Ascend": [
+    "33141",
+    "33570"
+   ],
+   "Gems": [
+    {
+     "Name": "Essence Drain",
+     "Set": "all",
+     "Supports": [
+      "Chain II"
+     ]
+    },
+    {
+     "Name": "Contagion",
+     "Set": "all",
+     "Supports": [
+      "Magnified Area II"
+     ]
+    },
+    {
+     "Name": "Dark Effigy",
+     "Set": "all",
+     "Supports": [
+      "Controlled Destruction"
+     ]
+    },
+    {
+     "Name": "Blasphemy",
+     "Set": "all",
+     "Supports": [
+      "Temporal Chains"
+     ]
+    },
+    {
+     "Name": "Despair",
+     "Set": "all",
+     "Supports": [
+      "Heightened Curse"
+     ]
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": [
+      "50% increased Spell Damage",
+      "+3 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Ashen Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Twig Circlet",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 50",
+      "+60 to maximum Life",
+      "+20% to Cold Resistance"
+     ]
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+60 to maximum Life",
+      "+20% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+60 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+60 to maximum Life",
+      "+20% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Rawhide Belt",
+     "Unique": false,
+     "Mods": [
+      "+60 to maximum Life",
+      "+20% to Fire Resistance"
+     ]
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+60 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+60 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  },
+  {
+   "ID": "4",
+   "Title": "ACT 4",
+   "Act": 4,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",
+    "41372",
+    "6715",
+    "116",
+    "4456",
+    "34058",
+    "36286",
+    "41130",
+    "8397",
+    "8616",
+    "46819",
+    "3472",
+    "56640",
+    "10398"
+   ],
+   "Set1": [
+    "14543",
+    "49512",
+    "51194",
+    "24060",
+    "3091",
+    "8782",
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "22783",
+    "17501",
+    "54036",
+    "30720",
+    "47177",
+    "39987",
+    "18913",
+    "12419",
+    "56063"
+   ],
+   "Set2": [
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "3025",
+    "38732",
+    "42290",
+    "52254",
+    "37991",
+    "40345",
+    "47177",
+    "8569",
+    "8540",
+    "45230",
+    "28229",
+    "50485"
+   ],
+   "Ascend": [
+    "33141",
+    "33570"
+   ],
+   "Gems": [
+    {
+     "Name": "Essence Drain",
+     "Set": "set1",
+     "Supports": [
+      "Chain II",
+      "Considered Casting"
+     ]
+    },
+    {
+     "Name": "Contagion",
+     "Set": "set1",
+     "Supports": [
+      "Magnified Area II"
+     ]
+    },
+    {
+     "Name": "Dark Effigy",
+     "Set": "set1",
+     "Supports": [
+      "Overabundance I"
+     ]
+    },
+    {
+     "Name": "Blasphemy",
+     "Set": "",
+     "Supports": [
+      "Temporal Chains"
+     ]
+    },
+    {
+     "Name": "Despair",
+     "Set": "set2",
+     "Supports": [
+      "Decaying Hex"
+     ]
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": [
+      "50% increased Spell Damage",
+      "+3 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Ashen Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Twig Circlet",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 50",
+      "+70 to maximum Life",
+      "+20% to Cold Resistance"
+     ]
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+70 to maximum Life",
+      "+20% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+70 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+70 to maximum Life",
+      "+20% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Rawhide Belt",
+     "Unique": false,
+     "Mods": [
+      "+70 to maximum Life",
+      "+20% to Fire Resistance"
+     ]
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+70 to maximum Life",
+      "+20% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+70 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  },
+  {
+   "ID": "5",
+   "Title": "EARLY ENDGAME",
+   "Act": 0,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",
+    "41372",
+    "6715",
+    "116",
+    "4456",
+    "34058",
+    "36286",
+    "41130",
+    "8397",
+    "8616",
+    "46819",
+    "3472",
+    "56640",
+    "10398",
+    "11679",
+    "7424",
+    "36994",
+    "27491",
+    "1823",
+    "25363",
+    "34531",
+    "9426",
+    "57397",
+    "28195",
+    "61042",
+    "44344",
+    "26614",
+    "46275",
+    "3894"
+   ],
+   "Set1": [
+    "14543",
+    "49512",
+    "51194",
+    "24060",
+    "3091",
+    "8782",
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "22783",
+    "17501",
+    "54036",
+    "30720",
+    "47177",
+    "39987",
+    "18913",
+    "12419",
+    "56063"
+   ],
+   "Set2": [
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "3025",
+    "38732",
+    "42290",
+    "52254",
+    "37991",
+    "40345",
+    "47177",
+    "8569",
+    "8540",
+    "45230",
+    "28229",
+    "50485"
+   ],
+   "Ascend": [
+    "33141",
+    "33570",
+    "62797",
+    "23352",
+    "8611",
+    "59"
+   ],
+   "Gems": [
+    {
+     "Name": "Essence Drain",
+     "Set": "set1",
+     "Supports": [
+      "Chain III",
+      "Considered Casting"
+     ]
+    },
+    {
+     "Name": "Contagion",
+     "Set": "set1",
+     "Supports": [
+      "Efficiency II"
+     ]
+    },
+    {
+     "Name": "Dark Effigy",
+     "Set": "set1",
+     "Supports": [
+      "Overabundance II"
+     ]
+    },
+    {
+     "Name": "Blasphemy",
+     "Set": "",
+     "Supports": [
+      "Temporal Chains"
+     ]
+    },
+    {
+     "Name": "Despair",
+     "Set": "set2",
+     "Supports": [
+      "Heightened Curse"
+     ]
+    },
+    {
+     "Name": "Withering Presence",
+     "Set": "",
+     "Supports": null
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": [
+      "50% increased Spell Damage",
+      "+3 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Ashen Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Visage of Ayah",
+     "Unique": true,
+     "Mods": null
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+80 to maximum Life",
+      "+35% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+80 to maximum Life",
+      "+35% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+80 to maximum Life",
+      "+35% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Shavronne's Satchel (any)",
+     "Unique": true,
+     "Mods": null
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+80 to maximum Life",
+      "+35% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+80 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  },
+  {
+   "ID": "6",
+   "Title": "ENDGAME (LOW LIFE)",
+   "Act": 0,
+   "Main": [
+    "44871",
+    "30346",
+    "29695",
+    "43736",
+    "2254",
+    "14666",
+    "9642",
+    "13769",
+    "59636",
+    "3242",
+    "51184",
+    "47307",
+    "36302",
+    "22290",
+    "48821",
+    "5501",
+    "15618",
+    "57710",
+    "53975",
+    "33254",
+    "55104",
+    "19125",
+    "39037",
+    "11672",
+    "48030",
+    "62436",
+    "3215",
+    "41372",
+    "6715",
+    "116",
+    "4456",
+    "34058",
+    "36286",
+    "41130",
+    "8397",
+    "8616",
+    "46819",
+    "3472",
+    "56640",
+    "10398",
+    "11679",
+    "7424",
+    "36994",
+    "27491",
+    "1823",
+    "25363",
+    "34531",
+    "9426",
+    "57397",
+    "28195",
+    "61042",
+    "44344",
+    "26614",
+    "46275",
+    "3894",
+    "37608",
+    "53524",
+    "32727",
+    "12851",
+    "32507",
+    "13307",
+    "58789",
+    "54521",
+    "13537",
+    "49455",
+    "44299"
+   ],
+   "Set1": [
+    "14543",
+    "49512",
+    "51194",
+    "24060",
+    "3091",
+    "8782",
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "22783",
+    "17501",
+    "54036",
+    "30720",
+    "47177",
+    "39987",
+    "18913",
+    "12419",
+    "56063"
+   ],
+   "Set2": [
+    "15885",
+    "12367",
+    "36358",
+    "19112",
+    "3492",
+    "3025",
+    "38732",
+    "42290",
+    "52254",
+    "37991",
+    "40345",
+    "47177",
+    "8569",
+    "8540",
+    "45230",
+    "28229",
+    "50485"
+   ],
+   "Ascend": [
+    "33141",
+    "33570",
+    "62797",
+    "23352",
+    "8611",
+    "59"
+   ],
+   "Gems": [
+    {
+     "Name": "Essence Drain",
+     "Set": "set1",
+     "Supports": [
+      "Chain III",
+      "Zenith II"
+     ]
+    },
+    {
+     "Name": "Contagion",
+     "Set": "set1",
+     "Supports": [
+      "Rapid Casting II"
+     ]
+    },
+    {
+     "Name": "Dark Effigy",
+     "Set": "set1",
+     "Supports": [
+      "Execute III"
+     ]
+    },
+    {
+     "Name": "Blasphemy",
+     "Set": "",
+     "Supports": [
+      "Temporal Chains"
+     ]
+    },
+    {
+     "Name": "Despair",
+     "Set": "set2",
+     "Supports": [
+      "Impending Doom"
+     ]
+    },
+    {
+     "Name": "Withering Presence",
+     "Set": "",
+     "Supports": [
+      "Clarity I"
+     ]
+    }
+   ],
+   "Gear": [
+    {
+     "Slot": "Main hand, weapon set 1",
+     "Class": "staff",
+     "Name": "Chiming Staff",
+     "Unique": false,
+     "Mods": [
+      "50% increased Spell Damage",
+      "+3 to Level of all Chaos Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Main hand, weapon set 2",
+     "Class": "staff",
+     "Name": "Ashen Staff",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Helmet",
+     "Class": "helmet",
+     "Name": "Visage of Ayah",
+     "Unique": true,
+     "Mods": null
+    },
+    {
+     "Slot": "Body armour",
+     "Class": "body-armour",
+     "Name": "Hexer's Robe",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 120",
+      "+90 to maximum Life",
+      "+35% to Fire Resistance",
+      "30% increased maximum Energy Shield"
+     ]
+    },
+    {
+     "Slot": "Gloves",
+     "Class": "gloves",
+     "Name": "Torn Gloves",
+     "Unique": false,
+     "Mods": [
+      "Energy Shield: 30",
+      "+90 to maximum Life",
+      "+35% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Boots",
+     "Class": "boots",
+     "Name": "Silk Slippers",
+     "Unique": false,
+     "Mods": [
+      "+90 to maximum Life",
+      "+35% to Cold Resistance",
+      "20% increased Movement Speed"
+     ]
+    },
+    {
+     "Slot": "Belt",
+     "Class": "belt",
+     "Name": "Shavronne's Satchel (any)",
+     "Unique": true,
+     "Mods": null
+    },
+    {
+     "Slot": "Amulet",
+     "Class": "amulet",
+     "Name": "Lapis Amulet",
+     "Unique": false,
+     "Mods": [
+      "15% increased Cast Speed",
+      "+1 to Level of all Spell Skills"
+     ]
+    },
+    {
+     "Slot": "Left ring",
+     "Class": "ring",
+     "Name": "Amethyst Ring",
+     "Unique": false,
+     "Mods": [
+      "+90 to maximum Life",
+      "+35% to Lightning Resistance"
+     ]
+    },
+    {
+     "Slot": "Right ring",
+     "Class": "ring",
+     "Name": "Iron Ring",
+     "Unique": false,
+     "Mods": [
+      "+90 to maximum Life",
+      "+30 to maximum Mana"
+     ]
+    },
+    {
+     "Slot": "Life flask",
+     "Class": "lifeflask",
+     "Name": "Greater Life Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Mana flask",
+     "Class": "manaflask",
+     "Name": "Greater Mana Flask",
+     "Unique": false,
+     "Mods": null
+    },
+    {
+     "Slot": "Charm 1",
+     "Class": "utilityflask",
+     "Name": "Stone Charm",
+     "Unique": false,
+     "Mods": null
+    }
+   ]
+  }
+ ],
+ "Notes": [
+  {
+   "Stage": "ACT 1",
+   "Section": "Overview",
+   "Heading": "",
+   "Text": "This is a made-up build. It exists so the tests have something to read."
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Skill Gems",
+   "Heading": "How to play:",
+   "Text": "Cast Contagion on one enemy, then hit it with Essence Drain to spread both."
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Skill Gems",
+   "Heading": "Skill Gem Level Priority:",
+   "Text": "Essence Drain"
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Skill Gems",
+   "Heading": "Skill Gem Level Priority:",
+   "Text": "Bonestorm"
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Skill Gems",
+   "Heading": "Optional gems:",
+   "Text": "Rapid Casting I"
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Equipment",
+   "Heading": "Weapons:",
+   "Text": "A Voltaic Staff will do until you find a better wand."
+  },
+  {
+   "Stage": "ACT 1",
+   "Section": "Equipment",
+   "Heading": "Body armour:",
+   "Text": "Any armour / energy shield piece is fine for now."
+  },
+  {
+   "Stage": "ACT 4",
+   "Section": "Passives",
+   "Heading": "Weapon swap:",
+   "Text": "Weapon set 2 is for curses. The game swaps by itself when you use the skill."
+  }
+ ],
+ "Quests": [
+  {
+   "Act": "Act 1",
+   "Area": "Clearfell",
+   "Name": "Beira of the Rotten Pack",
+   "Reward": "+10% to Cold Resistance"
+  },
+  {
+   "Act": "Act 1",
+   "Area": "Hunting Grounds",
+   "Name": "The Crowbell",
+   "Reward": "Two Weapon Set Passive Skill Points"
+  },
+  {
+   "Act": "Act 1",
+   "Area": "Freythorn",
+   "Name": "The King in the Mists",
+   "Reward": "+30 to Spirit"
+  },
+  {
+   "Act": "Act 1",
+   "Area": "Ogham Farmlands",
+   "Name": "Una's Hut",
+   "Reward": "Two Weapon Set Passive Skill Points"
+  },
+  {
+   "Act": "Act 1",
+   "Area": "Ogham Manor",
+   "Name": "Candlemass, the Living Rite",
+   "Reward": "+20 to maximum Life"
+  },
+  {
+   "Act": "Act 2",
+   "Area": "Keth",
+   "Name": "Kabala, Constrictor Queen",
+   "Reward": "Two Weapon Set Passive Skill Points"
+  },
+  {
+   "Act": "Act 2",
+   "Area": "Valley of the Titans",
+   "Name": "Medallion",
+   "Reward": "30% increased Charm Charges gained, +1 Charm Slot"
+  },
+  {
+   "Act": "Act 2",
+   "Area": "Deshar",
+   "Name": "Final Letter",
+   "Reward": "Two Weapon Set Passive Skill Points"
+  },
+  {
+   "Act": "Act 2",
+   "Area": "The Spires of Deshar",
+   "Name": "Sisters of Garukhan",
+   "Reward": "+10% to Lightning Resistance"
+  }
+ ],
+ "Aliases": {}
+}

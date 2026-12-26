@@ -1,0 +1,126 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+// gemNeeds is the character level each gem level asks for. It's the same for every skill and spirit gem
+// in the data of Path of Building 2. Support gems have no levels.
+var gemNeeds = [...]int{1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90}
+
+// gemCap is the highest gem level a character can use.
+func gemCap(level int) (n int) {
+	for n < len(gemNeeds) && gemNeeds[n] <= level {
+		n++
+	}
+	return
+}
+
+// ownLevel reads a cut gem's own level. The one written on it can include bonuses
+// from gear, and the character level it asks for shows when it does.
+func (g *copiedGem) ownLevel() int {
+	if g.level > 0 && (g.written == 0 || gemCap(g.level) < g.written) {
+		return gemCap(g.level)
+	}
+	return g.written
+}
+
+// noteGemLevel remembers how high a gem is.
+func (a *App) noteGemLevel(name string, n int) {
+	if n < 1 || n > len(gemNeeds) || !hasLevels(name) {
+		return
+	}
+	if a.S.GemLevels == nil {
+		a.S.GemLevels = map[string]map[string]int{}
+	}
+	if a.S.GemLevels[a.S.Hero] == nil {
+		a.S.GemLevels[a.S.Hero] = map[string]int{}
+	}
+	a.S.GemLevels[a.S.Hero][name] = n
+}
+
+func hasLevels(name string) bool {
+	k := gemKinds[name]
+	return k.Kind == "skill" || k.Kind == "spirit"
+}
+
+// levelOrder is what to level first. Guides often give the order for some parts only, so the last one
+// given counts, without the gems you no longer use. With none at all, it's the order of the guide's setups.
+func (a *App) levelOrder() (out []string, given bool) {
+	i := a.stageIndex()
+	if i < 0 {
+		return
+	}
+	b := a.S.Build
+	uses := func(name string) bool {
+		return len(usesOf(b.Stages[i], func(n string) bool { return n == name })) > 0
+	}
+	for j := i; j >= 0 && len(out) == 0; j-- {
+		for _, n := range b.Notes {
+			if n.Stage == b.Stages[j].Title && strings.Contains(n.Heading, "Level Priority") && hasLevels(n.Text) && uses(n.Text) && !contains(out, n.Text) {
+				out = append(out, n.Text)
+			}
+		}
+	}
+	given = len(out) > 0
+	for _, g := range b.Stages[i].Gems {
+		if hasLevels(g.Name) && !contains(out, g.Name) {
+			out = append(out, g.Name)
+		}
+	}
+	return
+}
+
+type levelRow struct {
+	Name   string
+	Level  int // 0 when it isn't known
+	Have   bool
+	Behind bool
+}
+
+func (a *App) gemLevels() obj {
+	level := a.level()
+	order, given := a.levelOrder()
+	if level == 0 || len(order) == 0 {
+		return nil
+	}
+	top := gemCap(level)
+	list := []levelRow{}
+	for _, n := range order {
+		x := levelRow{Name: n, Level: a.S.GemLevels[a.S.Hero][n], Have: a.S.Gems[n]}
+		x.Have = x.Have || x.Level > 0
+		x.Behind = x.Level > 0 && x.Level < top
+		list = append(list, x)
+	}
+	v := obj{"top": top, "nextAt": 0, "list": list, "given": given, "needs": gemNeeds}
+	if top < len(gemNeeds) {
+		v["nextAt"] = gemNeeds[top]
+	}
+	return v
+}
+
+// levelNext picks the gem to raise to level n: the first in the guide's order that you have and that is lower.
+func (a *App) levelNext(n int, kind string) string {
+	order, _ := a.levelOrder()
+	for _, name := range order {
+		have := a.S.GemLevels[a.S.Hero][name]
+		if gemKinds[name].Kind == kind && (a.S.Gems[name] || have > 0) && have < n {
+			return name
+		}
+	}
+	return ""
+}
+
+// onGemLevel says when a new level lets your gems go up too.
+func (a *App) onGemLevel(n int) {
+	top := gemCap(n)
+	if top == gemCap(n-1) || a.S.Build == nil {
+		return
+	}
+	text := "Use uncut skill gems of level " + fmt.Sprint(top) + " on the gems you have."
+	if first := a.levelNext(top, "skill"); first != "" {
+		text = "Start with " + first + ". Use an uncut skill gem of level " + fmt.Sprint(top) + " on it."
+	}
+	a.alert("info", fmt.Sprintf("Your gems can now be level %d", top), text, false)
+}

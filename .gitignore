@@ -1,0 +1,23 @@
+# Builds
+*.exe
+/exilecoach
+/dist/
+update.json
+*.test
+*.out
+
+# Guides belong to their authors. Only the made-up example is tracked
+*.coach.json
+!/testdata/example.coach.json
+*.mhtml
+
+# Your own progress and logs
+state*.json
+Client.txt
+
+# Tools and systems
+__pycache__/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

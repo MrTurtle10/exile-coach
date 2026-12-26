@@ -1,0 +1,40 @@
+name: Bug
+description: Something is broken
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Replace character names, and don't attach your log: it holds chat and other players' names."
+  - type: input
+    id: version
+    attributes:
+      label: "App version (at the bottom of Setup)"
+      placeholder: "3.1"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we make it happen again?"
+    validations:
+      required: false
+  - type: dropdown
+    id: install
+    attributes:
+      label: "How did you install the game?"
+      options: ["Standalone", "Steam", "Epic", "Other"]
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: "Language of Windows, and of the game"
+      placeholder: "Windows in German, game in English"
+    validations:
+      required: true

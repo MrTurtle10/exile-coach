@@ -1,0 +1,828 @@
+[
+ {
+  "request": {
+   "op": "ping",
+   "id": 1
+  },
+  "response": {
+   "id": 1,
+   "pong": true,
+   "tree": "1_0",
+   "version": "0.28.1"
+  }
+ },
+ {
+  "request": {
+   "op": "calc",
+   "char": {
+    "class": "Witch",
+    "ascendancy": "",
+    "level": 8,
+    "nodes": [
+     4739,
+     18845,
+     1755,
+     41965,
+     51184,
+     22314,
+     45522
+    ],
+    "attribute": "Intelligence",
+    "act": 1,
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: Wands\r\nRarity: Magic\r\nApprentice's Withered Wand\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\nGrants Skill: Level 1 Chaos Bolt\r\n--------\r\n20% increased Spell Damage\r\n",
+     "Off hand, weapon set 1": "Item Class: Foci\r\nRarity: Rare\r\nGrim Test\r\nTwig Focus\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+12 to maximum Energy Shield\r\n",
+     "Body armour": "Item Class: Body Armours\r\nRarity: Rare\r\nGrim Test\r\nTattered Robe\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+15 to maximum Life\r\n"
+    },
+    "gems": [
+     {
+      "name": "Unearth",
+      "level": 1,
+      "supports": []
+     },
+     {
+      "name": "Contagion",
+      "level": 2,
+      "supports": [
+       "Unleash"
+      ]
+     },
+     {
+      "name": "Essence Drain",
+      "level": 1,
+      "supports": [
+       "Swift Affliction I"
+      ]
+     }
+    ],
+    "rewards": [
+     "+10% to Cold Resistance"
+    ]
+   },
+   "id": 2
+  },
+  "response": {
+   "enemy": {
+    "armour": 8063,
+    "evasion": 1175,
+    "fireRes": 50,
+    "kind": "Pinnacle",
+    "level": 82
+   },
+   "id": 2,
+   "skills": [
+    {
+     "average": 1.05,
+     "count": 8,
+     "crit": 5,
+     "dot": 0,
+     "dps": 0.99,
+     "hit": 0.99,
+     "hitChance": 100,
+     "kind": "minion",
+     "manaCost": 7,
+     "minion": "Bone Crawler",
+     "minionSkill": "Basic Attack",
+     "name": "Unearth",
+     "notes": [
+      "This is the damage of one Bone Crawler, and you can have 8."
+     ],
+     "rate": 0.94,
+     "set": ""
+    },
+    {
+     "average": 0,
+     "crit": 0,
+     "dot": 5.35,
+     "dps": 5.35,
+     "hit": 0,
+     "hitChance": 100,
+     "kind": "dot",
+     "manaCost": 13,
+     "name": "Contagion",
+     "notes": [],
+     "rate": 1,
+     "set": ""
+    },
+    {
+     "average": 0,
+     "crit": 7,
+     "dot": 19.18,
+     "dps": 19.18,
+     "hit": 0,
+     "hitChance": 100,
+     "kind": "dot",
+     "manaCost": 5,
+     "name": "Essence Drain",
+     "notes": [
+      "Each part is a number of its own. The one shown is Damage over Time."
+     ],
+     "part": "Damage over Time",
+     "parts": [
+      {
+       "dps": 18.06,
+       "name": "Projectile"
+      },
+      {
+       "dps": 19.18,
+       "name": "Damage over Time"
+      }
+     ],
+     "rate": 1.25,
+     "set": ""
+    },
+    {
+     "average": 14.45,
+     "crit": 7,
+     "dot": 0,
+     "dps": 19.26,
+     "granted": true,
+     "hit": 19.26,
+     "hitChance": 100,
+     "kind": "hit",
+     "manaCost": 0,
+     "name": "Chaos Bolt",
+     "notes": [],
+     "rate": 1.33,
+     "set": "1"
+    }
+   ],
+   "stats": {
+    "armour": 0,
+    "blockChance": 0,
+    "chaosMaxHit": 167,
+    "chaosRes": 0,
+    "coldMaxHit": 208,
+    "coldRes": 10,
+    "dexterity": 7,
+    "ehp": 167.19,
+    "energyShield": 52,
+    "evasion": 7,
+    "fireMaxHit": 193,
+    "fireRes": 0,
+    "intelligence": 25,
+    "life": 141,
+    "lifeRegen": 0,
+    "lightningMaxHit": 193,
+    "lightningRes": 0,
+    "mana": 112,
+    "manaCost": 7,
+    "manaRegen": 4.5,
+    "moveSpeed": 0.97,
+    "physicalMaxHit": 193,
+    "spirit": 0,
+    "spiritLeft": 0,
+    "strength": 7
+   },
+   "warnings": []
+  }
+ },
+ {
+  "request": {
+   "op": "swap",
+   "char": {
+    "class": "Witch",
+    "ascendancy": "",
+    "level": 8,
+    "nodes": [
+     4739,
+     18845,
+     1755,
+     41965,
+     51184,
+     22314,
+     45522
+    ],
+    "attribute": "Intelligence",
+    "act": 1,
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: Wands\r\nRarity: Magic\r\nApprentice's Withered Wand\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\nGrants Skill: Level 1 Chaos Bolt\r\n--------\r\n20% increased Spell Damage\r\n",
+     "Off hand, weapon set 1": "Item Class: Foci\r\nRarity: Rare\r\nGrim Test\r\nTwig Focus\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+12 to maximum Energy Shield\r\n",
+     "Body armour": "Item Class: Body Armours\r\nRarity: Rare\r\nGrim Test\r\nTattered Robe\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+15 to maximum Life\r\n"
+    },
+    "gems": [
+     {
+      "name": "Unearth",
+      "level": 1,
+      "supports": []
+     },
+     {
+      "name": "Contagion",
+      "level": 2,
+      "supports": [
+       "Unleash"
+      ]
+     },
+     {
+      "name": "Essence Drain",
+      "level": 1,
+      "supports": [
+       "Swift Affliction I"
+      ]
+     }
+    ],
+    "rewards": [
+     "+10% to Cold Resistance"
+    ]
+   },
+   "slot": "Left ring",
+   "item": "Item Class: Rings\r\nRarity: Magic\r\nIron Ring\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n20% increased Chaos Damage\r\n+25 to maximum Life\r\n",
+   "id": 3
+  },
+  "response": {
+   "after": {
+    "enemy": {
+     "armour": 8063,
+     "evasion": 1175,
+     "fireRes": 50,
+     "kind": "Pinnacle",
+     "level": 82
+    },
+    "skills": [
+     {
+      "average": 1.05,
+      "count": 8,
+      "crit": 5,
+      "dot": 0,
+      "dps": 0.99,
+      "hit": 0.99,
+      "hitChance": 100,
+      "kind": "minion",
+      "manaCost": 7,
+      "minion": "Bone Crawler",
+      "minionSkill": "Basic Attack",
+      "name": "Unearth",
+      "notes": [
+       "This is the damage of one Bone Crawler, and you can have 8."
+      ],
+      "rate": 0.94,
+      "set": ""
+     },
+     {
+      "average": 0,
+      "crit": 0,
+      "dot": 5.92,
+      "dps": 5.92,
+      "hit": 0,
+      "hitChance": 100,
+      "kind": "dot",
+      "manaCost": 13,
+      "name": "Contagion",
+      "notes": [],
+      "rate": 1,
+      "set": ""
+     },
+     {
+      "average": 0,
+      "crit": 7,
+      "dot": 21.2,
+      "dps": 21.2,
+      "hit": 0,
+      "hitChance": 100,
+      "kind": "dot",
+      "manaCost": 5,
+      "name": "Essence Drain",
+      "notes": [
+       "Each part is a number of its own. The one shown is Damage over Time."
+      ],
+      "part": "Damage over Time",
+      "parts": [
+       {
+        "dps": 20.06,
+        "name": "Projectile"
+       },
+       {
+        "dps": 21.2,
+        "name": "Damage over Time"
+       }
+      ],
+      "rate": 1.25,
+      "set": ""
+     },
+     {
+      "average": 16.05,
+      "crit": 7,
+      "dot": 0,
+      "dps": 21.4,
+      "granted": true,
+      "hit": 21.4,
+      "hitChance": 100,
+      "kind": "hit",
+      "manaCost": 0,
+      "name": "Chaos Bolt",
+      "notes": [],
+      "rate": 1.33,
+      "set": "1"
+     }
+    ],
+    "stats": {
+     "armour": 0,
+     "blockChance": 0,
+     "chaosMaxHit": 192,
+     "chaosRes": 0,
+     "coldMaxHit": 234,
+     "coldRes": 10,
+     "dexterity": 7,
+     "ehp": 192.22,
+     "energyShield": 52,
+     "evasion": 7,
+     "fireMaxHit": 218,
+     "fireRes": 0,
+     "intelligence": 25,
+     "life": 166,
+     "lifeRegen": 0,
+     "lightningMaxHit": 218,
+     "lightningRes": 0,
+     "mana": 112,
+     "manaCost": 7,
+     "manaRegen": 4.5,
+     "moveSpeed": 0.97,
+     "physicalMaxHit": 218,
+     "spirit": 0,
+     "spiritLeft": 0,
+     "strength": 7
+    },
+    "warnings": []
+   },
+   "before": {
+    "enemy": {
+     "armour": 8063,
+     "evasion": 1175,
+     "fireRes": 50,
+     "kind": "Pinnacle",
+     "level": 82
+    },
+    "skills": [
+     {
+      "average": 1.05,
+      "count": 8,
+      "crit": 5,
+      "dot": 0,
+      "dps": 0.99,
+      "hit": 0.99,
+      "hitChance": 100,
+      "kind": "minion",
+      "manaCost": 7,
+      "minion": "Bone Crawler",
+      "minionSkill": "Basic Attack",
+      "name": "Unearth",
+      "notes": [
+       "This is the damage of one Bone Crawler, and you can have 8."
+      ],
+      "rate": 0.94,
+      "set": ""
+     },
+     {
+      "average": 0,
+      "crit": 0,
+      "dot": 5.35,
+      "dps": 5.35,
+      "hit": 0,
+      "hitChance": 100,
+      "kind": "dot",
+      "manaCost": 13,
+      "name": "Contagion",
+      "notes": [],
+      "rate": 1,
+      "set": ""
+     },
+     {
+      "average": 0,
+      "crit": 7,
+      "dot": 19.18,
+      "dps": 19.18,
+      "hit": 0,
+      "hitChance": 100,
+      "kind": "dot",
+      "manaCost": 5,
+      "name": "Essence Drain",
+      "notes": [
+       "Each part is a number of its own. The one shown is Damage over Time."
+      ],
+      "part": "Damage over Time",
+      "parts": [
+       {
+        "dps": 18.06,
+        "name": "Projectile"
+       },
+       {
+        "dps": 19.18,
+        "name": "Damage over Time"
+       }
+      ],
+      "rate": 1.25,
+      "set": ""
+     },
+     {
+      "average": 14.45,
+      "crit": 7,
+      "dot": 0,
+      "dps": 19.26,
+      "granted": true,
+      "hit": 19.26,
+      "hitChance": 100,
+      "kind": "hit",
+      "manaCost": 0,
+      "name": "Chaos Bolt",
+      "notes": [],
+      "rate": 1.33,
+      "set": "1"
+     }
+    ],
+    "stats": {
+     "armour": 0,
+     "blockChance": 0,
+     "chaosMaxHit": 167,
+     "chaosRes": 0,
+     "coldMaxHit": 208,
+     "coldRes": 10,
+     "dexterity": 7,
+     "ehp": 167.19,
+     "energyShield": 52,
+     "evasion": 7,
+     "fireMaxHit": 193,
+     "fireRes": 0,
+     "intelligence": 25,
+     "life": 141,
+     "lifeRegen": 0,
+     "lightningMaxHit": 193,
+     "lightningRes": 0,
+     "mana": 112,
+     "manaCost": 7,
+     "manaRegen": 4.5,
+     "moveSpeed": 0.97,
+     "physicalMaxHit": 193,
+     "spirit": 0,
+     "spiritLeft": 0,
+     "strength": 7
+    },
+    "warnings": []
+   },
+   "id": 3
+  }
+ },
+ {
+  "request": {
+   "op": "nodes",
+   "char": {
+    "class": "Witch",
+    "ascendancy": "",
+    "level": 8,
+    "nodes": [
+     4739,
+     18845,
+     1755,
+     41965,
+     51184,
+     22314,
+     45522
+    ],
+    "attribute": "Intelligence",
+    "act": 1,
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: Wands\r\nRarity: Magic\r\nApprentice's Withered Wand\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\nGrants Skill: Level 1 Chaos Bolt\r\n--------\r\n20% increased Spell Damage\r\n",
+     "Off hand, weapon set 1": "Item Class: Foci\r\nRarity: Rare\r\nGrim Test\r\nTwig Focus\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+12 to maximum Energy Shield\r\n",
+     "Body armour": "Item Class: Body Armours\r\nRarity: Rare\r\nGrim Test\r\nTattered Robe\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+15 to maximum Life\r\n"
+    },
+    "gems": [
+     {
+      "name": "Unearth",
+      "level": 1,
+      "supports": []
+     },
+     {
+      "name": "Contagion",
+      "level": 2,
+      "supports": [
+       "Unleash"
+      ]
+     },
+     {
+      "name": "Essence Drain",
+      "level": 1,
+      "supports": [
+       "Swift Affliction I"
+      ]
+     }
+    ],
+    "rewards": [
+     "+10% to Cold Resistance"
+    ]
+   },
+   "ids": [
+    64046,
+    45522
+   ],
+   "id": 4
+  },
+  "response": {
+   "id": 4,
+   "nodes": [
+    {
+     "id": 64046,
+     "name": "Entropy",
+     "points": 1,
+     "skills": [
+      {
+       "dps": 0,
+       "name": "Unearth",
+       "percent": 0,
+       "set": ""
+      },
+      {
+       "dps": 0.56,
+       "name": "Contagion",
+       "percent": 10.53,
+       "set": ""
+      },
+      {
+       "dps": 2.02,
+       "name": "Essence Drain",
+       "percent": 10.53,
+       "set": ""
+      },
+      {
+       "dps": 2.14,
+       "name": "Chaos Bolt",
+       "percent": 11.11,
+       "set": "1"
+      }
+     ],
+     "stats": {}
+    },
+    {
+     "id": 45522,
+     "name": "Chaos Damage",
+     "note": "You have this point. The change is what you lose without it.",
+     "skills": [
+      {
+       "dps": 0,
+       "name": "Unearth",
+       "percent": 0,
+       "set": ""
+      },
+      {
+       "dps": -0.28,
+       "name": "Contagion",
+       "percent": -5.26,
+       "set": ""
+      },
+      {
+       "dps": -1.01,
+       "name": "Essence Drain",
+       "percent": -5.26,
+       "set": ""
+      },
+      {
+       "dps": -1.43,
+       "name": "Chaos Bolt",
+       "percent": -7.41,
+       "set": "1"
+      }
+     ],
+     "stats": {},
+     "taken": true
+    }
+   ],
+   "warnings": []
+  }
+ },
+ {
+  "request": {
+   "op": "mods",
+   "char": {
+    "class": "Witch",
+    "ascendancy": "",
+    "level": 8,
+    "nodes": [
+     4739,
+     18845,
+     1755,
+     41965,
+     51184,
+     22314,
+     45522
+    ],
+    "attribute": "Intelligence",
+    "act": 1,
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: Wands\r\nRarity: Magic\r\nApprentice's Withered Wand\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\nGrants Skill: Level 1 Chaos Bolt\r\n--------\r\n20% increased Spell Damage\r\n",
+     "Off hand, weapon set 1": "Item Class: Foci\r\nRarity: Rare\r\nGrim Test\r\nTwig Focus\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+12 to maximum Energy Shield\r\n",
+     "Body armour": "Item Class: Body Armours\r\nRarity: Rare\r\nGrim Test\r\nTattered Robe\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+15 to maximum Life\r\n"
+    },
+    "gems": [
+     {
+      "name": "Unearth",
+      "level": 1,
+      "supports": []
+     },
+     {
+      "name": "Contagion",
+      "level": 2,
+      "supports": [
+       "Unleash"
+      ]
+     },
+     {
+      "name": "Essence Drain",
+      "level": 1,
+      "supports": [
+       "Swift Affliction I"
+      ]
+     }
+    ],
+    "rewards": [
+     "+10% to Cold Resistance"
+    ]
+   },
+   "mods": [
+    "10% increased Spell Damage",
+    "Gives you wings"
+   ],
+   "id": 5
+  },
+  "response": {
+   "id": 5,
+   "mods": [
+    {
+     "mod": "10% increased Spell Damage",
+     "skills": [
+      {
+       "dps": 0,
+       "name": "Unearth",
+       "percent": 0,
+       "set": ""
+      },
+      {
+       "dps": 0.28,
+       "name": "Contagion",
+       "percent": 5.26,
+       "set": ""
+      },
+      {
+       "dps": 1.01,
+       "name": "Essence Drain",
+       "percent": 5.26,
+       "set": ""
+      },
+      {
+       "dps": 0.71,
+       "name": "Chaos Bolt",
+       "percent": 3.7,
+       "set": "1"
+      }
+     ],
+     "stats": {}
+    },
+    {
+     "mod": "Gives you wings",
+     "note": "Path of Building can't read this line.",
+     "unknown": true
+    }
+   ],
+   "warnings": []
+  }
+ },
+ {
+  "request": {
+   "op": "mods",
+   "char": {
+    "class": "Warrior",
+    "ascendancy": "Titan",
+    "level": 30,
+    "nodes": [
+     3936,
+     38646,
+     13397,
+     46325,
+     47175,
+     23570,
+     1913,
+     1207,
+     33556,
+     39581,
+     41031,
+     36709,
+     4665,
+     38323,
+     55473,
+     6839,
+     54232,
+     63393,
+     61534,
+     22928,
+     6015,
+     5710,
+     43164,
+     44659,
+     7721,
+     16168,
+     27373,
+     35426,
+     51248,
+     14923
+    ],
+    "attribute": "Strength",
+    "act": 2,
+    "rewards": [
+     "+10% to Cold Resistance",
+     "+30 to Spirit",
+     "+20 to maximum Life",
+     "+10% to Lightning Resistance",
+     "Two Weapon Set Passive Skill Points"
+    ],
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: One Hand Maces\r\nRarity: Rare\r\nGrim Test\r\nWooden Club\r\n--------\r\nPhysical Damage: 24-45 (augmented)\r\nCritical Hit Chance: 5.00%\r\nAttacks per Second: 1.60 (augmented)\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\nAdds 10 to 20 Physical Damage\r\n50% increased Physical Damage\r\n10% increased Attack Speed\r\n",
+     "Helmet": "Item Class: Helmets\r\nRarity: Rare\r\nGrim Test\r\nRusted Greathelm\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+40 to maximum Life\r\n+15 to Strength\r\n",
+     "Body armour": "Item Class: Body Armours\r\nRarity: Rare\r\nGrim Test\r\nRusted Cuirass\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n--------\r\n+30 to Armour\r\n+50 to maximum Life\r\n"
+    },
+    "gems": [
+     {
+      "name": "Rolling Slam",
+      "level": 7,
+      "supports": [
+       "Heavy Swing"
+      ]
+     },
+     {
+      "name": "Boneshatter",
+      "level": 7,
+      "supports": [
+       "Brutality I"
+      ]
+     },
+     {
+      "name": "Shockwave Totem",
+      "level": 7
+     }
+    ]
+   },
+   "slot": "Main hand, weapon set 1",
+   "mods": [
+    "30% increased Physical Damage"
+   ],
+   "skills": [
+    "Boneshatter"
+   ],
+   "id": 6
+  },
+  "response": {
+   "id": 6,
+   "mods": [
+    {
+     "mod": "30% increased Physical Damage",
+     "skills": [
+      {
+       "dps": 2.52,
+       "name": "Boneshatter",
+       "percent": 19.87,
+       "set": ""
+      }
+     ],
+     "stats": {}
+    }
+   ],
+   "warnings": [
+    "1 of your passive points are not on this version of the tree, so they are not counted."
+   ]
+  }
+ },
+ {
+  "request": {
+   "op": "export",
+   "char": {
+    "class": "Warrior",
+    "level": 1,
+    "act": 1,
+    "enemy": "None",
+    "config": {
+     "enemyArmour": 0,
+     "enemyEvasion": 0,
+     "enemyFireResist": 0
+    },
+    "gear": {
+     "Main hand, weapon set 1": "Item Class: One Hand Maces\r\nRarity: Normal\r\nWooden Club\r\n--------\r\nRequirements:\r\nLevel: 1\r\n--------\r\nItem Level: 60\r\n"
+    }
+   },
+   "id": 7
+  },
+  "response": {
+   "code": "eJyzsa_IzVEoSy0qzszPs1Uy1DNQUkjNS85PycxLt1UKDXHTtVCyt-OyCUgsyfBPcyrNzAHJGNlxcdqAOQqJxcmpeSnOOYnFxX6Juam2Sn75ealKCskZiUWJySWpRT6pZak5jqUl-b75Kam2SmmJOcUgaYT68MSiosz8IiWFHJBKWyVDJYXcxMy84Pzk7NQS96L80gKwWEliUXpqSRjMoQbxhkoKZZmp5RBjQ4JcXZXsuDg5bQJyEitTi4JLEksUiksSS2yVHMtSixLTU10ScxPTU5UUyhJzSlNtlSz0TJT08WpwKi0qLiFeV3BBamoKXKGhnokpLpUBRamuaWmpySWZZanORZklzhmJeckIO3DqI1Wtb2lOSWZBTmZqEVy9ES71HhhGGxoY4FIckl-SmOMSEIxQa6RnaIFfdX4JXDVOc8MzSzKcclJTU4g2G6TDMz0vsySVJC0B-ZnF-XlEa4H5AFkDTk84l-bkZOalE6U2KLU4tagssSQT1TE41Tvn5yZl5pEQPr6JeYnO-cVEhD1IZUBqUXJqXglJGoJTk_PzUkjSArKDRJ0-mWmpxKuE2kGSBlJdA7WDRJ2uwcSqg5pPgnLS3AE1n0R94YlFJKiE2kGSBlJcE5SYTmSqCM4vzSFSZQmitDTEWby6pFbAVZnjUuSZh7APpyKX1LJ8UP6Hq8TpspCizKTSEkQBjVshqLhy9QiAqzQz0DO0NLEwNbGwNDPD6ZKAjMrizOTEHN_Eiszc0lyPzJKQxOxUhMNMcZYyPpnpGSV5mXnppGt1yyxKJV2Xc35OChm6MhLzi0nX5puYmeeRmJfimJxcWpSYXAnXYoKzNvUDBUh6aWIRokGAM7YgdUBqCil6ggsyizIRiYuAutC8IqgdhHWAija4KtxhElyQmmwFUuuZlwxXjtdQLI7AbTxIQ1Bqcj6oIZaUQ4yDQDoQVkALHrg-PG0ZkMag1PTUPKh9iOjFq8UnNTU5wz0xMy8okZgsCdfimJtfmlcCzqEk6HIpLQI3EuBaDHFpAVWxcFUmOIMLHH8gtUTFH0ghInDh6nEbj6qBhNgAacQeG4Z6lvg0gYOJ-PiAayEpPuC6iI8P17zUovTK4IzM1BxEwOG0AFk1LAScEwsIawTHJ7JuouIVWQP2UCdKKzhIiA97DK0kxQGGbuLjAtTCgKvCaQFIFYmBAWqHkKjFtSwR1I-FK8RZK0NiFqKauEgtS0xJRevL4WzH-KbmpKaSpCOgKD8L1HXNIU1bcEFqTg7pOsi0zSU1LQekLR-UJDPz0uE6cIYaVAeaBTiVOxbl5pciGoo41YFjD6KYqMiDtcEgww5BqSmlYF8Q1ggfUHDKyU_OJtYbcF3gwCZJq2NJSWJytkt-Sjp6rODUAraEJB2o7gsuLSgoSi0G5QRiDQA1L4NSizOJafkj1PqXpRYRVeyC2qEQLaSoJdp4eLsaoo9kDURbBG4ZQ_SQpJhoC-AR6ZtflpqbmlcCHi3zzUeUxzhL7QBQMyIvOTUoMSWztNg3taQotRiuC-donFtpDsoIFU6XgRUSObQTkF-eWuScARqIRDiBKNW-iYj-ojEuDW5FqXlVlVAdcOU4zUdRTpQFrnkppUWgjAPVBNeB0w50HdiscSpNSytWSCpNS_PJLC6xVVJSSM7PTUosgfNKi4pToRyIjpDM3NSc1OJil8SSRIUUaAc4LLEoMzGvxBCUFNAFjcCCxamJRckZUJOQeG6JOTlJicnZUPNt9MED0yCWc2JOcjHYSs-8gtIShTzwgHNuZnFyPMi9oKFjJYXikiLwWLerm5urc4hnmCvYFFQtxdmZOTnxeaW5SaDBVAgNchNEZTAobefnKSTn5-QkFhSnpsCHuTNTbJWCQXqDU0HVi5JCcWlSMUS1rVJYZmo5WNIltSQxM6eYKNM8MuFj0shmgc1ByBFjUnhiUXJRJigVIBvkmlsASrepKaBUQJyTwGO7yGaAHQNxCag5BIpuogwCFwqoRkGqGefE4hJw45IYU0BD36iGgESI84pnbkEiqL-JrBsqRox2sMdDKgtSIYGHYgxYrqSyILW4IDU5My0zGaKGGGORBueRTYQPSBBjBnhcHVU_RIgYzZDxclTdUDFitENG6FG1Q8WI0e6SmpxYiaobIkS0ZpdUUHbHYgRUghiDwJ0NUC8H1Ri4cH6eR2YJUSa55qQ6ZuaAakG0JOKXnwfONZl56XAFxBjom1mcDKlh0Qz0L8lILYLJEGOSY0kJZJQRzSAkcWKMAQ1coBoAFiFGK6iPjaoVLEKMVshoF6pmqBgx2pF7lqiGoMgQYxSoD4lqRFBpXmYyWJgY_ZDWFZoJYDHiwh_S40DVDxUjRju0u4mqHyZIjAHgVJzqWJafmYJZbKFLUmwguN9CuTHgngkVjIH0JIkNKrecxOJstNwGFcOpvaSoFI_u0JLMnMySSqgUmYaA8itUnEwTQNkWKk6mCaA2Zy5RukEDMKh6wSJE6ATZAW4JI2uGCZKrH95qJtsESNuebO3grgdu3UjJD1R1uKSmgTpYaGaA6w64FGVmBZeU5sHH6XAahfAUbpPArkLkPCqYBalo4SpwmojkUUj-h84fIZuILEG5QZl56R7ENlzBGrCZBKn9M8tSPVITc0ArH_JzKDMQfQINp2GIKMBpFmi8tLQgMS8FZhpoQIHo7gJOY13yS4oT81LA3UAX0LgsnjAkwpWueam5lUjm2OjD-pU2zvl5aZnpCongEIZwglNLQD1DsH1wEbAFEEHUjmUqyGxo1QzvV0K741hUwiphIpR6FjvlF4NSPLR7C16WhUVxEbhdAcpNAal5iTkllQjDdeGmB-QkJqdm5OekpBZBtTlngHq1oM5ZMUIDtEOMTX1wcn5RcgYpGjLyk7NJUJ-Smpuf55ZflIuhB48vwCGFHvzQgQ2c6sEDYJDUgtCEx2UQTfk5Keh6CFqEtOALpgc65o1XD4Y9hEIApAk07Byempidl1pcTHIQQmwMys_JCUrMQ7banKBOaOJDaDEipAUjExhBhwFx6gAN7UKciNBEKPDB6xYRygnFL3zolVR7UIf8idcHHSyBKTeHTapi05Cbn1dckloEaRbAteAL6Fz42kHn0qKi1LwSlD4Q3Aj4VC5-M1wSi7LDMzKLC5Ctx5eokLRmpqWlghzgmJubD4pHZNtJMsC9KDUvMSWVHDN8UssyE0syEvOCk0FDQQjNRHkhODG5CDTgk5mY45aTmIukH08cI2kvKc3LSwXNB6fmleQgFc9EOR08ylcZWky-AZmgZhJ4PDA52xk0UxucmpOGZAieMCjOTM_M8U8Dp7vgkkRwOxWuD6bNubS4JD_XNz8lMy0ztQjcmVNIzQOt-4BXzyWZJTmp4K5VYmlOCaQa5QQRNvpYdIOkbfThdS-onobyQEzP3IL8ohKF1AoQFZBYVFIJb1SUFqe6p-alFiWWpKZ4lqTmhqRWlECdAHKrDUisGFrZg9jQql6hOCO_HDSaB0tqyanFUG0K5amJBfl5UIVgh4E0IjcHghKLMksqrRT8_IN8HX24wvPzU1LzFJxzSpO4wErB5ZCVgpkBV2BpIqhjZ6VgwAUWDEottFIw5PLMLcjJTM4sKQZJgHwO0gYyGmwVovGBHoqYbuO0Cc7JL1HILEnN9YRoATEDkkKDfEAj7pA4DQfrUoBHH4oWA7xaFILLEwvI0pdaogDPK8RrhK7PIkkLmW40ItmNHqk5uanQkSmiNDjlp1QqQNsqxOtyz8kvg3VriNLglJ8P63MQpd4xtzSHJH8EZealk5R8wBpIiUuwBlLiwik1hxQfgPrcuSR5AaKDFD9AdJDiCYgOeFOIaB3wFiXROsxI0AEe2CEprCA6SAkrRxJjA6SeFPN9UklLsCD1pJgfUJQPahrlqyUW5BdbFys452eSVsBiNQDugqDSvFSwIUWleamQPTfgzqBCcU5-CYQPKYwUQCoVlOE2g7gENCIVSlTRTYqjIUUbVCNp1uaXoOmD1Jqw1gKIDe7f--WXpIIYnCBRGMcG3GpQCM7IL3dMKQN1XkLy83OK4c2IxIKC1DzEUEVKanFJZh547MtWyTEHMvxiA54OhDUmwBxoRayQAqmf3VNzwbW8rVJeflEufFk2sjy0QWCrlJeZA2mF-KSmJyZXuqfmIlwDEgatnMkvAmkBTU4W2yo5-vgoKRRDhIqdKl0CgmENFhRBN1BrH7R0BbHtBBQYEMeDKjxIywIkBhVEb7ll5iXnlKakeuaB11mArAG7NScxCeQzyE4vR0QYgExDFwMPtkD1FaeCFghAjC5OBa0LgPkytcQYwcnJBy3kg9TMoPZZfmlRMqLlowCZVIY4m9PGPTVXITm_qKi0oAQa4AagJQxgAZBHoIYmg5q-YPdBvOiek5-UmAN3DbKgEaogPDDSIXnYN7UkMSWxJBGSzPTdU3P1wR51T82FLMCAutPQwzcR1DFG7IsD5XbQkjLQKFxyqkJwSVFmdqqSQiEsHRgoKYBXKkBsyUlNhRgBMRW0cAO8mgIkCxFCtQiULkE5AewYEBvKhOUKMAecAUKKUlNhSRfsHEgasAFxkDcEgmwyUIKKJOYlV3rmlaQW5SWCHQjdBAhimsHYSNJmoIQA6rVWQoYwi0E68vJTQMnXxNzQ3BQU6aC9IolFlY5gC-BWgpNKSVFqKny3oGG8AdiFnDahQT5gBmdGSUlBsZW-fnl5uV5BYklGflpqRWZOql5yfq5-QWJxcWZZqi44MHVBJuk7Ojo6OqVHgihHkH4bfZhJNpCdisXQ4AMNYRZlpoBLChAfPnUKk1BISa3wg_gDlD9K4OzikiIYG2qWPkwP2DAbfVD4gsJfHxQBIAaIBi0jga6GCS4pAhsEyvLY-yNV-fmwYsUYwosARxGIFQli6dtx2ehjbPYEAB7m3BQ=",
+   "id": 7,
+   "warnings": []
+  }
+ },
+ {
+  "request": {
+   "op": "calc",
+   "char": {
+    "class": "Bard"
+   },
+   "id": 8
+  },
+  "response": {
+   "error": "The class Bard is not known.",
+   "id": 8
+  }
+ }
+]

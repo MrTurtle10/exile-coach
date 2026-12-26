@@ -1,0 +1,30 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check the format
+        run: test -z "$(gofmt -l .)"
+      - run: go vet .
+      - run: go test .
+      - name: Build for Windows
+        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H=windowsgui -s -w" -o dist/ExileCoach.exe .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ExileCoach-test-build
+          path: dist/ExileCoach.exe
+          retention-days: 7
