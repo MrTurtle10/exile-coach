@@ -25,9 +25,12 @@ import (
 	"time"
 )
 
+// errNothing is for the many spots where the game ignores Ctrl+C.
+var errNothing = errors.New("the game copied nothing. Point at an item, or at the big round gem in your Skills window")
+
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.3"
+	version     = "4.4"
 	address     = "127.0.0.1:47613"
 )
 
@@ -763,6 +766,8 @@ func (a *App) hotkey(id int) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	switch {
+	case errors.Is(err, errNothing):
+		tab = "" // stay where you are. The page shows what the game lets you copy
 	case err != nil:
 	case a.scanned != nil:
 		err = a.scanItem(text)

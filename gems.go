@@ -15,7 +15,6 @@ type GemReport struct {
 	Text                  string
 	Setup                 []string // what to do with it
 	Key                   string   `json:"key"` // the tick box F7 marks
-	Gear                  bool     // the skill comes with something you wear
 	Other                 bool     // a skill the guide doesn't use, that you may use all the same
 }
 
@@ -161,9 +160,7 @@ func (a *App) checkGem(g *copiedGem) error {
 			a.S.Gems[g.name] = true
 		}
 		a.gem = a.judgeGem(g, i)
-		if from, ok := a.granted()[g.name]; ok {
-			a.judgeGranted(g, from)
-		} else if own, top := g.ownLevel(), gemCap(a.level()); own > 0 && hasLevels(g.name) && top > 0 {
+		if own, top := g.ownLevel(), gemCap(a.level()); own > 0 && hasLevels(g.name) && top > 0 {
 			a.noteGemLevel(g.name, own)
 			a.noteGemBonus(g.name, g.written-own)
 			a.judgeGemLevel(g, own, top)

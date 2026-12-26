@@ -79,25 +79,18 @@ func TestOldGemLevels(t *testing.T) {
 
 func TestExtraSkills(t *testing.T) {
 	a, _ := realApp(t, "10")
-	wand := func(level string) {
+	wear := func(class, name string, mods ...string) {
 		t.Helper()
-		if _, err := a.check(item("Wands", "Normal", "Withered Wand", "Grants Skill: Level "+level+" Chaos Bolt")); err != nil {
+		if _, err := a.check(item(class, "Magic", name, mods...)); err != nil {
 			t.Fatal(err)
 		}
 		a.use()
 	}
 	extra := func() []extraSkill { return a.extraSkills(a.S.Build.Stages[a.stageIndex()]) }
-	wand("3")
-	if x := extra(); len(x) != 1 || x[0].Name != "Chaos Bolt" || !x[0].Gear || x[0].Level != 0 {
+	wear("Wands", "Withered Wand", "Grants Skill: Level 3 Chaos Bolt", "+1 to Level of all Chaos Spell Skills")
+	wear("Amulets", "Crimson Amulet", "+2 to Level of all Minion Skills")
+	if x := extra(); len(x) != 1 || x[0].Name != "Chaos Bolt" || !x[0].Gear || x[0].Level != 3 || x[0].Bonus != 1 {
 		t.Fatalf("%+v", x)
-	}
-	a.check(item("Skill Gems", "Gem", "Chaos Bolt", "Level: 4", "+1 Level from Global Modifiers"))
-	if x := extra(); a.gem.Verdict != "You have it" || !a.gem.Gear || x[0].Level != 3 || x[0].Bonus != 1 {
-		t.Errorf("%+v %+v", a.gem, x)
-	}
-	wand("5")
-	if x := extra(); x[0].Level != 0 {
-		t.Errorf("the level of the old wand is still there: %+v", x)
 	}
 	a.check(item("Skill Gems", "Gem", "Fireball", "Level: 4"))
 	if !a.gem.Other || len(extra()) != 1 {

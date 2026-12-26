@@ -408,7 +408,7 @@ func copyFromGame(problem *error) bool {
 			return true
 		}
 	}
-	*problem = errors.New("the game copied nothing. Hold the mouse over an item or gem, then press the key again")
+	*problem = errNothing
 	return false
 }
 

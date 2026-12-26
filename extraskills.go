@@ -1,11 +1,11 @@
 package main
 
 import (
-	"fmt"
 	"maps"
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // grant is a skill that comes with something you wear, such as Chaos Bolt with a Withered Wand.
@@ -42,14 +42,14 @@ type extraSkill struct {
 
 func (a *App) extraSkills(st Stage) []extraSkill {
 	out := []extraSkill{}
-	add := func(name, why string, gear bool) {
+	add := func(name, why string, level, bonus int, gear bool) {
 		if len(usesOf(st, func(n string) bool { return n == name })) == 0 {
-			out = append(out, extraSkill{name, gemText[name], gemTint(name), why, a.S.GemLevels[a.S.Hero][name], a.S.GemBonus[a.S.Hero][name], gear})
+			out = append(out, extraSkill{name, gemText[name], gemTint(name), why, level, bonus, gear})
 		}
 	}
 	gear := a.granted()
 	for _, name := range slices.Sorted(maps.Keys(gear)) {
-		add(name, "Comes with your "+gear[name].Item, true)
+		add(name, "Comes with your "+gear[name].Item, gear[name].Level, a.gearLevels(name), true)
 	}
 	for _, name := range slices.Sorted(maps.Keys(a.S.GemLevels[a.S.Hero])) {
 		if _, ok := gear[name]; ok || !a.S.Gems[name] {
@@ -64,35 +64,35 @@ func (a *App) extraSkills(st Stage) []extraSkill {
 				why = "Your guide no longer uses it"
 			}
 		}
-		add(name, why, false)
+		add(name, why, a.S.GemLevels[a.S.Hero][name], a.S.GemBonus[a.S.Hero][name], false)
 	}
 	return out
 }
 
-// judgeGranted answers for a skill that comes with your gear.
-func (a *App) judgeGranted(g *copiedGem, from grant) {
-	own := from.Level
-	if own < 1 || own > g.written {
-		own = g.ownLevel()
-	}
-	r := &GemReport{Name: g.name, Text: gemText[g.name], Verdict: "You have it", Gear: true,
-		Reason: "It comes with your " + from.Item + ". Uncut gems can't raise it: its level comes from the item."}
-	if own > 0 {
-		a.noteGemLevel(g.name, own)
-		a.noteGemBonus(g.name, g.written-own)
-	}
-	if bonus := g.written - own; bonus > 0 && own > 0 {
-		r.Reason += fmt.Sprintf(" It's level %d: %d from the item and %d from your other bonuses.", g.written, own, bonus)
-	}
-	a.gem = r
-}
+// levelMods are lines such as "+1 to Level of all Chaos Spell Skills".
+var levelMods = regexp.MustCompile(`^\+(\d+) to Level of all (.*?) ?Skills\b`)
 
-// forgetGranted drops the levels of the skills an item gives, because another item gives them at another level.
-func (a *App) forgetGranted(before map[string]grant) {
-	now := a.granted()
-	for name, old := range before {
-		if now[name] != old {
-			delete(a.S.GemLevels[a.S.Hero], name)
+// gearLevels counts the levels your gear and passive points add to a skill. The game lets nobody copy a skill
+// that comes with a weapon, so this can't be read.
+func (a *App) gearLevels(name string) (n int) {
+	tags := gemKinds[name].Tags
+	add := func(lines []string) {
+		for _, line := range lines {
+			m := levelMods.FindStringSubmatch(line)
+			if m == nil || slices.ContainsFunc(strings.Fields(strings.ToLower(m[2])), func(w string) bool { return !contains(tags, w) }) {
+				continue
+			}
+			v, _ := strconv.Atoi(m[1])
+			n += v
 		}
 	}
+	for slot, it := range a.S.Worn {
+		if !strings.HasSuffix(slot, "weapon set 2") {
+			add(it.Mods)
+		}
+	}
+	for id := range a.alloc {
+		add(passives[id].Stats)
+	}
+	return
 }
