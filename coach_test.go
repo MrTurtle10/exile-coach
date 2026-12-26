@@ -589,3 +589,15 @@ func TestWindowComesBack(t *testing.T) {
 		t.Error("a closed app left the window unclickable")
 	}
 }
+
+// Grinding Gear Games asks for this exact sentence where people can see it.
+func TestNotice(t *testing.T) {
+	const notice = "This product isn't affiliated with or endorsed by Grinding Gear Games in any way"
+	page, err := os.ReadFile("web/index.html")
+	if err != nil || !strings.Contains(string(page), "<footer>"+notice+".</footer>") {
+		t.Error("the page doesn't show the notice", err)
+	}
+	if readme, err := os.ReadFile("README.md"); err != nil || !strings.Contains(string(readme), notice) {
+		t.Error("the README doesn't show the notice", err)
+	}
+}

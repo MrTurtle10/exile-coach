@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.5"
+	version     = "4.6"
 	address     = "127.0.0.1:47613"
 )
 

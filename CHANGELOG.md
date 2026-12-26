@@ -2,6 +2,10 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.6
+
+- The notice that this app isn't affiliated with Grinding Gear Games is now always visible at the bottom of the window
+
 ## 4.5
 
 First public version.

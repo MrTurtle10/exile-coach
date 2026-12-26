@@ -57,5 +57,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
-2. Publish a release on GitHub with a new tag such as `v4.5`, or push that tag. It must match `version`.
+2. Publish a release on GitHub with a new tag such as `v4.6`, or push that tag. It must match `version`.
 3. GitHub Actions runs the tests, builds the app and adds the files to the release.
