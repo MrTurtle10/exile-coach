@@ -181,6 +181,9 @@ func (a *App) judgeGemLevel(g *copiedGem, own, top int) {
 		r.Verdict, r.Reason = "Level it up", raise
 	case r.Verdict == "You have it":
 		r.Reason = fmt.Sprintf("It's level %d, the highest you can use at your level.", own+bonus)
+		if next := a.levelNext(top, gemKinds[g.name].Kind); next != "" {
+			r.Setup = append(r.Setup, "Raise this one next: "+next)
+		}
 	case r.Verdict == "Use it" && own < top:
 		r.Setup = append([]string{raise}, r.Setup...)
 	}

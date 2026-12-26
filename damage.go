@@ -140,6 +140,7 @@ type counter struct {
 	points  map[string][]Change
 	stats   map[string][]gain // by the line in statNames
 	life    map[string]float64
+	raises  map[string]float64 // what raising a gem adds to its own damage, in percent
 }
 
 const enemyCampaign, enemyMaps = "None", "Boss"
@@ -385,6 +386,12 @@ func (a *App) countAll() {
 	a.sums.key, a.sums.busy = key, true
 	who, level := a.who(), a.level()
 	order, items, engine := a.mainSkills(), len(a.S.Worn), a.sums.engine
+	highest, behind := gemCap(level), []string{}
+	for _, n := range order {
+		if own := a.S.GemLevels[a.S.Hero][n]; !assumed && own > 0 && own < highest && len(behind) < 5 {
+			behind = append(behind, n)
+		}
+	}
 	_, armed := a.S.Worn[set1Main]
 	attacker := armed && newProfile(a.S.Build, a.stageIndex(), a.S.Worn, level).attacker
 	a.push()
@@ -466,6 +473,22 @@ func (a *App) countAll() {
 			}
 		}
 	}
+	raises := map[string]float64{}
+	for _, name := range behind {
+		if a.countItem(); err != nil {
+			break
+		}
+		var after Sums
+		if engine.askInto(map[string]any{"op": "calc", "char": raised(char, name, highest)}, &after) != nil {
+			break // a nicety, so the other numbers stay without it
+		}
+		for _, s := range n.Skills {
+			if now := dpsOf(after.Skills, name, s.Set); s.Name == name && s.DPS != nil && *s.DPS > 0 && now > 0 {
+				raises[name] = tidy(share(now-*s.DPS, *s.DPS))
+				break
+			}
+		}
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.sums.busy, a.sums.problem = false, ""
@@ -473,14 +496,14 @@ func (a *App) countAll() {
 		a.sums.forget()
 		a.sums.problem, a.sums.failed, a.sums.at = sentence(err), key, time.Now()
 	} else if a.sums.key == key {
-		a.sums.who, a.sums.numbers, a.sums.points, a.sums.stats, a.sums.life = who, n, byPoint, byStat, byLife
+		a.sums.who, a.sums.numbers, a.sums.points, a.sums.stats, a.sums.life, a.sums.raises = who, n, byPoint, byStat, byLife, raises
 	}
 	a.push()
 }
 
 // forget drops the numbers. The next look at them asks again.
 func (c *counter) forget() {
-	c.key, c.who, c.numbers, c.points, c.stats, c.life = "", "", nil, nil, nil, nil
+	c.key, c.who, c.numbers, c.points, c.stats, c.life, c.raises = "", "", nil, nil, nil, nil, nil
 }
 
 // unarmed says one thing about all skills that need the weapon the app doesn't know yet.

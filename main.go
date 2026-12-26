@@ -27,7 +27,7 @@ import (
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.1"
+	version     = "4.2"
 	address     = "127.0.0.1:47613"
 )
 
@@ -39,6 +39,7 @@ type Saved struct {
 	Stage     int             // -1 follows your act automatically
 	Fixed     map[string]bool // passives you ticked or unticked by hand
 	Gems      map[string]bool
+	GemsRead  bool // the levels below come from the game. Older versions let you set them by hand
 	Worn      map[string]Item
 	Waiting   []Item
 	Visited   map[string]bool
@@ -155,6 +156,9 @@ func newApp(dir string) *App {
 	a.S.Version = version
 	a.sums = counter{engine: newEngine(dir), wake: make(chan bool, 1)}
 	a.fill()
+	if !a.S.GemsRead {
+		a.S.GemsRead, a.S.GemLevels, a.S.GemBonus = true, nil, nil
+	}
 	a.reset()
 	return a
 }
@@ -964,8 +968,6 @@ func (a *App) do(r request) (any, error) {
 		a.S.Fixed[r.ID] = r.On
 	case "gem":
 		a.S.Gems[r.ID] = r.On
-	case "gemlevel":
-		a.noteGemLevel(r.ID, r.Value)
 	case "item":
 		var tab string
 		if a.scanned != nil {

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -36,7 +38,7 @@ func TestLevelUpGem(t *testing.T) {
 	check(uncut, "Level up Essence Drain")
 	check("Item Class: Skill Gems\nRarity: Gem\nEssence Drain\n--------\nLevel: 4\n3 Levels from Gem\n+1 Level from Global Modifiers\n--------\nRequires: Level 6, 14 Int", "You have it")
 	check(uncut, "Level up Contagion")
-	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, 1, true, false}) || l[1].Name != "Contagion" {
+	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, 1, true, false, nil}) || l[1].Name != "Contagion" {
 		t.Errorf("%+v", l)
 	}
 	a.heroes["Me"].Level = 10 // the game shows 4 here, but the gem itself is 3 and can go up
@@ -57,5 +59,20 @@ func TestLevelUpGem(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("%+v", a.alerts)
+	}
+}
+
+// Levels that older versions let you set by hand can be wrong, so the first start of a newer one drops them. Later starts don't.
+func TestOldGemLevels(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "state.json"), []byte(`{"Hero":"Me","GemLevels":{"Me":{"Contagion":4}}}`), 0o600)
+	a := newApp(dir)
+	if len(a.S.GemLevels) != 0 || !a.S.GemsRead {
+		t.Error("a level set by hand is still there")
+	}
+	a.noteGemLevel("Contagion", 3)
+	a.save()
+	if b := newApp(dir); b.S.GemLevels["Me"]["Contagion"] != 3 {
+		t.Error("a level read from the game is gone", b.S.GemLevels)
 	}
 }

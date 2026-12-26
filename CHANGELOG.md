@@ -2,10 +2,13 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them. Write one short line for each change.
 
-## 4.1
+## 4.2
 
 First public version.
 
+- Gem levels come only from the game: check a gem with F6 and its level updates, so a wrong click can't change it
+- A level-up plan: which gem to raise next, how much damage it adds, and what your next levels open
+- Undo for every tick
 - Real damage numbers from Path of Building's own calculator: on item checks, your next points and the Gear tab
 - Your best stats, ranked by what they add for your character right now
 - Copy your character to Path of Building with one button

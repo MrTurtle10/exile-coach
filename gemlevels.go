@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 )
 
@@ -110,6 +111,7 @@ type levelRow struct {
 	Bonus  int // what your gear adds to it
 	Have   bool
 	Behind bool
+	Gain   *float64 // how much more damage it deals at the highest level you can use now, in percent
 }
 
 func (a *App) gemLevels() obj {
@@ -124,6 +126,9 @@ func (a *App) gemLevels() obj {
 		x := levelRow{Name: n, Level: a.S.GemLevels[a.S.Hero][n], Bonus: a.S.GemBonus[a.S.Hero][n], Have: a.S.Gems[n]}
 		x.Have = x.Have || x.Level > 0
 		x.Behind = x.Level > 0 && x.Level < top
+		if g, ok := a.sums.raises[n]; ok && x.Behind && a.counted() {
+			x.Gain = &g
+		}
 		list = append(list, x)
 	}
 	v := obj{"top": top, "nextAt": 0, "list": list, "given": given, "needs": gemNeeds}
@@ -131,6 +136,20 @@ func (a *App) gemLevels() obj {
 		v["nextAt"] = gemNeeds[top]
 	}
 	return v
+}
+
+// raised copies a character with one gem at another level.
+func raised(char obj, name string, level int) obj {
+	c, gems := maps.Clone(char), []obj{}
+	for _, g := range char["gems"].([]obj) {
+		if g["name"] == name {
+			g = maps.Clone(g)
+			g["level"] = level
+		}
+		gems = append(gems, g)
+	}
+	c["gems"] = gems
+	return c
 }
 
 // levelNext picks the gem to raise to level n: the first in the guide's order that you have and that is lower.
