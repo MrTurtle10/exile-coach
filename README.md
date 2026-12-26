@@ -1,12 +1,44 @@
 # Exile Coach
 
-A free build coach for Path of Exile 2 on Windows. Give it a build guide, and it tells you what to do next while you play: which passive to take, which gem to raise, where to go, and whether the item you just found beats yours. It works for every class.
+A free build coach for Path of Exile 2 on Windows. It sits next to your game, follows the build guide you picked, and tells you what to do next.
 
-**[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [Set up](#set-up) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
+**[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Your skills and their gem levels">
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way, or by Mobalytics.
+
+## What it does
+Path of Exile 2 has a huge passive tree, many gems and items full of stats. A build guide helps, but you keep switching between the game and a web page, and the guide can't see your character. Exile Coach reads the guide once, follows your progress through the game's own log, and answers the questions you have while you play:
+
+- **What do I do next?** The next passive point, gem and upgrade, in one list.
+- **Is this item better than mine?** Point at it and press a key. You get a clear answer, with the change in damage.
+- **Where do I go?** In each new campaign area: how to find your way, where the bosses are and which loot is worth finding.
+- **Which gem do I raise?** The one that adds the most, and how much damage it adds.
+- **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
+- **How am I doing?** Your time for each level, deaths, maps and the permanent rewards you still need.
+
+## Who it's for
+- **New players** who follow a guide and want to know what each step and each stat means for them.
+- **Returning players and anyone levelling a new character** who want to move through the campaign without a guide open on a second screen.
+- **Players in maps** who want quick checks of items and waystones, and to know which slot to upgrade first.
+
+It works for every class, as long as there is a guide for your build on mobalytics.gg. It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
+
+## More pictures
+A wide window shows two columns. Here is an item check next to the gear you wear:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/wide.png" width="820" alt="A wide window with an item check on the left and the gear you wear on the right">
+
+Your path on the passive tree, a waystone check and the Journal:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/points.png" width="270" alt="The path of your build on the passive tree"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/waystone.png" width="270" alt="A waystone check that says to skip it, with the reasons"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/journal.png" width="270" alt="The Journal with the time for each level">
+
+Mini, the small overlay for while you fight:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/mini.png" width="360" alt="The small overlay with the next point and the way through the area">
+
+The pictures show a made-up character and guide.
 
 ## What you need
 - Windows 10 or 11, with Microsoft Edge or Google Chrome installed
