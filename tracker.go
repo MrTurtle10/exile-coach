@@ -302,6 +302,7 @@ func (a *App) forget() {
 	a.S.Worn, a.S.Waiting = map[string]Item{}, nil
 	a.placed, a.scanned = nil, nil
 	delete(a.S.GemLevels, a.S.Hero)
+	delete(a.S.GemBonus, a.S.Hero)
 	a.last, a.before = nil, nil
 	a.sums.forget()
 }

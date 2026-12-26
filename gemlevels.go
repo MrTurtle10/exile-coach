@@ -20,6 +20,9 @@ func gemCap(level int) (n int) {
 // ownLevel reads a cut gem's own level. The one written on it can include bonuses
 // from gear, and the character level it asks for shows when it does.
 func (g *copiedGem) ownLevel() int {
+	if g.own > 0 {
+		return g.own
+	}
 	if g.level > 0 && (g.written == 0 || gemCap(g.level) < g.written) {
 		return gemCap(g.level)
 	}
@@ -38,6 +41,35 @@ func (a *App) noteGemLevel(name string, n int) {
 		a.S.GemLevels[a.S.Hero] = map[string]int{}
 	}
 	a.S.GemLevels[a.S.Hero][name] = n
+}
+
+// noteGemBonus remembers the levels your gear adds, so the app can show the same level as the game.
+func (a *App) noteGemBonus(name string, n int) {
+	if a.S.GemBonus == nil {
+		a.S.GemBonus = map[string]map[string]int{}
+	}
+	if a.S.GemBonus[a.S.Hero] == nil {
+		a.S.GemBonus[a.S.Hero] = map[string]int{}
+	}
+	a.S.GemBonus[a.S.Hero][name] = max(n, 0)
+}
+
+// opensAt is the character level from which you can use a gem at all. It's 1 when that isn't known.
+func opensAt(name string) int {
+	if t := gemKinds[name].Tier; hasLevels(name) && t > 0 && t <= len(gemNeeds) {
+		return gemNeeds[t-1]
+	}
+	return 1
+}
+
+// gemTint is the kind of damage a gem's picture should be coloured for.
+func gemTint(name string) string {
+	for _, t := range []string{"chaos", "fire", "cold", "lightning", "plant", "physical"} {
+		if contains(gemKinds[name].Tags, t) {
+			return t
+		}
+	}
+	return ""
 }
 
 func hasLevels(name string) bool {
@@ -74,7 +106,8 @@ func (a *App) levelOrder() (out []string, given bool) {
 
 type levelRow struct {
 	Name   string
-	Level  int // 0 when it isn't known
+	Level  int // the gem's own level, 0 when it isn't known
+	Bonus  int // what your gear adds to it
 	Have   bool
 	Behind bool
 }
@@ -88,7 +121,7 @@ func (a *App) gemLevels() obj {
 	top := gemCap(level)
 	list := []levelRow{}
 	for _, n := range order {
-		x := levelRow{Name: n, Level: a.S.GemLevels[a.S.Hero][n], Have: a.S.Gems[n]}
+		x := levelRow{Name: n, Level: a.S.GemLevels[a.S.Hero][n], Bonus: a.S.GemBonus[a.S.Hero][n], Have: a.S.Gems[n]}
 		x.Have = x.Have || x.Level > 0
 		x.Behind = x.Level > 0 && x.Level < top
 		list = append(list, x)

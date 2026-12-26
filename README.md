@@ -32,7 +32,7 @@ These are the usual keys. You can pick others in Setup, under **Keys**: F1 to F1
 ## The screens
 - **Now:** one card with what to do next: the point to take, where to go, the next gem, your weakest gear and, in town, the search text for shops. Below it: your progress, what's coming up, and a check of whether you're ready to move on. After three deaths in one area it adds one general tip. The log doesn't say what killed you, so the app doesn't guess.
 - **Points:** your path drawn on the passive tree. Drag to move, scroll to zoom, click a point to read it. The full list is below.
-- **Gems:** what the guide wants and what you have, the level your gems should be at now, and which to raise first. F6 on a gem tells the app its level.
+- **Gems:** laid out like the Skills window in the game. Your skills with their sockets, one thing to do next, and the gems still to get. F6 on a gem in the Skills window ticks it and tells the app its level.
 - **Gear:** the last item you checked, what you wear, your numbers and your best stats.
 - **Journal:** your notes, time for each act next to your best with another character, time for each level, where your time goes, your deaths, your maps, play time by day and the permanent rewards.
 - The buttons at the top right: search, shrink to a small overlay (**Mini**), and Setup.

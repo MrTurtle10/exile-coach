@@ -22,11 +22,14 @@ type copiedGem struct {
 	uncut   string // "skill", "spirit" or "support" for an uncut gem
 	written int    // the level written on a cut gem
 	level   int    // the uncut gem's level, or the level you need for a cut one
+	own     int    // the level of the gem itself, when the text gives it apart from bonuses
+	worn    bool   // copied from the Skills window, so you have it
 }
 
 var (
 	uncutRe  = regexp.MustCompile(`(?im)^\s*Uncut (Skill|Spirit|Support) Gem(?: \(Level (\d+)\))?\s*$`)
 	levelLn  = regexp.MustCompile(`(?m)^\s*Level:? (\d+)`)
+	ownLvl   = regexp.MustCompile(`(?mi)^\s*(\d+) Levels? from Gem\b`)
 	needsLvl = regexp.MustCompile(`(?m)^\s*Requires:? Level (\d+)`)
 	gemLine  = regexp.MustCompile(`(?m)^\s*(?:Rarity: Gem|Item Class: [^\n]*Gems)\s*$`)
 )
@@ -60,6 +63,10 @@ func parseGem(text string) *copiedGem {
 	if m := levelLn.FindStringSubmatch(text); m != nil {
 		g.written, _ = strconv.Atoi(m[1])
 	}
+	if m := ownLvl.FindStringSubmatch(text); m != nil {
+		g.own, _ = strconv.Atoi(m[1])
+	}
+	g.worn = strings.Contains(strings.ToLower(text), "managed in the skills panel")
 	if m := needsLvl.FindStringSubmatch(text); m != nil {
 		g.level, _ = strconv.Atoi(m[1])
 	}
@@ -124,6 +131,22 @@ func (a *App) setupFor(st Stage, uses []gemUse) (setup []string) {
 	return
 }
 
+// missingFor lists the supports of a skill that you haven't ticked yet.
+func (a *App) missingFor(st Stage, skill string) []string {
+	var out []string
+	for _, g := range st.Gems {
+		for _, n := range g.Supports {
+			if g.Name == skill && !a.S.Gems[skill+"+"+n] && !contains(out, n) {
+				out = append(out, n)
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return []string{"Still to socket in it: " + strings.Join(out, ", ")}
+}
+
 func (a *App) checkGem(g *copiedGem) error {
 	i := a.stageIndex()
 	if i < 0 {
@@ -132,16 +155,35 @@ func (a *App) checkGem(g *copiedGem) error {
 	if g.uncut != "" {
 		a.gem = a.judgeUncut(g, i)
 	} else {
+		if g.worn && len(usesOf(a.S.Build.Stages[i], func(n string) bool { return n == g.name })) > 0 && hasLevels(g.name) {
+			a.S.Gems[g.name] = true
+		}
 		a.gem = a.judgeGem(g, i)
 		if own, top := g.ownLevel(), gemCap(a.level()); own > 0 && hasLevels(g.name) && top > 0 {
 			a.noteGemLevel(g.name, own)
-			if own < top && (a.gem.Verdict == "Use it" || a.gem.Verdict == "You have it") {
-				a.gem.Setup = append([]string{fmt.Sprintf("It's level %d. At your level it can be level %d.", own, top)}, a.gem.Setup...)
-			}
+			a.noteGemBonus(g.name, g.written-own)
+			a.judgeGemLevel(g, own, top)
 		}
 	}
 	a.alert("equip", a.gem.Verdict+": "+a.gem.Name, a.gem.Reason, true)
 	return nil
+}
+
+// judgeGemLevel adds whether a gem can go up, in the levels the game's own window shows.
+func (a *App) judgeGemLevel(g *copiedGem, own, top int) {
+	r, bonus := a.gem, max(g.written-own, 0)
+	raise := fmt.Sprintf("It's level %d and can be level %d now. Use an uncut %s gem of level %d on it.", own+bonus, top+bonus, gemKinds[g.name].Kind, top)
+	if bonus > 0 {
+		raise += fmt.Sprintf(" (Your gear adds %d to what the gem itself has.)", bonus)
+	}
+	switch {
+	case r.Verdict == "You have it" && own < top:
+		r.Verdict, r.Reason = "Level it up", raise
+	case r.Verdict == "You have it":
+		r.Reason = fmt.Sprintf("It's level %d, the highest you can use at your level.", own+bonus)
+	case r.Verdict == "Use it" && own < top:
+		r.Setup = append([]string{raise}, r.Setup...)
+	}
 }
 
 func (a *App) judgeGem(g *copiedGem, i int) *GemReport {
@@ -162,6 +204,7 @@ func (a *App) judgeGem(g *copiedGem, i int) *GemReport {
 		}
 		if done == len(uses) {
 			r.Verdict, r.Reason, r.Key = "You have it", "You've already ticked this gem for "+st.Title+".", ""
+			r.Setup = a.missingFor(st, g.name)
 		}
 		if lv := a.level(); g.level > lv && lv > 0 {
 			r.Reason += fmt.Sprintf(" You need level %d.", g.level)

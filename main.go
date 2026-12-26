@@ -27,7 +27,7 @@ import (
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.0"
+	version     = "4.1"
 	address     = "127.0.0.1:47613"
 )
 
@@ -54,6 +54,7 @@ type Saved struct {
 	Glass     int                       // how solid the window is, in percent. 0 means fully
 	Version   string                    // the version that saved this last
 	GemLevels map[string]map[string]int // how high your gems are, for each character
+	GemBonus  map[string]map[string]int // the levels your gear adds to them
 	Notes     map[string]string         // what the player wrote down, for each character
 	League    string                    // where the player trades. Empty means the current league
 	Planner   map[string]planned        // the Build Planner files the app saved, by file name
@@ -611,7 +612,8 @@ func (a *App) view() obj {
 		for _, n := range g.Supports {
 			sup = append(sup, obj{"name": n, "text": gemText[n], "key": g.Name + "+" + n, "done": a.S.Gems[g.Name+"+"+n]})
 		}
-		gems = append(gems, obj{"name": g.Name, "set": weaponSet(g.Set), "text": gemText[g.Name], "key": g.Name, "done": a.S.Gems[g.Name], "supports": sup})
+		gems = append(gems, obj{"name": g.Name, "set": weaponSet(g.Set), "text": gemText[g.Name], "key": g.Name, "done": a.S.Gems[g.Name], "supports": sup,
+			"kind": gemKinds[g.Name].Kind, "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name)})
 	}
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()

@@ -299,7 +299,7 @@ func TestGems(t *testing.T) {
 	if err := used(a); err != nil || !a.S.Gems["Contagion"] {
 		t.Error("F7 didn't tick the gem", err)
 	}
-	see(item("Skill Gems", "Gem", "Contagion", "Level: 1"), "You have it", "ticked")
+	see(item("Skill Gems", "Gem", "Contagion", "Level: 1"), "Level it up", "level 2")
 	if used(a) == nil {
 		t.Error("nothing should be left to tick")
 	}

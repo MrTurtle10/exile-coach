@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestGemLevels(t *testing.T) {
 	for lv, want := range map[int]int{1: 1, 2: 1, 3: 2, 8: 3, 9: 3, 10: 4, 64: 15, 90: 20, 100: 20} {
@@ -31,10 +34,21 @@ func TestLevelUpGem(t *testing.T) {
 	}
 	const uncut = "Rarity: Currency\nUncut Skill Gem (Level 3)\n--------\nItem Level: 3"
 	check(uncut, "Level up Essence Drain")
-	check("Item Class: Skill Gems\nRarity: Gem\nEssence Drain\n--------\nLevel: 3\n--------\nRequires: Level 6, 14 Int", "You have it")
+	check("Item Class: Skill Gems\nRarity: Gem\nEssence Drain\n--------\nLevel: 4\n3 Levels from Gem\n+1 Level from Global Modifiers\n--------\nRequires: Level 6, 14 Int", "You have it")
 	check(uncut, "Level up Contagion")
-	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, true, false}) || l[1].Name != "Contagion" {
+	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, 1, true, false}) || l[1].Name != "Contagion" {
 		t.Errorf("%+v", l)
+	}
+	a.heroes["Me"].Level = 10 // the game shows 4 here, but the gem itself is 3 and can go up
+	a.S.Gems["Contagion"] = false
+	check("Item Class: Skill Gems\nRarity: Gem\nContagion\n--------\nLevel: 4\n3 Levels from Gem\n+1 Level from Global Modifiers\n--------\nRequires: Level 6, 14 Int\n--------\nSkills can be managed in the Skills Panel.", "Level it up")
+	if !a.S.Gems["Contagion"] || !strings.HasPrefix(a.gem.Reason, "It's level 4 and can be level 5 now. Use an uncut skill gem of level 4") {
+		t.Errorf("%+v", a.gem)
+	}
+	delete(a.S.GemLevels["Me"], "Contagion")
+	a.heroes["Me"].Level = 8
+	if opensAt("Bonestorm") != 14 || opensAt("Contagion") != 1 || opensAt("Chain I") != 1 {
+		t.Error("wrong level to start a gem")
 	}
 	a.onLevel(10)
 	found := false

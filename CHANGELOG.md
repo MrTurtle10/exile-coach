@@ -2,14 +2,17 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them. Write one short line for each change.
 
-## 4.0
+## 4.1
 
 First public version.
 
 - Real damage numbers from Path of Building's own calculator: on item checks, your next points and the Gear tab
 - Your best stats, ranked by what they add for your character right now
 - Copy your character to Path of Building with one button
-- A calmer look: less on every screen, and two columns in a wide window
+- A new look, modelled on the game's own menus: stone, brass frames, item windows and globes for life and mana
+- The Gems tab is laid out like the game's Skills window: your skills with their sockets, one thing to do next, and what is still to get
+- Gem levels match the game, also when your gear adds levels, and a gem you check in the Skills window is ticked by itself
+- Less on every screen, and two columns in a wide window
 - Pick your own hotkeys and text size in Setup
 - Warns you about gear you have outgrown, and gives a tip after three deaths in one area
 - Lighter on your PC while you play
