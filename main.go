@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.9.1"
+	version     = "4.10"
 	address     = "127.0.0.1:47613"
 )
 
@@ -56,20 +56,21 @@ type Saved struct {
 	Snap      *Snapshot
 	Cleared   bool // the log was cleared while following this character, so it no longer holds the whole story
 	Others    map[string]*Kept
-	Glass     int                       // how solid the window is, in percent. 0 means fully
-	Version   string                    // the version that saved this last
-	GemLevels map[string]map[string]int // how high your gems are, for each character
-	GemBonus  map[string]map[string]int // the levels your gear adds to them
-	Notes     map[string]string         // what the player wrote down, for each character
-	Newest    map[string]string         // the area each character found last, for its hints
-	League    string                    // where the player trades. Empty means the current league
-	Filter    *madeFilter               `json:",omitempty"` // the loot filter the app saved
-	Planner   map[string]planned        // the Build Planner files the app saved, by file name
-	Keys      []string                  // the keys for the four jobs, see keys.go. Empty means the usual ones
-	GainsRead bool                      // the log was read for permanent rewards
-	Guess     string                    // a character the app picked by itself, until you say it's yours
-	NotMe     []string                  // names that belong to other players
-	TextSize  string                    // small, large, or empty for normal
+	Glass     int                          // how solid the window is, in percent. 0 means fully
+	Version   string                       // the version that saved this last
+	GemLevels map[string]map[string]int    // how high your gems are, for each character
+	GemBonus  map[string]map[string]int    // the levels your gear adds to them
+	Notes     map[string]string            // what the player wrote down, for each character
+	Newest    map[string]string            // the area each character found last, for its hints
+	League    string                       // where the player trades. Empty means the current league
+	Picked    map[string]map[string]string // which attribute each character's attribute points give
+	Filter    *madeFilter                  `json:",omitempty"` // the loot filter the app saved
+	Planner   map[string]planned           // the Build Planner files the app saved, by file name
+	Keys      []string                     // the keys for the four jobs, see keys.go. Empty means the usual ones
+	GainsRead bool                         // the log was read for permanent rewards
+	Guess     string                       // a character the app picked by itself, until you say it's yours
+	NotMe     []string                     // names that belong to other players
+	TextSize  string                       // small, large, or empty for normal
 }
 
 // Kept is what you ticked and loaded for a character you aren't playing now.
@@ -609,17 +610,22 @@ type pointView struct {
 	Toward         string // the next notable on this path, since many small points share a name
 	Stats          []string
 	Done           bool
+	Took           string   `json:",omitempty"` // the attribute picked on a point you hold
 	Gain           []Change `json:",omitempty"` // what it would change, calculated
 }
 
-func (a *App) points(ids []string, inSet bool) []pointView {
+func (a *App) points(plan attrPlan, ids []string, inSet bool) []pointView {
 	out := []pointView{}
 	for _, id := range ids {
+		took := ""
 		n, st := passiveFor(id, a.S.Build.Class, a.S.Build.Ascendancy)
-		if passives[id].Kind == "attribute" {
-			n, st = "Attribute", []string{"Pick the stat your gear or gems need"}
+		if isAttr(id) {
+			n, st = a.attrText(plan, id)
+			if a.has(id) {
+				took = a.tookAttr(id)
+			}
 		}
-		out = append(out, pointView{id, n, passives[id].Kind, a.toward(id), st, a.done(id, inSet), a.gainOf(id)})
+		out = append(out, pointView{id, n, passives[id].Kind, a.toward(id), st, a.done(id, inSet), took, a.gainOf(id)})
 	}
 	return out
 }
@@ -665,12 +671,14 @@ func (a *App) view() obj {
 	v["extra"] = a.extraSkills(s)
 	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes), "finished": b.Finished, "guessed": b.Guessed, "old": b.Old}
 	v["stages"], v["stage"], v["stageTitle"] = titles, i, s.Title
-	v["next"], v["next1"], v["next2"], v["nextAsc"] = a.points(a.next(mainPts, 3), false), a.points(a.nextHere(s.Set1), true), a.points(a.nextHere(s.Set2), true), a.points(a.nextAscend(), false)
-	v["main"], v["set1"], v["set2"], v["ascend"] = a.points(s.Main, false), a.points(s.Set1, true), a.points(s.Set2, true), a.points(s.Ascend, false)
-	v["refund"] = a.points(a.refunds(), false)
-	v["moved"] = a.points(a.toMove(), false)
+	plan := a.attrPlan()
+	v["attributes"] = a.attrView(plan)
+	v["next"], v["next1"], v["next2"], v["nextAsc"] = a.points(plan, a.next(mainPts, 3), false), a.points(plan, a.nextHere(s.Set1), true), a.points(plan, a.nextHere(s.Set2), true), a.points(plan, a.nextAscend(), false)
+	v["main"], v["set1"], v["set2"], v["ascend"] = a.points(plan, s.Main, false), a.points(plan, s.Set1, true), a.points(plan, s.Set2, true), a.points(plan, s.Ascend, false)
+	v["refund"] = a.points(plan, a.refunds(), false)
+	v["moved"] = a.points(plan, a.toMove(), false)
 	v["planner"], v["filter"] = a.plannerState(), a.filterState()
-	v["early"] = a.points(a.early(), false)
+	v["early"] = a.points(plan, a.early(), false)
 	v["gems"], v["gear"], v["find"] = gems, s.Gear, shopSearch(s)
 	if f := a.mapFind(); f != "" {
 		v["mapFind"] = f
@@ -1043,6 +1051,12 @@ func (a *App) do(r request) (any, error) {
 		a.replay()
 	case "point":
 		a.S.Fixed[r.ID] = r.On
+	case "attribute": // Text is what you picked on the point ID
+		if isAttr(r.ID) && contains(attrNames[:], r.Text) && a.S.Hero != "" {
+			a.attrPlan() // makes sure there is a place for it
+			a.S.Picked[a.S.Hero][r.ID] = r.Text
+			a.count()
+		}
 	case "gem":
 		a.S.Gems[r.ID] = r.On
 	case "item":

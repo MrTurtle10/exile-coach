@@ -555,8 +555,8 @@ func (a *App) toMove() (out []string) {
 
 func (a *App) describe(id string) string {
 	n, st := passiveFor(id, a.S.Build.Class, a.S.Build.Ascendancy)
-	if passives[id].Kind == "attribute" {
-		n, st = "Attribute", []string{"pick the stat you need"}
+	if isAttr(id) {
+		n, st = a.attrText(a.attrPlan(), id)
 	}
 	if t := a.toward(id); t != "" {
 		n += ", toward " + t

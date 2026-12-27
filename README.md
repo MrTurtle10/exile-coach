@@ -92,7 +92,7 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 
 ## What you get
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
-- **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom.
+- **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it.
 - **Gear:** your last item check, what you wear, your weakest slot, your damage and resistances, and the stats that help you most right now.
 - **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them. If the app can't tell which quest a reward was for, it asks you to tick it.
@@ -127,7 +127,7 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Jewels aren't counted, and neither are flasks and charms in use.
-- The app counts attribute points as your class's main attribute, because the game's log doesn't say which one you took.
+- The game's log doesn't say which attribute you picked, so the app assumes you followed its advice. For points you took before version 4.10, it assumes your build's main attribute. Correct any under **Taken** in the Points tab.
 - How important a stat is, how dangerous a waystone is and how much a tablet line is worth and the resistance goals are judgements, not game data.
 - A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
 - The game doesn't publish how likely each stat is, so **Craft it** gives no odds.

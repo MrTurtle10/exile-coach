@@ -33,6 +33,7 @@ type Base struct {
 	Level  int     `json:"l"`
 	Grants string  `json:"g"`
 	DPS    float64 `json:"d"` // a weapon's plain damage per second
+	Needs  three   `json:"r"` // strength, dexterity and intelligence
 }
 
 // GemKind says whether a gem is a skill, spirit or support gem, and which uncut gem level it needs.
@@ -42,6 +43,7 @@ type GemKind struct {
 	Family string   `json:"f"`
 	Tags   []string `json:"g"` // what a skill is, such as spell, minion or chaos
 	ID     string   `json:"i"` // the game's own id. See gameID
+	Needs  three    `json:"r"` // strength, dexterity and intelligence, in percent of what a gem can ask for
 }
 
 var (

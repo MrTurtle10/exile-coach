@@ -59,7 +59,7 @@ func treeJSON(class, ascendancy string) ([]byte, error) {
 		name, stats := passiveFor(id, class, ascendancy)
 		p := passives[id]
 		if p.Kind == "attribute" {
-			name, stats = "Attribute", []string{"Pick the stat your gear or gems need"}
+			name, stats = "Attribute", []string{"+5 to Strength, Dexterity or Intelligence"}
 		}
 		if len(p.Start) > 0 {
 			name, stats = "Start: "+strings.Join(p.Start, " and "), nil

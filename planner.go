@@ -167,6 +167,7 @@ func (s Stage) treePoints() (out []treePoint) {
 func (b *Build) plannerPassives(sp []span) []plannerPassive {
 	out, count := []plannerPassive{}, map[string]int{}
 	number := map[treePoint]string{} // stays the same in every stage, so that no point has to be listed twice
+	picks := b.everyPick()
 	for _, r := range stretches(sp, Stage.treePoints) {
 		p := passives[r.what.id]
 		if p.LogID == "" || len(p.Start) > 0 {
@@ -184,7 +185,11 @@ func (b *Build) plannerPassives(sp []span) []plannerPassive {
 		}
 		text := number[r.what]
 		if p.Kind == "attribute" {
-			text += "\nPick the stat your gear or gems need."
+			if x := picks[r.what.id]; x.Pick != "" {
+				text += "\nPick " + x.Pick + "."
+			} else {
+				text += "\nPick the stat your gear or gems need."
+			}
 		}
 		if r.last < len(sp)-1 {
 			text += leaving(sp[r.last+1:], r.what)

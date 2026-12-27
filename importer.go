@@ -34,6 +34,7 @@ type Stage struct {
 	Main, Set1, Set2, Ascend []string
 	Gems                     []Gem
 	Gear                     []Gear
+	Picks                    map[string]string `json:",omitempty"` // the attribute the guide wants on an attribute point, where it says
 }
 
 type Gem struct {
@@ -258,6 +259,9 @@ func parseStage(b *Build, v any, title string) Stage {
 			b.Aliases[normID(strings.TrimPrefix(str(p, "description"), "passive-"))] = strings.TrimPrefix(str(p, "slug"), "node-")
 		}
 	}
+	for _, n := range arr(v, "passiveTree", "attributeNodes") {
+		s.pick(strings.TrimPrefix(str(n, "nodeSlug"), "node-"), str(n, "attribute")) // "any" when the guide leaves it open
+	}
 	names := map[string]string{}
 	for _, g := range arr(v, "skillGems", "priorityGems") {
 		names[str(g, "gemSlug")] = str(g, "name")
@@ -293,6 +297,18 @@ func parseStage(b *Build, v any, title string) Stage {
 		s.addGear(slot.label, eq[slot.key])
 	}
 	return s
+}
+
+// pick notes the attribute a guide wants on a point. Only the first three letters count.
+func (s *Stage) pick(id, name string) {
+	for _, n := range attrNames {
+		if isAttr(id) && len(name) >= 3 && strings.EqualFold(n[:3], name[:3]) {
+			if s.Picks == nil {
+				s.Picks = map[string]string{}
+			}
+			s.Picks[id] = n
+		}
+	}
 }
 
 func (s *Stage) addGear(slot string, holder any) {

@@ -36,6 +36,11 @@ for name, d in (("passives", P), ("areas", A), ("gems", G)):
     json.dump(d, open(os.path.join(out, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(name, len(d))
 
+def needs(text, pattern, names):
+    """Strength, dexterity and intelligence, or nothing when none is needed."""
+    r = [int((re.search(pattern % n, text) or [0, 0])[1]) for n in names]
+    return r if any(r) else None
+
 # Item bases: what kind of gear each base is, the level it needs and the skill it grants.
 B, folder = {}, os.path.join(src, "bases")
 for f in sorted(os.listdir(folder)):
@@ -49,6 +54,7 @@ for f in sorted(os.listdir(folder)):
             w = dict(re.findall(r"(\w+) = ([\d.]+)", g(r"weapon = \{([^}]*)\}")))
             hit = sum(float(v) for k, v in w.items() if k.endswith(("Min", "Max"))) / 2
             e["d"] = round(hit * float(w.get("AttackRateBase", 0)), 1)  # damage per second
+            e["r"] = needs(g(r"\n\treq = \{([^}]*)\}"), r"\b%s = (\d+)", ("str", "dex", "int"))
             B[n] = {k: v for k, v in e.items() if v}
 # Gems: skill, spirit or support, the uncut gem level they need, and the family that links I, II and III.
 M = {}
@@ -62,6 +68,7 @@ for blk in re.split(r'\n\t\["', open(os.path.join(src, "Gems.lua"), encoding="ut
     if kind != "support":
         e["g"] = [x for x in re.findall(r"(\w+) = true", g(r"tags = \{([^}]*)\}")) if x not in SKIP]
     e["i"] = g(r'\n\t\tgameId = "([^"]+)"').removeprefix("Metadata/Items/Gems/")  # the few with another folder keep their whole id
+    e["r"] = needs(blk, r"\n\t\treq%s = (\d+)", ("Str", "Dex", "Int"))  # in percent of a full requirement
     M[n] = {k: v for k, v in e.items() if v}
 # Ascendancies: the game's own id for each, which its Build Planner wants.
 Y = {a["name"]: a["internalId"] for c in json.load(open(os.path.join(src, "tree_1_0.json"), encoding="utf-8"))["classes"] for a in c["ascendancies"]}

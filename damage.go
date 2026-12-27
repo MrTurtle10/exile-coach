@@ -94,7 +94,7 @@ func (s *Sums) UnmarshalJSON(b []byte) error {
 	}
 	for _, w := range warnings {
 		if m := shortOf.FindStringSubmatch(w); m != nil {
-			w = fmt.Sprintf("You may be short of %s. I count %s, and %s needs %s. I can't see which attributes you picked on the tree.", m[2], m[1], m[3], m[4])
+			w = fmt.Sprintf("You may be short of %s. I count %s, and %s needs %s. Check on the Points tab that I have the right picks for your attribute points.", m[2], m[1], m[3], m[4])
 		} else if m := offTree.FindStringSubmatch(w); m != nil {
 			n, _ := strconv.Atoi(m[1])
 			w = plural(n, "of your passive points isn't", "of your passive points aren't") + " connected to the rest, so I left them out. Tick the points in between on the Points tab."
@@ -209,11 +209,20 @@ func (a *App) character() (char obj, assumed bool) {
 			got = append(got, q.Reward)
 		}
 	}
+	picks := map[string]string{"default": attrNames[a.S.Build.mainAttr()]}
+	plan := a.attrPlan()
+	for id := range a.attrPoints() {
+		if a.has(id) {
+			picks[id] = a.tookAttr(id)
+		} else if x, ok := plan.ByID[id]; ok {
+			picks[id] = x.Pick
+		}
+	}
 	act, enemy := max(a.act, 1), enemyCampaign
 	if a.endgame {
 		act, enemy = 0, enemyMaps
 	}
-	return obj{"class": class, "ascendancy": asc, "level": h.Level, "nodes": nodes, "set1": set1, "set2": set2, "attribute": mainAttribute[class],
+	return obj{"class": class, "ascendancy": asc, "level": h.Level, "nodes": nodes, "set1": set1, "set2": set2, "attribute": picks,
 		"act": act, "gear": gear, "gems": gems, "rewards": got, "enemy": enemy}, assumed
 }
 
@@ -228,7 +237,7 @@ func (a *App) gemsHeld(i int) (gems []Gem, assumed bool) {
 	return a.S.Build.Stages[i].Gems, true
 }
 
-// mainAttribute is what most players pick for attribute points. The log doesn't say which one you took.
+// mainAttribute is what most players of a class pick for attribute points. The build's own needs come first, see mainAttr.
 var mainAttribute = map[string]string{"Warrior": "Strength", "Mercenary": "Strength", "Ranger": "Dexterity", "Huntress": "Dexterity", "Monk": "Dexterity",
 	"Sorceress": "Intelligence", "Witch": "Intelligence", "Druid": "Intelligence", "Duelist": "Strength", "Shadow": "Dexterity"}
 

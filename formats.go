@@ -596,6 +596,11 @@ type pobSpec struct {
 	Tree   string  `xml:"treeVersion,attr"`
 	Set1   pobList `xml:"WeaponSet1"`
 	Set2   pobList `xml:"WeaponSet2"`
+	Attr   struct {
+		Str string `xml:"strNodes,attr"`
+		Dex string `xml:"dexNodes,attr"`
+		Int string `xml:"intNodes,attr"`
+	} `xml:"Overrides>AttributeOverride"`
 }
 
 type pobList struct {
@@ -710,6 +715,11 @@ func parsePoB(raw []byte) (*Build, error) {
 		for _, id := range strings.Split(spec.Nodes, ",") {
 			if passives[id].LogID != "" {
 				s.addPoint(id, inSet[id])
+			}
+		}
+		for k, l := range []string{spec.Attr.Str, spec.Attr.Dex, spec.Attr.Int} {
+			for _, id := range strings.Split(l, ",") {
+				s.pick(strings.TrimSpace(id), attrNames[k])
 			}
 		}
 		if n := partOf(skillSets, spec.Title, i, len(f.Tree.Specs), f.Skills.Active); n >= 0 {

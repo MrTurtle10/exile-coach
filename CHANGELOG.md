@@ -2,6 +2,13 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.10
+
+- Attribute points now say which one to pick and why, based on what your build needs in the end
+- Skills and gear your guide drops later don't get a point. The app tells you to cover those with gear
+- Attributes for your build in the Points tab: what you have, what you need, and one click to correct a pick
+- Reads the attribute choices in Mobalytics guides and Path of Building codes
+
 ## 4.9.1
 
 - Fixed: the Gear tab didn't open for anyone without a loot filter in the game's folder

@@ -1,5 +1,5 @@
 """Builds the Windows app and everything a release needs, in dist/.
-Usage: python3 -I tools/make_release.py v4.9.1"""
+Usage: python3 -I tools/make_release.py v4.10"""
 import hashlib, json, os, re, shutil, subprocess, sys, zipfile
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 tag = sys.argv[1]
