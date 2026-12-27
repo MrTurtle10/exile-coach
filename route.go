@@ -123,13 +123,15 @@ func (a *App) here() *routeView {
 	return v
 }
 
-// missed lists permanent rewards in areas you've been to and haven't ticked. The log says when you get one, but not which quest it was for.
+// missed lists permanent rewards in areas you've been to, or in acts you've finished, that you haven't ticked. The log says when you get one, but not which quest it was for.
 func (a *App) missed() (out []Quest) {
 	if a.S.Build == nil {
 		return
 	}
 	for _, q := range a.S.Build.quests() {
-		if a.S.Visited[a.S.Hero+"|"+q.Area] && !a.S.Visited[q.key()] && q.Area != areas[a.area].Name {
+		act := 0
+		fmt.Sscanf(q.Act, "Act %d", &act)
+		if (a.S.Visited[a.S.Hero+"|"+q.Area] || act > 0 && act < a.act) && !a.S.Visited[q.key()] && q.Area != areas[a.area].Name {
 			out = append(out, q)
 		}
 	}

@@ -47,6 +47,8 @@ type ItemReport struct {
 	Counting              bool       // the numbers are on their way
 	counted               string     // the character the numbers were worked out for
 	guideSays             string     // Swap before the numbers had their say
+	guideReason           string
+	Need                  string `json:",omitempty"` // why it has to wait
 }
 
 // itemClasses maps the game's names to Mobalytics' names.
@@ -608,7 +610,7 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 			if off, both := worn[set1Off]; both && slug == "staff" && w.Class != "Staves" && g.Slot == set1Main {
 				both := Item{Class: w.Class, Name: w.Name + " and " + off.Name, Base: w.Base} // a staff replaces both hands
 				for _, m := range append(append([]string{}, w.Mods...), off.Mods...) {
-					both.addMod(strings.Replace(m, "all Chaos Spell", "all Spell", 1))
+					both.addMod(m)
 				}
 				w = both
 			}
@@ -637,8 +639,10 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 		r := &ItemReport{Item: it, Verdict: "Skip", Slot: it.Class, Reason: "Your guide doesn't use " + strings.ToLower(it.Class) + "."}
 		_, r.Lines, _ = c.p.statScore(it, nil, progress(stage, level))
 		switch slug {
-		case "sceptre", "shield", "buckler":
-			if !twoHands(stage) {
+		case "sceptre", "shield", "buckler", "focus":
+			if held, ok := worn[set1Main]; ok && needsBothHands(held) {
+				r.Verdict, r.Reason = "Save it", "Your "+strings.ToLower(bases[held.Base].Kind)+" needs both hands, so this has to wait."
+			} else if !twoHands(stage) {
 				r.slotKey, r.CanWear = set1Off, true
 				r.Reason += " It's fine to hold until you find a better off hand."
 			}
@@ -709,7 +713,7 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 func twoHands(st Stage) bool {
 	for _, g := range st.Gear {
 		if g.Slot == set1Main {
-			return contains([]string{"staff", "warstaff", "bow", "crossbow", "two-hand-mace", "two-hand-sword", "two-hand-axe", "talisman"}, g.Class)
+			return contains([]string{"staff", "warstaff", "bow", "crossbow", "two-hand-mace", "two-hand-sword", "two-hand-axe", "talisman", "trap"}, g.Class)
 		}
 	}
 	return false

@@ -13,7 +13,7 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 
 - **Which guides work?** A Mobalytics or pobb.in link, a Path of Building 2 code, or a `.build` file. See [Guides it can load](#guides-it-can-load).
 - **What do I do next?** The next passive point, gem and upgrade, in one list.
-- **Is this item better than mine?** Point at it and press a key. You get a clear answer, with the change in damage.
+- **Is this item better than mine?** Point at it and press a key. You get a clear answer for your character right now, with the change in damage. A great find can beat what your guide lists.
 - **Where do I go?** In each new campaign area: how to find your way, where the bosses are and which loot is worth finding.
 - **Which gem do I raise?** The one that adds the most, and how much damage it adds.
 - **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
@@ -94,13 +94,22 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
-- **Gear:** your last item check, what you wear, your weakest slot, your damage and resistances, and the stats that help you most right now.
-- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them. If the app can't tell which quest a reward was for, it asks you to tick it.
+- **Gear:** your last item check, what you wear, which slot to upgrade first, your damage and resistances. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add.
+- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. If the app can't tell which quest a reward was for, it asks you to tick it.
 
 The buttons at the top right open search, **Mini** (a small overlay with a button to tick each step) and Setup.
 
 ### Checking items
 F6 shows the new item next to yours with a clear answer, what it does to your damage and how well you survive, and each stat that is better or worse. Stats that matter most, such as skill levels, damage and life, count for far more than minor ones.
+
+The answer looks at what makes your character stronger today, not only at how close an item is to the guide:
+
+- **While you level**, gear is temporary. A find that clearly helps you now is worth wearing, also if your guide lists something else.
+- **In maps**, the guide counts for more. Something else has to be a clear edge, and far more than that to replace a unique your guide is built around.
+- **If a good item costs you something**, such as resistance, Spirit or movement speed, the answer names it. If you lack the attributes for it, it says to save it for later.
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/slot.png" width="270" alt="A gear slot with the stats that are best for you right now, next to what the guide wants">
+
 
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
 - **Waystones:** F6 lists what is dangerous for your build and what you get.
@@ -128,11 +137,12 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Jewels aren't counted, and neither are flasks and charms in use.
 - The game's log doesn't say which attribute you picked, so the app assumes you followed its advice. For points you took before version 4.10, it assumes your build's main attribute. Correct any under **Taken** in the Points tab.
+- **Best for you right now** uses ordinary rolls for your level, not the best ones. Skill levels are listed apart as a lucky find.
 - How important a stat is, how dangerous a waystone is and how much a tablet line is worth and the resistance goals are judgements, not game data.
 - A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
 - The game doesn't publish how likely each stat is, so **Craft it** gives no odds.
 - Area hints come from public guides, and areas are random. They say where things usually are.
-- Game data and hints are for game version 1.0. A patch can make them wrong.
+- Game data is for game version 1.0.1, from Path of Building 2 0.28.1. A patch can make them wrong.
 
 **Copy to Path of Building** in the Gear tab gives you a code to open your character there.
 

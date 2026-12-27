@@ -101,37 +101,49 @@ func TestWeigh(t *testing.T) {
 		item             Item
 	}{
 		{"much less damage", "swap", "even", with(100, 50, 40), with(100, 40, 30), known, Item{}},
-		{"much less damage, but far safer", "swap", "swap", with(100, 50), with(120, 40), known, Item{}},
-		{"less damage that fixes a resistance", "swap", "swap", stat(with(100, 50), "coldRes", -20), with(100, 40), known, Item{}},
+		{"much less damage, but far safer", "swap", "catch", with(100, 50), with(120, 40), known, Item{}},
+		{"less damage that fixes a resistance", "swap", "catch", stat(with(100, 50), "coldRes", -40), with(100, 40), known, Item{}},
 		{"only the smaller skill loses", "swap", "swap", with(100, 50, 40), with(100, 50, 20), known, Item{}},
 		{"a skill that does nearly all your damage gains", "swap", "swap", with(100, 5, 90), with(100, 4, 120), known, Item{}},
 		{"the guide's own unique", "swap", "swap", with(100, 50), with(100, 40), known, Item{Rarity: "Unique"}},
 		{"the guide drops the skill soon", "swap", "swap", with(100, 50), with(100, 40), sure{full: true, leaving: []string{"Skill 1"}}, Item{}},
 		{"the skill of a weapon", "swap", "swap", granted, with(100), known, Item{}},
-		{"clearly more damage", "keep", "catch", with(100, 50, 40), with(100, 60, 50), known, Item{}},
+		{"clearly more damage", "keep", "swap", with(100, 50, 40), with(100, 60, 50), known, Item{}},
 		{"a little more damage", "keep", "keep", with(100, 50), with(100, 53), known, Item{}},
 		{"more damage, less life", "keep", "keep", with(100, 50), with(90, 60), known, Item{}},
-		{"more damage, a resistance ruined", "keep", "keep", with(100, 50), stat(with(100, 60), "fireRes", 5), known, Item{}},
-		{"more damage, a resistance under its cap in maps", "keep", "keep", stat(with(100, 50), "fireRes", 75), stat(with(100, 60), "fireRes", 60), sure{full: true, mapping: true}, Item{}},
-		{"the same in the campaign", "keep", "catch", stat(with(100, 50), "fireRes", 75), stat(with(100, 60), "fireRes", 60), known, Item{}},
-		{"more damage, slower", "keep", "keep", with(100, 50), stat(with(100, 60), "moveSpeed", 0.9), known, Item{}},
+		{"more damage, a resistance ruined", "keep", "catch", with(100, 50), stat(with(100, 60), "fireRes", 5), known, Item{}},
+		{"more damage, a resistance under its cap in maps", "keep", "catch", stat(with(100, 50), "fireRes", 75), stat(with(100, 60), "fireRes", 60), sure{full: true, mapping: true}, Item{}},
+		{"the same in the campaign", "keep", "swap", stat(with(100, 50), "fireRes", 75), stat(with(100, 60), "fireRes", 60), known, Item{}},
+		{"more damage, slower", "keep", "catch", with(100, 50), stat(with(100, 60), "moveSpeed", 0.9), known, Item{}},
 		{"more damage, a buff lost", "keep", "keep", with(100, 50), stat(with(100, 60), "spiritLeft", -30), known, Item{}},
 		{"more damage, a new problem", "keep", "keep", with(100, 50), warned(with(100, 60), "You may be short of Strength."), known, Item{}},
 		{"more damage, and the off hand goes", "keep", "catch", with(100, 50), warned(with(100, 80), "Twig Focus"+inTheWay), known, Item{}},
 		{"more damage, most gear unknown", "keep", "keep", with(100, 50), with(100, 60), sure{}, Item{}},
 		{"you wear the guide's unique", "keep", "keep", with(100, 50), with(100, 60), sure{full: true, uniqueOn: true}, Item{}},
+		{"far better than the guide's unique", "keep", "catch", with(100, 50), with(100, 70), sure{full: true, uniqueOn: true}, Item{}},
+		{"much safer, the same damage", "keep", "swap", with(100, 50), with(115, 50), known, Item{}},
+		{"a bit safer in maps", "keep", "swap", with(100, 50), with(115, 50), sure{full: true, mapping: true}, Item{}},
+		{"clearly better in maps", "keep", "swap", with(100, 50), with(115, 55), sure{full: true, mapping: true}, Item{}},
+		{"fits the guide, but far weaker now", "swap", "even", with(100, 50), with(75, 51), known, Item{}},
+		{"more damage, but a resistance far too low", "keep", "keep", stat(with(100, 50), "fireRes", 30), stat(with(100, 60), "fireRes", -20), known, Item{}},
+		{"a huge gain that costs some life", "keep", "catch", with(100, 50), with(80, 100), known, Item{}},
+		{"a huge gain, half your life", "keep", "keep", with(100, 50), with(50, 100), known, Item{}},
+		{"too little of an attribute", "swap", "later", with(100, 50), warned(with(100, 60), "You may be short of Strength. I count 7, and Steel Plate needs 45."), known, Item{}},
+		{"short already, and no worse now", "keep", "swap", warned(with(100, 50), "You may be short of Strength. I count 7, and Old Hat needs 12."), warned(with(100, 60), "You may be short of Strength. I count 7, and New Hat needs 12."), known, Item{}},
+		{"far better, with a line that can't be counted", "keep", "catch", with(100, 50), warned(with(100, 80), "New Hat: this line is not counted: Something"), known, Item{}},
+		{"slightly worse all round", "swap", "even", with(100, 50), with(94, 50), known, Item{}},
 		{"for a later level", "later", "later", with(100, 50), with(100, 90), known, Item{}},
 		{"no damage skill yet", "swap", "swap", with(100), with(100), known, Item{}},
 	} {
 		r := &ItemReport{Item: x.item, Swap: x.swap, HasEquipped: true, Type: 100}
 		weigh(r, x.before, x.after, firstThree, x.sure)
-		if r.Swap != x.want || (r.Numbers != "") != (r.Swap != x.swap) {
-			t.Errorf("%s: %s, not %s. %q", x.what, r.Swap, x.want, r.Numbers)
+		if r.Swap != x.want || (r.Numbers+r.Reason != "") != (r.Swap != x.swap) {
+			t.Errorf("%s: %s, not %s. %q", x.what, r.Swap, x.want, r.Reason+" "+r.Numbers)
 		}
 	}
 	r := &ItemReport{Swap: "swap", HasEquipped: true}
-	if weigh(r, with(100, 50), with(100), firstThree, known); !strings.Contains(r.Numbers, "wouldn't work") {
-		t.Error("a weapon the skill can't use:", r.Numbers)
+	if weigh(r, with(100, 50), with(100), firstThree, known); !strings.Contains(r.Reason, "wouldn't work") {
+		t.Error("a weapon the skill can't use:", r.Reason)
 	}
 }
 

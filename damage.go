@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"slices"
@@ -141,6 +142,7 @@ type counter struct {
 	stats   map[string][]gain // by the line in statNames
 	life    map[string]float64
 	fit     fitCheck
+	slots   slotNumbers
 	raises  map[string]float64 // what raising a gem adds to its own damage, in percent
 }
 
@@ -301,6 +303,7 @@ func (a *App) keepCount() {
 		a.countItem()
 		a.countSupports()
 		a.countAll()
+		a.countSlots()
 	}
 }
 
@@ -333,7 +336,7 @@ func (a *App) useNumbers(on bool) {
 		return
 	}
 	a.sums.forget()
-	a.sums.fit = fitCheck{skill: a.sums.fit.skill}
+	a.sums.fit, a.sums.slots = fitCheck{skill: a.sums.fit.skill}, slotNumbers{}
 	a.sums.problem, a.sums.failed = "", ""
 	if r := a.last; r != nil && r.counted != "" {
 		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false
@@ -357,9 +360,10 @@ func (a *App) countItem() {
 		return
 	}
 	if r.counted == "" {
-		r.guideSays = r.Swap
+		r.guideSays, r.guideReason = r.Swap, r.Reason
 	}
-	r.Swap, r.Numbers, r.Damage, r.Watch = r.guideSays, "", nil, nil
+	r.Need = ""
+	r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch = r.guideSays, r.guideReason, "", nil, nil
 	r.counted, r.Counting = key, true
 	question := map[string]any{"op": "swap", "char": char, "slot": r.slotKey, "item": r.Item.text()}
 	if strings.Contains(r.slotKey, "hand") { // the quick way loses what the other hand holds when a sceptre changes
@@ -371,6 +375,9 @@ func (a *App) countItem() {
 
 	var got struct{ Before, After Sums }
 	err := engine.askInto(question, &got)
+	if other := map[string]string{"Left ring": "Right ring", "Right ring": "Left ring"}[r.slotKey]; other != "" && err == nil {
+		a.otherRing(r, other, question, &got.Before, &got.After, order, sure.aim)
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.counted != key { // the calculator was turned off meanwhile
@@ -396,6 +403,43 @@ func (a *App) countItem() {
 		weigh(r, got.Before, got.After, order, sure)
 	}
 	a.push()
+}
+
+// otherRing compares a ring with the one on your other hand too, and takes the better swap of the two.
+func (a *App) otherRing(r *ItemReport, slot string, question map[string]any, before, after *Sums, order []string, aim float64) {
+	a.mu.Lock()
+	_, worn := a.S.Worn[slot]
+	engine := a.sums.engine
+	a.mu.Unlock()
+	if !worn {
+		return
+	}
+	var got struct{ Before, After Sums }
+	question = maps.Clone(question)
+	question["slot"] = slot
+	if engine.askInto(question, &got) != nil {
+		return
+	}
+	one, _, _, _ := compared(*before, *after, order, aim)
+	two, _, _, _ := compared(got.Before, got.After, order, aim)
+	if two.value() <= one.value()+2 {
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	i := a.stageIndex()
+	if i < 0 || a.last != r {
+		return
+	}
+	b := *a.S.Build // the same guide with only that ring in it
+	b.Stages = slices.Clone(b.Stages)
+	b.Stages[i].Gear = slices.DeleteFunc(slices.Clone(b.Stages[i].Gear), func(g Gear) bool { return g.Class == "ring" && g.Slot != slot })
+	n, err := judge(r.Item, &b, i, a.S.Worn, a.level())
+	if err != nil || n.slotKey != slot || n.same {
+		return
+	}
+	n.Craft, n.counted, n.Counting, n.guideSays, n.guideReason = r.Craft, r.counted, r.Counting, n.Swap, n.Reason
+	*r, *before, *after = *n, got.Before, got.After
 }
 
 // news lists the warnings that only the second character gets. A changed number in one is no news.
@@ -646,7 +690,13 @@ func changes(before, after Sums, order []string, limit int) (out []Change) {
 			out = append(out, Change{s.Name + " damage", "New:"})
 		}
 	}
-	out = append(out, Change{"survival", tidy(share(after.Stats["ehp"]-before.Stats["ehp"], before.Stats["ehp"]))})
+	out = append(out, Change{"survival", tidy(tougher(before.Stats, after.Stats))})
+	if d := tidy(100 * (after.Stats["moveSpeed"] - before.Stats["moveSpeed"])); d != 0 {
+		out = append(out, Change{"movement speed", d})
+	}
+	if d := after.Stats["spirit"] - before.Stats["spirit"]; d != 0 {
+		out = append(out, Change{"Spirit", fmt.Sprintf("%+.0f", d)})
+	}
 	for _, r := range []string{"fire", "cold", "lightning", "chaos"} {
 		x, y := before.Stats[r+"Res"], after.Stats[r+"Res"]
 		if d := math.Round(y - x); d != 0 {
@@ -677,13 +727,14 @@ type sure struct {
 	full     bool
 	leaving  []string // skills the guide drops very soon
 	mapping  bool     // the campaign is over, so resistances should be at their cap
+	aim      float64  // the resistance to have by now
 	uniqueOn bool     // you wear the unique the guide asks for
 }
 
 func (a *App) sure(assumed bool) sure {
 	i := a.stageIndex()
 	st := a.S.Build.Stages[i]
-	x := sure{full: !assumed && len(a.S.Worn) >= 6, mapping: a.endgame}
+	x := sure{full: !assumed && len(a.S.Worn) >= 6, mapping: a.endgame, aim: resistAim(a.act, a.endgame)}
 	near := func(next Stage) bool {
 		if next.Level > 0 {
 			return a.level() >= next.Level-3
@@ -706,49 +757,149 @@ func (a *App) sure(assumed bool) sure {
 	return x
 }
 
-// weigh corrects the advice when the calculated numbers clearly disagree with it. In doubt, the guide's judgement stays:
-// the calculator doesn't know what is easy to fix, and it values a resistance too low.
+// losses are the things a player should know before a swap, in plain words.
+type losses struct {
+	list []string
+	need string // an attribute you'd be well short of, so you couldn't wear or use something
+	hard bool   // something would stop working
+}
+
+var needsMore = regexp.MustCompile(`^You may be short of (\w+)\. I count (\d+), and (.+?) needs (\d+)`)
+
+// shortage reads by how much each attribute falls short.
+func shortage(warnings []string) map[string]int {
+	out := map[string]int{}
+	for _, w := range warnings {
+		if m := needsMore.FindStringSubmatch(w); m != nil {
+			have, _ := strconv.Atoi(m[2])
+			need, _ := strconv.Atoi(m[4])
+			out[m[1]] = max(out[m[1]], need-have)
+		}
+	}
+	return out
+}
+
+func lossesOf(before, after Sums, e effect, first string, least, aim float64) (x losses) {
+	add := func(format string, v ...any) { x.list = append(x.list, fmt.Sprintf(format, v...)) }
+	if least <= -10 {
+		add("%.0f%% less damage with a main skill", -least)
+	}
+	if e.survival <= -10 {
+		add("%.0f%% less survival", -e.survival)
+	}
+	for _, k := range elements {
+		if was, now := before.Stats[k], after.Stats[k]; now < aim && now <= was-10 {
+			add("%s resistance falls to %.0f%%", strings.TrimSuffix(k, "Res"), now)
+		}
+	}
+	if was, now := before.Stats["chaosRes"], after.Stats["chaosRes"]; now <= was-15 {
+		add("chaos resistance falls to %.0f%%", now)
+	}
+	if e.pace <= -5 {
+		add("%.0f%% less movement speed", -e.pace)
+	}
+	if after.Stats["spiritLeft"] < min(0, before.Stats["spiritLeft"]) {
+		x.hard = true
+		add("too little Spirit for what you use")
+	} else if d := before.Stats["spirit"] - after.Stats["spirit"]; d >= 10 {
+		add("%.0f less Spirit", d)
+	}
+	had, lack := shortage(before.Warnings), shortage(after.Warnings)
+	for _, n := range attrNames {
+		if gap := lack[n]; gap > had[n] {
+			if add("you'd be %d %s short", gap, n); gap >= 15 {
+				x.need = n
+			}
+		}
+	}
+	for _, w := range news(before.Warnings, after.Warnings, 9) {
+		switch {
+		case needsMore.MatchString(w) || strings.Contains(w, "the calculator gets") || strings.HasSuffix(w, wrongWeapon): // the numbers show that last one
+		case strings.HasSuffix(w, inTheWay):
+			add("your other hand has no room for what it holds")
+		case strings.Contains(w, "not counted"):
+			add("one of its lines isn't in the numbers, so read it")
+		default:
+			x.hard = true
+		}
+	}
+	for _, w := range news(after.Warnings, before.Warnings, 9) {
+		if strings.Contains(w, "line is not counted") {
+			add("yours has a line that isn't in the numbers")
+			break
+		}
+	}
+	x.list = unique(x.list)
+	return
+}
+
+// weigh corrects the advice with the calculated numbers. What makes you stronger now wins, since you replace most gear
+// soon anyway. In endgame the guide's plan is worth a little more, but a clear edge still beats it.
 func weigh(r *ItemReport, before, after Sums, order []string, x sure) {
-	l := top(before.Skills, order, 3)
-	if len(l) == 0 || !r.HasEquipped || l[0].Granted { // a skill that comes with a weapon goes with it
-		return
+	l, hand := top(before.Skills, order, 3), strings.Contains(r.slotKey, "hand")
+	if !r.HasEquipped || r.Swap == "later" || len(l) == 0 && hand || len(l) > 0 && l[0].Granted && dpsOf(after.Skills, l[0].Name, l[0].Set) == 0 {
+		return // without a number for damage, a weapon can't be judged, and a skill that comes with a weapon goes with it
 	}
-	first, strong := l[0], l[0]
-	for _, s := range l {
-		if *s.DPS > *strong.DPS {
-			strong = s
+	for i, s := range l {
+		if contains(x.leaving, s.Name) && (i == 0 || *s.DPS > *l[0].DPS) {
+			return
 		}
 	}
-	if contains(x.leaving, first.Name) || contains(x.leaving, strong.Name) {
-		return
+	aim := x.aim
+	if x.mapping {
+		aim = 75
+	} else if aim == 0 {
+		aim = 30
 	}
-	damage := func(s Skill) float64 { return share(dpsOf(after.Skills, s.Name, s.Set)-*s.DPS, *s.DPS) }
-	d, most, least := damage(first), 0.0, 0.0
-	most, least = max(d, damage(strong)), min(d, damage(strong))
-	alive := share(after.Stats["ehp"]-before.Stats["ehp"], before.Stats["ehp"])
-	up, ruined := 0.0, false
-	for _, e := range []string{"fireRes", "coldRes", "lightningRes"} {
-		was, now, enough := before.Stats[e], after.Stats[e], 30.0
-		if x.mapping {
-			enough = 75
-		}
-		up += max(0, min(now, enough)-min(was, enough))
-		ruined = ruined || now < enough && now <= was-10
-	}
-	fresh := slices.DeleteFunc(news(before.Warnings, after.Warnings, 9), func(w string) bool { return strings.HasSuffix(w, inTheWay) }) // the numbers count that
-	ruined = ruined || after.Stats["chaosRes"] <= before.Stats["chaosRes"]-15 || after.Stats["moveSpeed"] <= before.Stats["moveSpeed"]-0.05 ||
-		after.Stats["spiritLeft"] < min(0, before.Stats["spiritLeft"]) || len(fresh) > 0
+	e, first, most, least := compared(before, after, order, aim)
+	lost, says, v := lossesOf(before, after, e, first, least, aim), e.says(first), e.value()
 	guides := r.Item.Rarity == "Unique" && r.Type == 100 // the build is made around it
+	enough := 8.0
+	if x.mapping {
+		enough = 10
+	}
+	if x.uniqueOn { // the build is made around the unique you wear, so only a big edge beats it
+		enough = 25
+	}
+	if len(lost.list) > 0 {
+		enough *= 1.5
+	}
+	weak, room := -8.0, max(10, min(35, v/3)) // the more it gives, the more it may cost
+	if !hand {
+		weak = -5
+	}
+	swap := r.Swap == "swap" || r.Swap == "catch"
+	spirit := after.Stats["spirit"] > before.Stats["spirit"] // worth something that no number shows
 	switch {
-	case (r.Swap == "swap" || r.Swap == "catch" || r.Swap == "even") && most <= -8 && alive < 15 && up < 15 && !guides:
-		r.Swap = "even"
-		r.Numbers = fmt.Sprintf("It has good stats for your build, but %s would lose %.0f%% damage. I'd keep yours for now.", first.Name, -d)
-		if d <= -99 {
-			r.Numbers = fmt.Sprintf("It has good stats for your build, but %s wouldn't work with it. I'd keep yours for now.", first.Name)
+	case (swap || r.Swap == "even") && most <= weak && e.survival < 15 && v < 0 && !guides && e.dire < 15:
+		r.Swap, r.Numbers = "even", ""
+		r.Reason = fmt.Sprintf("I'd keep yours for now. This one has stats your guide likes, but %s would lose %.0f%% damage.", first, -least)
+		if least <= -99 {
+			r.Reason = fmt.Sprintf("I'd keep yours for now. This one has stats your guide likes, but %s wouldn't work with it.", first)
 		}
-	case (r.Swap == "keep" || r.Swap == "even") && least >= 8 && alive > -8 && !ruined && x.full && !x.uniqueOn:
+	case swap && v < -4 && !guides && !spirit && x.full:
+		r.Swap, r.Numbers = "even", ""
+		r.Reason = "I'd keep yours for now. This one fits your guide better, but right now it makes you weaker: " + says + "."
+	case (r.Swap == "keep" || r.Swap == "even") && v >= enough && least > -min(room, 20) && e.survival > -room && !lost.hard && lost.need == "" && x.full:
+		r.Swap = "swap"
+		r.Reason = "Better for you right now: " + says + "."
+		r.Numbers = "It isn't what your guide lists here, so swap again when you find a good one that is."
+		if x.uniqueOn {
+			r.Swap = "catch"
+			r.Numbers = "But your guide is built around the unique you wear, and some of what a unique does can't be counted. Read both, and keep yours if you're not sure."
+		} else if x.mapping {
+			r.Numbers = "It isn't what your guide lists, but it's a clear edge."
+		}
+		if len(lost.list) > 0 {
+			r.Swap = "catch"
+			r.Numbers = "Know what it costs: " + strings.Join(lost.list, ", ") + "."
+		}
+	case swap && lost.need != "":
+		r.Swap, r.Need = "later", "Not yet: too little "+lost.need
+		r.Numbers = "It's a good item, but " + strings.Join(lost.list, ", ") + ". Save it until you have enough."
+	case swap && len(lost.list) > 0 && !guides:
 		r.Swap = "catch"
-		r.Numbers = fmt.Sprintf("It looks worse for your build, but right now %s would deal %.0f%% more damage.", first.Name, d)
+		r.Numbers = "Know what it costs: " + strings.Join(lost.list, ", ") + "."
 	}
 }
 

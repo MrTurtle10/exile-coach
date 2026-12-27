@@ -229,10 +229,10 @@ func TestPlannerByHand(t *testing.T) {
 func TestBadBuilds(t *testing.T) {
 	sortedBases()
 	for text, want := range map[string]string{
-		"":                                 "paste a link",
-		"hello there":                      "isn't a link or a Path of Building code",
-		strings.Repeat("eNrt", 60):         "isn't a link or a Path of Building code",
-		code(strings.Join(baseNames, " ")): "couldn't read",
+		"":                                     "paste a link",
+		"hello there":                          "isn't a link or a Path of Building code",
+		strings.Repeat("eNrt", 60):             "isn't a link or a Path of Building code",
+		code(strings.Join(sortedBases(), " ")): "couldn't read",
 		code("<PathOfBuilding><Build className=\"Witch\"/>" + strings.Repeat(" ", 9999) + strings.Repeat("abcdefgh", 90) + "</PathOfBuilding>"): "first Path of Exile",
 		"<PathOfBuilding2><Tree><Spec nodes=\"1,2,x\"/></Tree></PathOfBuilding2>":                                                               "no passives",
 		"{\"name\":\"empty\"}":              "no passives",

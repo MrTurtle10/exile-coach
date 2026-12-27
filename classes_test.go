@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -102,17 +104,8 @@ func (s style) build(t *testing.T) *Build {
 	return &Build{Name: s.name, Class: s.class, Stages: []Stage{st}}
 }
 
-var baseNames []string
-
-func sortedBases() []string {
-	if baseNames == nil {
-		for n := range bases {
-			baseNames = append(baseNames, n)
-		}
-		sort.Strings(baseNames)
-	}
-	return baseNames
-}
+// sortedBases is made once, because the playtest asks from several workers at a time.
+var sortedBases = sync.OnceValue(func() []string { return slices.Sorted(maps.Keys(bases)) })
 
 // TestEveryClassStats checks who should and shouldn't want the main stats, class by class.
 func TestEveryClassStats(t *testing.T) {

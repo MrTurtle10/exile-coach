@@ -1,0 +1,165 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math/rand"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// TestOffers checks what can roll on gear of every kind and level.
+func TestOffers(t *testing.T) {
+	for _, level := range []int{1, 11, 30, 60, 92} {
+		for _, base := range []string{"Withered Wand", "Crimson Amulet", "Ruby Ring", "Linen Belt", "Straw Sandals"} {
+			b := newerBase(base, level)
+			if bases[b].Kind != bases[base].Kind || bases[b].Level > max(level, bases[base].Level) || bases[b].Grants != bases[base].Grants {
+				t.Error(level, base, b)
+			}
+			l := offers(b, level)
+			if len(l) < 5 {
+				t.Error(level, b, len(l))
+			}
+			for i := range l {
+				l[i].value = float64(i + 1)
+			}
+			pre, seen := 0, map[string]bool{}
+			pick := best(l)
+			for _, o := range pick {
+				if o.prefix {
+					pre++
+				}
+				for _, k := range o.keys {
+					if seen[k] {
+						t.Error("twice:", k)
+					}
+					seen[k] = true
+				}
+				for _, x := range o.lines {
+					if strings.Contains(x, "(") {
+						t.Error("a range is left:", x)
+					}
+				}
+			}
+			if len(pick) > 3 || pre > 2 {
+				t.Error(level, b, pick)
+			}
+			if it, err := parseItem(ordinary(Item{Class: "Rings"}, "Ruby Ring", level, pick)); err != nil || it.Base != "Ruby Ring" {
+				t.Error(it, err)
+			}
+		}
+	}
+}
+
+// find makes a random item for a slot: any stats that can roll, whether the guide wants them or not.
+func find(r *rand.Rand, it Item, slot string, level int) (Item, bool) {
+	base := newerBase(it.Base, max(1, level-r.Intn(8)))
+	l := offers(base, level)
+	for i := range l {
+		l[i].value = r.Float64() + 0.01
+	}
+	if len(l) == 0 {
+		return it, false
+	}
+	x, err := parseItem(ordinary(it, base, level, best(l)))
+	return *x, err == nil
+}
+
+// TestPlaytest goes through the game's stages with the real calculator: which slot to improve, and random finds.
+// EC_WHO picks classes or styles, EC_LEVELS levels ("5,20"), EC_FINDS how many finds for each slot,
+// and EC_ITEMS a file with copied items, split by lines of =====. EC_SHOW prints everything.
+func TestPlaytest(t *testing.T) {
+	if os.Getenv("EC_LUA") == "" {
+		t.Skip("set EC_LUA to run the real calculator")
+	}
+	levels, finds := []int{8, 24, 50, 85}, 1
+	if s := os.Getenv("EC_LEVELS"); s != "" {
+		json.Unmarshal([]byte("["+s+"]"), &levels)
+	}
+	fmt.Sscan(os.Getenv("EC_FINDS"), &finds)
+	own, _ := os.ReadFile(os.Getenv("EC_ITEMS"))
+	jobs := make(chan tried)
+	var wg sync.WaitGroup
+	workers := 4
+	fmt.Sscan(os.Getenv("EC_WORKERS"), &workers)
+	for range workers {
+		wg.Go(func() {
+			e := newEngine(t.TempDir())
+			defer e.Stop()
+			for x := range jobs {
+				x.play(t, e, finds, string(own))
+			}
+		})
+	}
+	seen := map[string]bool{}
+	for _, x := range everyStyle(levels...) {
+		id := fmt.Sprint(x.class, x.name, x.level)
+		if who := strings.ToLower(os.Getenv("EC_WHO")); !seen[id] && (who == "" || strings.Contains(strings.ToLower(x.class+" "+x.name+" "+x.who), who)) {
+			seen[id] = true
+			jobs <- x
+		}
+	}
+	close(jobs)
+	wg.Wait()
+}
+
+func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
+	a := x.player(t, x.who, x.level)
+	a.sums.engine, a.sums.wanted = e, true
+	a.countAll()
+	a.countSlots()
+	out := fmt.Sprintf("\n=== %s, %s, level %d. Skills: %s\n", x.who, x.name, x.level, strings.Join(a.mainSkills(), ", "))
+	if a.sums.numbers == nil || len(a.sums.slots.by) == 0 {
+		t.Errorf("%sno numbers: %s", out, a.sums.problem)
+		return
+	}
+	if u := a.upgradeFirst(a.gearOverview()); u != nil {
+		out += fmt.Sprintf("upgrade first: %s. %s\n", u.Slot, u.Why)
+	}
+	for _, v := range a.gearOverview() {
+		if v.Name != "" {
+			out += fmt.Sprintf("  %s: %s %v, %d%% guide\n", v.Slot, v.Name, a.S.Worn[v.Slot].Mods, v.Score)
+		}
+		if g := v.Now; g != nil {
+			out += fmt.Sprintf("      now %.0f: %s | %s | lucky %s\n", g.value, strings.Join(g.Want, "; "), g.Says, g.Lucky)
+			if g.value > 400 || len(g.Want) == 0 {
+				t.Errorf("%s%s: %+v", out, v.Slot, g)
+			}
+		}
+	}
+	try := func(it Item) {
+		r, err := a.judge(it)
+		if err != nil {
+			out += "  ? " + it.Name + ": " + err.Error() + "\n"
+			return
+		}
+		was := r.Swap
+		a.last = r
+		a.countItem()
+		out += fmt.Sprintf("  find for %s: %s %v\n      guide alone: %s (%d%% against %d%%), answer: %s. %s %s %v %v\n", r.slotKey, it.Name, it.Mods, was, r.Score, r.Equipped, r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch)
+	}
+	r := rand.New(rand.NewSource(int64(x.level)))
+	for _, slot := range slotsNow {
+		for range finds {
+			if w, ok := a.S.Worn[slot]; ok {
+				if it, ok := find(r, w, slot, x.level); ok {
+					try(it)
+				}
+			}
+		}
+	}
+	for _, text := range strings.Split(own, "=====") {
+		if strings.TrimSpace(text) != "" {
+			if it, err := parseItem(strings.TrimSpace(text)); err != nil {
+				out += "  ? " + err.Error() + "\n"
+			} else {
+				try(*it)
+			}
+		}
+	}
+	if os.Getenv("EC_SHOW") != "" {
+		fmt.Print(out)
+	}
+}

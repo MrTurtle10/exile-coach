@@ -32,7 +32,7 @@ Tests run on Linux, macOS and Windows. Hotkeys and the window are in `win_window
 
 ## Where things are
 - `main.go`: starts the app and answers the page. `tracker.go`: reads the log. `importer.go`: reads a Mobalytics page. `formats.go`: reads `.build` files and Path of Building codes
-- `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`, `tablets.go`: waystones and tablets. `craft.go`: what to craft on an item
+- `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `now.go`: what helps the character right now, and the weights for it. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`, `tablets.go`: waystones and tablets. `craft.go`: what to craft on an item
 - `route.go`: where to go and the hints for new areas. `tree.go`: the passive tree. `journal.go`, `diary.go`: the Journal
 - `engine.go`, `damage.go`, `engine/`: the damage calculator
 - `planner.go`, `filter.go`: the Build Planner file and the loot filter. `trade.go`: trade searches. `update.go`: updates from the app's folder
@@ -51,6 +51,8 @@ python3 tools/engine_check/test.py <Path of Building folder>/src
 
 `build_supports.py` lists which supports fit which skill. The last line compares the results with Path of Building and needs the Python package `lupa`. Outside Windows, `EC_LUA="python3 luarun.py" go test -run RealEngine .` uses a Lua runner of your own.
 
+`TestPlaytest` plays every class with random finds and the real calculator. Run it after you change how items are judged, and read the answers: `EC_LUA="python3 luarun.py" EC_SHOW=1 EC_WHO=witch EC_LEVELS=24 EC_FINDS=2 go test -v -run Playtest .` The top of `now_test.go` explains the settings.
+
 ## After a game patch
 Run the `build_*.py` scripts in `tools/` again. The start of each one says how. The area texts in `build_route.py` and `build_guide.py` are written by hand, so check those against the patch notes.
 
@@ -60,5 +62,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
 2. Bring everything players read up to date: `README.md` with its pictures in `docs/`, **About Exile Coach** in `web/index.html`, and the About text of the repository on GitHub. `TestDocs` finds only the simplest gaps.
-3. Publish a release on GitHub with a new tag such as `v4.11`, or push that tag. It must match `version`.
+3. Publish a release on GitHub with a new tag such as `v4.12`, or push that tag. It must match `version`.
 4. GitHub Actions runs the tests, builds the app and adds the files to the release.

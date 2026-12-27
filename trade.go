@@ -487,6 +487,9 @@ func (a *App) upgradeURL(slot string) (string, error) {
 		a.plainUpgrade(&s, *g, level)
 		return s.url(a.league())
 	}
+	if now := a.slotNow(slot); now != nil && !a.endgame && wears && itemClasses[worn.Class] == g.Class { // what helps you now, and not what the guide has at the end of the act
+		mods, share = now.Want, 0.85
+	}
 	s.gear = ownNumbers(mods, share)
 	hits := false
 	if a.judgeAttacker(i) && wears && isMartial(worn, g.Class) && itemClasses[worn.Class] == g.Class {

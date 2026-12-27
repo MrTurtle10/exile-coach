@@ -63,6 +63,8 @@ for r in rows.values():
             k = names.index(n)
             bits[k >> 3] |= 1 << (k & 7)
     if any(bits) and known.get(r[1], {}).get("y") in ("skill", "spirit"):
+        for i, b in enumerate(base64.b64decode(skills.get(r[1], ""))):  # some skills are in the files twice
+            bits[i] |= b
         skills[r[1]] = base64.b64encode(bytes(bits)).decode()
 json.dump({"supports": names, "add": {n: cost[n] for n in names if n in cost}, "skills": dict(sorted(skills.items()))},
           open(os.path.join(out, "supports.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

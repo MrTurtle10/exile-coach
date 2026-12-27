@@ -45,7 +45,7 @@ func slotsFor(it Item) []string {
 }
 
 func needsBothHands(it Item) bool {
-	return contains([]string{"staff", "warstaff", "bow", "crossbow", "two-hand-mace", "two-hand-sword", "two-hand-axe", "talisman"}, itemClasses[it.Class])
+	return contains([]string{"staff", "warstaff", "bow", "crossbow", "two-hand-mace", "two-hand-sword", "two-hand-axe", "talisman", "trap"}, itemClasses[it.Class])
 }
 
 func sameItem(a, b Item) bool {
@@ -82,6 +82,8 @@ func (c bench) besideWorn(r *ItemReport) {
 		if !wanted && r.Score-r.Equipped > -3 {
 			r.Swap = "even"
 		}
+	case r.Item.Level > c.level && c.level > 0:
+		r.Swap = "later"
 	default:
 		r.Swap = "swap"
 		r.Reason += " But it beats your " + w.Name + ", which isn't in the guide either."
@@ -349,8 +351,9 @@ type wornView struct {
 	Slot, Name, Rarity string
 	Score              int
 	Lines              []Line
-	Note               string // why nothing goes here
-	Basic              bool   // everyone fills these. The others, such as a second weapon set, may well be empty
+	Note               string    // why nothing goes here
+	Now                *slotGain `json:",omitempty"` // what an ordinary find would do here
+	Basic              bool      // everyone fills these. The others, such as a second weapon set, may well be empty
 }
 
 var slotOrder = []string{set1Main, set1Off, "Main hand, weapon set 2", "Off hand, weapon set 2", "Helmet", "Body armour", "Gloves", "Boots",
@@ -377,7 +380,7 @@ func (a *App) gearOverview() []wornView {
 		if extra && guide == nil && !worn {
 			continue
 		}
-		v := wornView{Slot: slot, Basic: !extra}
+		v := wornView{Slot: slot, Basic: !extra, Now: a.slotNow(slot)}
 		if worn {
 			v.Name, v.Rarity = w.Name, w.Rarity
 			v.Score, v.Lines = c.wornScore(w, slot)

@@ -2,6 +2,18 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.12
+
+- Item checks now look at what makes you stronger right now, not only at how close an item is to your guide
+- A great find can beat the guide. In maps the guide counts for more, and a unique your build is made around stays unless something is far better
+- If a good item costs you resistance, Spirit or movement speed, the answer names it
+- Click a gear slot for Best for you right now: stats a decent rare of your level could have, and what they add
+- Upgrade first shows the slot where a decent rare helps you most
+- Rewards you may have skipped in earlier acts are pointed out
+- Attributes for your build moved to the top of the Points tab
+- More supports are listed for Lightning Bolt
+- Game data checked against patch 1.0.1
+
 ## 4.11
 
 - Add your own support gems to any skill, also one that comes with your weapon, such as Chaos Bolt

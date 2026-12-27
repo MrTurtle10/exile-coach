@@ -17,6 +17,7 @@ func outgrown(it Item, level int) bool {
 type upgrade struct {
 	Slot, Why string
 	Old       bool
+	Now       bool // worked out from your own numbers
 }
 
 func plainSlot(slot string) string {
@@ -25,6 +26,12 @@ func plainSlot(slot string) string {
 
 // upgradeFirst picks a weapon or armour from long ago, or else the weakest thing you wear.
 func (a *App) upgradeFirst(gear []wornView) *upgrade {
+	if u := a.upgradeNow(); u != nil {
+		return u
+	}
+	if a.sums.slots.busy && a.sums.slots.by == nil { // a better answer is on its way
+		return nil
+	}
 	var old, weak *wornView
 	worn := 0
 	for i := range gear {
@@ -60,7 +67,7 @@ func (a *App) upgradeFirst(gear []wornView) *upgrade {
 		if name == "gloves" || name == "boots" {
 			are = "are"
 		}
-		return &upgrade{old.Slot, fmt.Sprintf("Your %s %s from level %d", name, are, max(it.Level, 1)), true}
+		return &upgrade{Slot: old.Slot, Why: fmt.Sprintf("Your %s %s from level %d", name, are, max(it.Level, 1)), Old: true}
 	case weak.Score < 60:
 		return &upgrade{Slot: weak.Slot, Why: "The weakest of what you wear"}
 	}
