@@ -2,6 +2,11 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.9.1
+
+- Fixed: the Gear tab didn't open for anyone without a loot filter in the game's folder
+- If one part of a tab breaks, the rest now still works
+
 ## 4.9
 
 - Loot filter for your build, on top of the filter you already use. Make it in the Gear tab

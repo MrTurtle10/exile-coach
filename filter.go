@@ -314,7 +314,7 @@ func (a *App) filterState() obj {
 		a.filterNames, a.filterPaths = playerFilters()
 		a.filtersAt = time.Now()
 	}
-	names, paths := a.filterNames, a.filterPaths
+	names, paths := append([]string{}, a.filterNames...), a.filterPaths // the page needs a list, also when there are none
 	v := obj{"names": names, "made": false, "old": false, "base": "", "hide": false, "file": strings.TrimSuffix(ownFilter, ".filter")}
 	f := a.S.Filter
 	if f == nil {

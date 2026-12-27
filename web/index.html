@@ -157,7 +157,7 @@ function compareCard(r,mini){const[word,c]=swapWord[r.Swap],use=r.Pairs.filter(p
  (big.length?big:minor).map(p=>duel(p)),
  big.length>0&&minor.length>0&&more('minor',count(minor.length,'minor stat','minor stats'),el('div',{className:'lite'},minor.map(p=>duel(p)))),
  rest.length>0&&more('rest',`${count(rest.length,'stat','stats')} that won't change much for you`,el('div',{className:'lite'},rest.map(p=>duel(p)))),
- craftBox(r),
+ safe(()=>craftBox(r)),
  acts(r.CanWear&&el('button',{id:'wear',className:yes?'go':'',onclick:()=>act('wear',{ID:'item'})},`I put it on (${K(2)})`),priceBtn()))}
 const legend=ls=>dim(Object.entries(lineIcon).filter(([k])=>ls.some(l=>l.Level===k)).map(([,x])=>x[0]+' '+x[2].toLowerCase()).filter((x,i,a)=>a.indexOf(x)===i).join(' · '));
 function itemCard(r,mini){if(r.Swap&&r.Pairs?.length)return compareCard(r,mini);const v=r.Verdict,wear=v==='Equip'||v==='Good for now'||v==='Useful',word=v==='Keep'?'Save it for level '+r.Item.Level:say1[v]||v,ls=[...(r.Lines||[])].sort((a,b)=>order.indexOf(a.Level)-order.indexOf(b.Level)),good=ls.filter(l=>l.Level==='good').length,unk=r.CanWear&&!r.HasEquipped&&v!=='Keep'&&v!=='Wearing',
@@ -168,7 +168,7 @@ function itemCard(r,mini){if(r.Swap&&r.Pairs?.length)return compareCard(r,mini);
  ls.length>0&&el('div',{style:'margin-top:12px'},el('b',{className:'cap'},'What each stat does for you'),legend(big.length?big:rest),el('div',{style:'margin-top:4px'},(big.length?big:rest).map(l=>statRow(l))),big.length>0&&rest.length>0&&more('small',count(rest.length,'smaller stat','smaller stats'),el('div',{className:'lite'},rest.map(l=>statRow(l))))),
  r.Lose?.length>0&&el('div',{style:'margin-top:12px'},el('b',{className:'cap'},'What your '+r.Wears+' has'),r.Lose.map(l=>statRow(l))),
  r.Target&&more('why','More detail',meter('Type of gear',r.Type),dim(r.TypeNote),r.HasStats&&meter('Stats for your level',r.Stats),r.Missing&&el('ul',{className:'small dim'},r.Missing.map(x=>el('li',{},"The guide's item also has "+x)))),
- craftBox(r),
+ safe(()=>craftBox(r)),
  !unk&&acts(v!=='Wearing'&&v!=='Keep'&&r.CanWear&&el('button',{id:'wear',onclick:()=>act('wear',{ID:'item'})},`I put it on (${K(2)})`),v==='Wearing'&&wornRow(r.Item.Name)&&el('button',{id:'unwear',onclick:()=>act('unwear',{ID:wornRow(r.Item.Name).Slot})},"I'm not wearing this"),priceBtn()))}
 function gemCard(g,mini){const bad=/^(Skip|Done|Nothing)/.test(g.Verdict),later=/^(Save|Optional|Level it)/.test(g.Verdict);
  return card(bad?'no':later?'wait':'good',el('div',{className:'verdict'},g.Verdict==='Skip'?'Skip it':g.Verdict),el('b',{},g.Name),el('div',{className:'small'},g.Reason),g.Setup&&el('ul',{className:'small'},g.Setup.slice(0,mini?1:9).map(x=>el('li',{},x))),!mini&&g.Text&&more('gemtext','What it does',dim(g.Text)),!mini&&acts(g.key&&!bad&&el('button',{id:'wear',className:'go',onclick:()=>act('wear',{ID:'gem'})},`I socketed it (${K(2)})`),g.Other&&el('button',{id:'useit',onclick:()=>{g.Other=false;ticked('gem',g.Name,true,g.Name+' added to your skills')}},'I use it anyway'),priceBtn()))}
@@ -286,6 +286,8 @@ function tabletCard(m,mini){const good=/^Great|^Good/.test(m.Verdict),icon={good
 const craftBox=r=>{const c=r.Craft;return c&&more('craft',['Craft it: ',el('b',{className:c.Go?'gold':''},c.Do)],el('div',{style:'margin-top:4px'},c.Why),c.Room&&dim(c.Room+'.'),
  c.Could?.length>0&&el('div',{style:'margin-top:8px'},el('b',{className:'cap'},'The best that could land'),c.Could.map(s=>el('div',{className:'row small',style:'padding:2px 0'},el('span',{className:'grow'},s.Text),s.Guide&&el('span',{className:'ok'},'in your guide'),el('span',{className:'dim'},s.Side.toLowerCase()))),dim('At their highest roll for this item level. Which one you get is luck.')),
  c.Tips?.length>0&&el('ul',{className:'small dim'},c.Tips.map(t=>el('li',{},t))))};
+// One card that can't be drawn must not take the whole tab with it.
+const safe=f=>{try{return f()}catch(e){pageErrors.push('page: '+e.stack);return card('warn',el('b',{},'Something here broke'),dim('The rest still works. In Setup, under About Exile Coach, copy a problem report.'))}};
 // The loot filter: made here, and picked in the game's options.
 let below=null,plainToo=null,making='';
 const filterCard=()=>{const f=S.filter,base=below??f.base,hide=plainToo??f.hide,gone=base&&!f.names.includes(base),changed=f.made&&(base!==f.base||hide!==f.hide);
@@ -500,8 +502,8 @@ Gems(){const l=allGems(),own=l.filter(g=>g.done),get=l.filter(g=>!g.done);
  return[cols('side',[S.gem&&gemCard(S.gem),gemNext(),howto('a gem',S.gem),!(msg&&nothing)&&S.gemLevels?.list.some(x=>x.Have&&!x.Level)&&pointCard()],[el('h2',{},'Skills you have'),own.length||S.extra.length?[dim('The same levels as your Skills window. Sockets can\'t be read, so click one when you fill it.'),S.extra.filter(x=>x.Gear).map(extraGem),own.map(ownGem),S.extra.filter(x=>!x.Gear).map(extraGem)]:card('',dim('Point at each gem in the game\'s Skills window and press ',el('kbd',{},K(1)),', or press "I have it" below.')),
   GROUPS.map(([k,t])=>{const g=get.filter(x=>whenOf(x)===k),l=k==='later'?S.laterGems||[]:[];return g.length+l.length>0&&(k==='later'?[el('div',{style:'height:10px'}),fold('latergems',t,g.length+l.length,[g.map(getGem),l.map(x=>el('div',{className:'skill get soon'},el('div',{className:'gbar'},gemPic({tint:x.Tint}),el('span',{className:'grow'},el('b',{},x.Name),dim('For '+x.Part)))))])]:[el('h2',{},t),...g.map(getGem)])}).flat()],[el('div',{style:'height:12px'}),needsCard()])]},
 Gear(){const got=S.map||S.tablet||S.item;
- return[cols('',[S.scanning&&scanCard(),S.placed&&placedCard(),S.map&&mapCard(S.map),S.tablet&&tabletCard(S.tablet),S.item&&itemCard(S.item),!S.scanning&&howto('an item',got)],[el('h2',{},'Your gear'),overview()],
- [S.waiting?.length>0&&card('wait',el('b',{},'Saved for your level'),S.waiting.map(w=>dim(`${w.Name}, level ${w.Level}`))),numbersCard(),wantCard(),S.resist&&!S.numbers?.sums&&fold('resist','Resistances',(x=>`lowest: ${x.Name.toLowerCase()} ${x.Total}%`)(S.resist.list.filter(x=>x.Name!=='Chaos').reduce((a,b)=>b.Total<a.Total?b:a)),resistCard()),(S.find||S.mapFind)&&fold('shop','Search shops and your stash','',searchCard()),S.filter&&filterCard()])]},
+ return[cols('',[S.scanning&&scanCard(),S.placed&&placedCard(),S.map&&mapCard(S.map),S.tablet&&safe(()=>tabletCard(S.tablet)),S.item&&itemCard(S.item),!S.scanning&&howto('an item',got)],[el('h2',{},'Your gear'),overview()],
+ [S.waiting?.length>0&&card('wait',el('b',{},'Saved for your level'),S.waiting.map(w=>dim(`${w.Name}, level ${w.Level}`))),numbersCard(),wantCard(),S.resist&&!S.numbers?.sums&&fold('resist','Resistances',(x=>`lowest: ${x.Name.toLowerCase()} ${x.Total}%`)(S.resist.list.filter(x=>x.Name!=='Chaos').reduce((a,b)=>b.Total<a.Total?b:a)),resistCard()),(S.find||S.mapFind)&&fold('shop','Search shops and your stash','',searchCard()),S.filter&&safe(filterCard)])]},
 Setup(){const inp=(id,ph,v)=>el('input',{type:'text',autocomplete:'off',id,placeholder:ph,value:draft[id]??v??'','aria-label':ph,oninput:e=>draft[id]=e.target.value,onkeydown:e=>{if(e.key==='Enter'){const b=e.target.nextElementSibling;b.focus();b.click()}}});
  const load=async x=>{if(busy)return;busy=true;msg='';draw();const r=await act('import',x);busy=false;if(!r.error&&r.result!=='browser'){draft={};tab='Now'}draw()};
  const file=V.file??=el('input',{type:'file',accept:'.html,.htm,.json,.build,.xml,.txt','aria-label':'Guide file',onchange:async e=>{if(e.target.files[0])load({Page:await e.target.files[0].text()})}});
@@ -556,8 +558,8 @@ function draw(){if(!S)return;if(document.hidden){stale=true;return}look();if(hel
  for(const e of[$('#tabs'),$('.tools')])e.hidden=!S.build; // nothing to open yet
  const st=$('#stage'),part=$('#part');part.hidden=!S.build;part.classList.toggle('fixed',S.stagePick>=0);part.title='Part of the guide'+(S.stagePick>=0?'. You picked this one yourself':'');$('#partname').textContent=S.stageTitle||'';$('#q').hidden=!find;$('#find').setAttribute('aria-expanded',String(find));$('#find').title=`Search the guide (${K(3)})`;$('#t-Setup').setAttribute('aria-pressed',String(!hits&&tab==='Setup'));if(S.build&&document.activeElement!==st)st.replaceChildren(el('option',{value:-1,selected:S.stagePick<0},'Automatic, by level'),...S.stages.map((t,i)=>el('option',{value:i,selected:S.stagePick===i},t)));
  $('#tabs').replaceChildren(...TABS.map((t,i)=>el('button',{role:'tab',id:'t-'+t,'aria-selected':String(!hits&&t===tab),onkeydown:e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){tab=TABS[(i+d+5)%5];hits=null;$('#t-'+tab).focus();draw()}},onclick:()=>{shut();msg='';tab=t;draw();scrollTo(0,0)}},t)));
- const body=hits?(hits.length?hitList():[card('',!S.build?'Load your guide first. Then you can search it here.':'Nothing in the guide matches. Try one key word, such as a gem, a boss or a stat.')]):V[S.build?tab:'Setup']();
- $('#view').replaceChildren(...[msg&&card('warn',msg),msg&&nothing&&tab==='Gems'&&pointCard(),...body].flat(3).filter(Boolean));
+ const body=hits?(hits.length?hitList():[card('',!S.build?'Load your guide first. Then you can search it here.':'Nothing in the guide matches. Try one key word, such as a gem, a boss or a stat.')]):safe(V[S.build?tab:'Setup']);
+ $('#view').replaceChildren(...[msg&&card('warn',msg),msg&&nothing&&tab==='Gems'&&pointCard(),...[body].flat()].flat(3).filter(Boolean));
  // Something you tick can move or go away. Then the next thing that is still there gets the focus, so the keyboard keeps its place.
  if(f&&f!=='q'&&f!=='stage')for(const id of was<0?[f]:[f,...ids.slice(was+1),...ids.slice(0,was).reverse()]){const e=document.getElementById(id);e?.focus({preventScroll:true});if(e&&document.activeElement===e)break}
  scrollTo(0,y)}

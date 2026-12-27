@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -340,6 +341,9 @@ func TestFilterSave(t *testing.T) {
 	a := craftApp(t)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	if v, _ := json.Marshal(craftApp(t).view()["filter"]); !strings.Contains(string(v), `"names":[]`) { // null broke the whole Gear tab in 4.9
+		t.Error("no filters:", string(v))
+	}
 	save := func(base string, hide bool) error {
 		_, err := a.do(request{Action: "filter", Text: base, On: hide})
 		return err
