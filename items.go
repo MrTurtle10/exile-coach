@@ -37,15 +37,16 @@ type ItemReport struct {
 	Pairs                 []Pair   // the two items side by side
 	Swap                  string   // swap, catch, even, keep or later. Empty when there is nothing to compare
 	slotKey               string
-	mineType, mineStats   int      // how the item you wear scores, to explain the answer
-	all                   []Line   // every line, even when Lines is left out
-	same                  bool     // this is the item you wear
-	Damage                []Change `json:",omitempty"` // calculated by Path of Building
-	Watch                 []string `json:",omitempty"` // problems it would cause, such as a skill you could no longer use
-	Numbers               string   // why the calculated numbers changed the advice
-	Counting              bool     // the numbers are on their way
-	counted               string   // the character the numbers were worked out for
-	guideSays             string   // Swap before the numbers had their say
+	mineType, mineStats   int        // how the item you wear scores, to explain the answer
+	all                   []Line     // every line, even when Lines is left out
+	same                  bool       // this is the item you wear
+	Damage                []Change   `json:",omitempty"` // calculated by Path of Building
+	Craft                 *CraftPlan `json:",omitempty"` // what to do with it next
+	Watch                 []string   `json:",omitempty"` // problems it would cause, such as a skill you could no longer use
+	Numbers               string     // why the calculated numbers changed the advice
+	Counting              bool       // the numbers are on their way
+	counted               string     // the character the numbers were worked out for
+	guideSays             string     // Swap before the numbers had their say
 }
 
 // itemClasses maps the game's names to Mobalytics' names.

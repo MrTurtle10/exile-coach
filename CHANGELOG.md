@@ -2,6 +2,12 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.9
+
+- Loot filter for your build, on top of the filter you already use. Make it in the Gear tab
+- F6 on a tablet says what each line is worth and what to do with it
+- Craft it: the next orb or essence for an item you check, when to stop, and the best stats that could still land
+
 ## 4.8
 
 - Permanent rewards tick themselves when the game logs them

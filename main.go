@@ -1,8 +1,8 @@
 // Exile Coach follows a Path of Exile 2 build guide while you play.
 // It reads the game's log file, and it reads the clipboard once each time you press F6.
 // It goes online for one thing: when the player presses Load, it asks the site of that link for the guide.
-// It never touches the game's memory or files, except that it saves one build file of its own for the
-// game's Build Planner when the player asks. It sends the game nothing, unless the player turns on
+// It never touches the game's memory or files, except that it saves a build file for the game's Build
+// Planner and a loot filter of its own when the player asks. It sends the game nothing, unless the player turns on
 // one-key checks: then each F6 or F7 press sends one Ctrl+C. The player can pick other keys (keys.go).
 package main
 
@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.8"
+	version     = "4.9"
 	address     = "127.0.0.1:47613"
 )
 
@@ -63,6 +63,7 @@ type Saved struct {
 	Notes     map[string]string         // what the player wrote down, for each character
 	Newest    map[string]string         // the area each character found last, for its hints
 	League    string                    // where the player trades. Empty means the current league
+	Filter    *madeFilter               `json:",omitempty"` // the loot filter the app saved
 	Planner   map[string]planned        // the Build Planner files the app saved, by file name
 	Keys      []string                  // the keys for the four jobs, see keys.go. Empty means the usual ones
 	GainsRead bool                      // the log was read for permanent rewards
@@ -134,7 +135,14 @@ type App struct {
 	lastText          string          // what was checked last, to notice a newer copy
 	gem               *GemReport
 	mapped            *MapReport // the last check was a waystone
-	lastGem           bool       // the last check was a gem, so F7 ticks it
+	tablet            *TabletReport
+	filterNames       []string // the player's own loot filters, read again now and then
+	filterPaths       map[string]string
+	filtersAt         time.Time
+	filterFor         *Build // what filterSum was worked out for
+	filterHide        bool
+	filterSum         string
+	lastGem           bool // the last check was a gem, so F7 ticks it
 	clients           map[chan string]bool
 	lastSeen          time.Time
 	wantLink          string // a guide the player is saving from their browser
@@ -628,7 +636,7 @@ func (a *App) view() obj {
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -661,7 +669,7 @@ func (a *App) view() obj {
 	v["main"], v["set1"], v["set2"], v["ascend"] = a.points(s.Main, false), a.points(s.Set1, true), a.points(s.Set2, true), a.points(s.Ascend, false)
 	v["refund"] = a.points(a.refunds(), false)
 	v["moved"] = a.points(a.toMove(), false)
-	v["planner"] = a.plannerState()
+	v["planner"], v["filter"] = a.plannerState(), a.filterState()
 	v["early"] = a.points(a.early(), false)
 	v["gems"], v["gear"], v["find"] = gems, s.Gear, shopSearch(s)
 	if f := a.mapFind(); f != "" {
@@ -683,7 +691,7 @@ func (a *App) check(text string) (string, error) {
 	if a.last != nil {
 		a.before = a.last
 	}
-	a.last, a.gem, a.mapped = nil, nil, nil // an old answer next to a new error is misleading
+	a.last, a.gem, a.mapped, a.tablet = nil, nil, nil, nil // an old answer next to a new error is misleading
 	if g := parseGem(text); g != nil {
 		a.lastGem = true
 		return "Gems", a.checkGem(g)
@@ -691,6 +699,9 @@ func (a *App) check(text string) (string, error) {
 	a.lastGem = false
 	if isWaystone(text) {
 		return "Gear", a.checkMap(text)
+	}
+	if isTablet(text) {
+		return "Gear", a.checkTablet(text)
 	}
 	return "Gear", a.checkItem(text)
 }
@@ -722,6 +733,9 @@ func (a *App) appraise(text string) (*ItemReport, error) {
 	if it.Class == "Waystones" { // checking one works. This is someone saving their gear
 		return nil, errors.New("that's a waystone, not something you wear. Press " + a.key(1) + " to check it")
 	}
+	if isTablet(text) {
+		return nil, errors.New("that's a tablet, not something you wear. Press " + a.key(1) + " to check it")
+	}
 	return a.judge(*it)
 }
 
@@ -730,7 +744,11 @@ func (a *App) judge(it Item) (*ItemReport, error) {
 	if i < 0 {
 		return nil, errors.New("load a build first")
 	}
-	return judge(it, a.S.Build, i, a.S.Worn, a.level())
+	r, err := judge(it, a.S.Build, i, a.S.Worn, a.level())
+	if err == nil {
+		r.Craft = bench{a.S.Build, i, a.S.Worn, a.level(), newProfile(a.S.Build, i, a.S.Worn, a.level())}.craft(r)
+	}
+	return r, err
 }
 
 // look sets how see-through the window is, and whether clicks go through it.
@@ -870,7 +888,7 @@ func (a *App) setBuild(b *Build) {
 	}
 	a.S.Fixed, a.S.Gems, a.last, a.before = map[string]bool{}, map[string]bool{}, nil, nil
 	a.placed, a.scanned = nil, nil
-	a.gem, a.mapped, a.lastGem = nil, nil, false
+	a.gem, a.mapped, a.tablet, a.lastGem = nil, nil, nil, false
 	a.replay()
 	text := fmt.Sprintf("%s, in %d parts.", b.Name, len(b.Stages))
 	if b.Finished {
@@ -916,7 +934,7 @@ func (a *App) switchHero(name string) {
 	delete(a.S.Others, name)
 	a.S.Hero, a.S.Build, a.S.Stage, a.S.Fixed, a.S.Gems, a.S.Visited, a.S.Worn, a.S.Waiting = name, k.Build, k.Stage, k.Fixed, k.Gems, k.Visited, k.Worn, k.Waiting
 	a.S.Snap, a.S.Cleared = k.Snap, k.Cleared
-	a.last, a.before, a.gem, a.mapped, a.lastGem = nil, nil, nil, nil, false
+	a.last, a.before, a.gem, a.mapped, a.tablet, a.lastGem = nil, nil, nil, nil, nil, false
 	a.placed, a.scanned = nil, nil // or Undo would bring the other character's gear along
 	a.fill()
 }
@@ -1043,7 +1061,7 @@ func (a *App) do(r request) (any, error) {
 		a.scanned, a.placed = nil, nil
 		if r.On {
 			a.scanned, a.redo = map[string]bool{}, a.nextScan() == ""
-			a.last, a.before, a.gem, a.mapped = nil, nil, nil, nil
+			a.last, a.before, a.gem, a.mapped, a.tablet = nil, nil, nil, nil, nil
 		}
 	case "put": // save the copied item in the slot the player picked
 		err = a.putIn(r.ID, r.Text)
@@ -1068,6 +1086,14 @@ func (a *App) do(r request) (any, error) {
 		err = openTrade(a.upgradeURL(r.ID))
 	case "league":
 		err = a.setLeague(r.Text)
+	case "filter": // Text is the filter it goes on top of, and On hides plain gear for other builds
+		err := a.saveFilter(r.Text, r.On)
+		a.filtersAt = time.Time{}
+		a.save()
+		a.push()
+		if err != nil {
+			return nil, err
+		}
 	case "planner":
 		path, err := a.savePlanner()
 		a.save()

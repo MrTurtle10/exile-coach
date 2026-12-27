@@ -32,10 +32,10 @@ Tests run on Linux, macOS and Windows. Hotkeys and the window are in `win_window
 
 ## Where things are
 - `main.go`: starts the app and answers the page. `tracker.go`: reads the log. `importer.go`: reads a Mobalytics page. `formats.go`: reads `.build` files and Path of Building codes
-- `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`: waystones
+- `stats.go`, `items.go`, `priorities.go`, `compare.go`, `worn.go`: rate and compare gear. `gems.go`, `gemlevels.go`, `extraskills.go`: gems. `maps.go`, `tablets.go`: waystones and tablets. `craft.go`: what to craft on an item
 - `route.go`: where to go and the hints for new areas. `tree.go`: the passive tree. `journal.go`, `diary.go`: the Journal
 - `engine.go`, `damage.go`, `engine/`: the damage calculator
-- `planner.go`: the Build Planner file. `trade.go`: trade searches. `update.go`: updates from the app's folder
+- `planner.go`, `filter.go`: the Build Planner file and the loot filter. `trade.go`: trade searches. `update.go`: updates from the app's folder
 - `web/index.html`: the whole page
 - `data/`: made by the scripts in `tools/`, except `rewards.json`, which is kept by hand
 
@@ -44,6 +44,7 @@ It is Path of Building 2's own code, packed in `data/engine.zip`. The app starts
 
 ```
 python3 -I tools/build_engine.py <Path of Building folder> .
+python3 -I tools/build_craft.py <Path of Building folder>/src/Data data
 python3 tools/engine_check/test.py <Path of Building folder>/src
 ```
 
@@ -58,5 +59,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
 2. Bring everything players read up to date: `README.md` with its pictures in `docs/`, **About Exile Coach** in `web/index.html`, and the About text of the repository on GitHub. `TestDocs` finds only the simplest gaps.
-3. Publish a release on GitHub with a new tag such as `v4.8`, or push that tag. It must match `version`.
+3. Publish a release on GitHub with a new tag such as `v4.9`, or push that tag. It must match `version`.
 4. GitHub Actions runs the tests, builds the app and adds the files to the release.

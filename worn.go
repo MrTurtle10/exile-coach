@@ -257,7 +257,7 @@ func (a *App) scanItem(text string) error {
 	if slot == "" {
 		return fmt.Errorf("%s isn't something you wear", r.Item.Name)
 	}
-	a.lastText, a.last, a.gem, a.mapped, a.lastGem, a.before = text, nil, nil, nil, false, nil
+	a.lastText, a.last, a.gem, a.mapped, a.tablet, a.lastGem, a.before = text, nil, nil, nil, nil, false, nil
 	a.wear(slot, r.Item)
 	say := "Saved " + r.Item.Name + "."
 	if a.nextScan() == "" && !a.redo {
@@ -287,7 +287,7 @@ func (a *App) putIn(slot, text string) error {
 		return fmt.Errorf("%s doesn't go in that slot", r.Item.Name)
 	}
 	a.lastText = text
-	a.mapped = nil
+	a.mapped, a.tablet = nil, nil
 	a.wear(slot, r.Item)
 	return a.refresh() // the item on screen now competes with this one
 }

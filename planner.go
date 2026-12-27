@@ -415,13 +415,9 @@ func (a *App) savePlanner() (path string, err error) {
 	if err != nil {
 		return "", err
 	}
-	docs, err := documentsFolder()
+	game, err := gameFolder()
 	if err != nil {
 		return "", err
-	}
-	game := filepath.Join(docs, "My Games", "Path of Exile 2")
-	if st, err := os.Stat(game); err != nil || !st.IsDir() {
-		return "", errors.New("I can't find the game's folder at " + game + ". Start Path of Exile 2 once, then try again")
 	}
 	dir := filepath.Join(game, "BuildPlanner")
 	path = filepath.Join(dir, name)

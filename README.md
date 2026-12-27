@@ -17,12 +17,15 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 - **Where do I go?** In each new campaign area: how to find your way, where the bosses are and which loot is worth finding.
 - **Which gem do I raise?** The one that adds the most, and how much damage it adds.
 - **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
+- **Is this tablet any good?** What each line is worth, and what to do with it.
+- **What do I craft on this?** The next orb or essence, when to stop, and which stats could still land.
+- **What should I pick up?** A loot filter that makes the gear for your build stand out.
 - **How am I doing?** Your time for each level, deaths, maps and the permanent rewards you still need.
 
 ## Who it's for
 - **New players** who follow a guide and want to know what each step and each stat means for them.
 - **Returning players and anyone levelling a new character** who want to move through the campaign without a guide open on a second screen.
-- **Players in maps** who want quick checks of items and waystones, and to know which slot to upgrade first.
+- **Players in maps** who want quick checks of items, waystones and tablets, help with crafting, a loot filter for their build, and to know which slot to upgrade first.
 
 It works for every class, with a guide from [most places players share builds](#guides-it-can-load). It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
 
@@ -34,6 +37,10 @@ A wide window shows two columns. Here is an item check next to the gear you wear
 Your path on the passive tree, a waystone check and the Journal:
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/points.png" width="270" alt="The path of your build on the passive tree"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/waystone.png" width="270" alt="A waystone check that says to skip it, with the reasons"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/journal.png" width="270" alt="The Journal with the time for each level">
+
+For maps, a tablet check, what to craft on an item, and the loot filter:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/tablet.png" width="270" alt="A tablet check with what each line is worth"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/craft.png" width="270" alt="The next crafting step for an item, and the stats that could land"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/filter.png" width="270" alt="Making a loot filter on top of the one you use">
 
 Mini, the small overlay for while you fight:
 
@@ -72,7 +79,7 @@ Guides with a part for each act or level help most while you level. In Path of B
 
 | Key | What it does |
 | --- | --- |
-| **F6** | Checks the item, gem or waystone against your build |
+| **F6** | Checks the item, gem, waystone or tablet against your build |
 | **F7** | "I wear this": saves the item as yours |
 | **F8** | Searches your guide, areas and bosses |
 | **F9** | Hides or shows the app |
@@ -97,10 +104,20 @@ F6 shows the new item next to yours with a clear answer, what it does to your da
 
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
 - **Waystones:** F6 lists what is dangerous for your build and what you get.
+- **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.
+- **Craft it:** open this under an item check. It says which orb or essence to use next, or to stop. It also lists the best stats that could still land at that item level. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
 - **Shops and stash:** copy the search text from the app and paste it into the game's search box. Useful items light up.
 
 ### Checking gem levels
 Open the Skills window in the game, point at the **big round gem** at the start of a skill's row and press F6. The game copies nothing for skill names, sockets and skills that come from a weapon. The app works out the level of weapon skills from your gear.
+
+### A loot filter for your build
+In the Gear tab, open **Loot filter for your build**, pick the filter you use now and press **Make my filter**. In the game, open Options, Game, Item Filter and pick "Exile Coach".
+
+- The gear in your guide, and rare gear of the kind your build wears, stands out on the ground.
+- Your own filter follows below those rules, so everything else looks as you're used to. It works with filters in the game's folder and with ones you follow on the Path of Exile website.
+- If you want, it hides normal and magic gear for other builds in maps.
+- The app tells you when your guide or the filter below it has changed. Then make it again and reload it in the game.
 
 ### The game's own Build Planner
 In Setup, press **Save for the game** to save your guide as a file for the Build Planner. In the game, open the passive tree, click the Build Planner button at the top left and pick the build that starts with "Exile Coach".
@@ -111,8 +128,9 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Jewels aren't counted, and neither are flasks and charms in use.
 - The app counts attribute points as your class's main attribute, because the game's log doesn't say which one you took.
-- How important a stat is, how dangerous a waystone is and the resistance goals are judgements, not game data.
+- How important a stat is, how dangerous a waystone is and how much a tablet line is worth and the resistance goals are judgements, not game data.
 - A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
+- The game doesn't publish how likely each stat is, so **Craft it** gives no odds.
 - Area hints come from public guides, and areas are random. They say where things usually are.
 - Game data and hints are for game version 1.0. A patch can make them wrong.
 
@@ -152,7 +170,7 @@ There are no accounts and no tracking. In Setup, green labels mark what stays on
 
 - **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, permanent rewards, trades, who joins your area and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
 - **It looks for saved guides:** `.html` files next to the app until a guide is loaded, and new ones in Downloads, Desktop and Documents for up to 30 minutes after you ask to load a link.
-- **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it.
+- **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it. It also lists your loot filters in the game's folder, and reads the one you pick.
 - **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
 - **It saves** your progress in `%APPDATA%\ExileCoach`, including character names. To remove everything, delete that folder and the app's folder.
 
@@ -162,7 +180,7 @@ Grinding Gear Games hasn't approved this app, so using it is at your own risk. I
 - It doesn't read or change the game's memory, program files or network traffic.
 - It reads the clipboard only when you press a key.
 - It sends the game nothing, unless you turn on one-key checks. Then each F6 or F7 press sends one Ctrl+C.
-- It writes one kind of file for the game, a Build Planner file, and only when you ask.
+- It writes two files for the game, a Build Planner file and a loot filter, and only when you ask. Both are kinds of files the game lets players add.
 
 ## Credits and licence
 The code is under the [MIT licence](LICENSE). Game data and texts belong to Grinding Gear Games. Tree, area, gem and trade data and the damage calculator come from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). The fonts are Alegreya SC and Alegreya Sans (SIL Open Font License). See [THIRD_PARTY.md](THIRD_PARTY.md).
