@@ -112,6 +112,14 @@ a = e.ask("mods", char=witch8, mods=["20% increased Chaos Damage"])["mods"][0]["
 b = e.ask("swap", char=witch8, slot="Left ring", item=item("Rings", "Iron Ring", "20% increased Chaos Damage", rarity="Magic"))
 check("a line and a ring agree", all(near(x["dps"], dps(b["after"], x["name"]) - dps(b["before"], x["name"]), 0.02) for x in a), a)
 
+# Supports: one added to a skill gives what the list said, also on a skill that comes with an item.
+wand = dict(witch8, granted=[{"name": "Chaos Bolt", "supports": ["Controlled Destruction"]}])
+plain, more = (e.ask("calc", char=c)["skills"] for c in (witch8, wand))
+r = {x["name"]: x for x in e.ask("supports", char=witch8, skill="Chaos Bolt", supports=[{"name": n} for n in ("Controlled Destruction", "Zenith I", "Nonsense")])["supports"]}
+check("a support on a wand's skill counts", near([x["dps"] for x in more if x["name"] == "Chaos Bolt"][0], r["Controlled Destruction"]["dps"], 0.02) and r["Controlled Destruction"]["percent"] > 5, r)
+check("only at full mana", r["Zenith I"].get("fullMana") and r["Zenith I"]["percent"] > 10 and "percent" not in r["Nonsense"], r)
+check("nothing stays behind", e.ask("calc", char=witch8)["skills"] == plain)
+
 for bad in ("{", "[]", '{"id":5}', '{"id":5,"op":"calc"}', '{"id":5,"op":"calc","char":{"class":"Bard"}}', '{"id":5,"op":"calc","char":{"class":"Witch","gems":5}}',
             '{"id":5,"op":"swap","char":{"class":"Witch"},"slot":"Helmet","item":"junk"}', '{"id":5,"op":"mods","char":3}'):
     check("an error for " + bad, "error" in e.raw(bad))

@@ -5,6 +5,7 @@
 --   swap   {char, slot, item}          before and after, with another item in that slot (no item: an empty slot)
 --   nodes  {char, ids, skills?}        the change each tree point makes on its own
 --   mods   {char, mods, slot?, skills?} the change each stat line makes on its own (slot: the line sits on that item)
+--   supports {char, skill, supports}   the change each support gem makes to one skill
 --   export {char, xml?}                an import code for Path of Building
 --   ping
 -- Run it with the current folder set to Path of Building's src folder. ENGINE_DIR says where this file is.
@@ -200,6 +201,28 @@ local function addGems()
 			end
 		end
 	end
+end
+
+-- supportGranted puts supports in the skills that come with gear. Those skills are only there after the first pass.
+local function supportGranted()
+	local any = false
+	for _, g in ipairs(char.granted or {}) do
+		for _, group in ipairs(build.skillsTab.socketGroupList) do
+			local first = group.gemList[1]
+			local effect = first and data.skills[first.skillId]
+			if group.sourceItem and effect and effect.name == g.name then
+				for _, s in ipairs(g.supports or {}) do
+					local sup = gemFor(tostring(s), true, 1)
+					if sup then
+						table.insert(group.gemList, sup)
+						any = true
+					end
+				end
+				build.skillsTab:ProcessSocketGroup(group)
+			end
+		end
+	end
+	return any
 end
 
 -- rewardKey makes two wordings of one reward equal, in whatever order its parts come.
@@ -414,6 +437,7 @@ local function load(c)
 		if not l:find("passives available") and not l:find("^You do not meet the") then warn(l) end
 	end
 	for _, slot in pairs(build.itemsTab.orderedSlots) do tooHigh(build.itemsTab.items[slot.selItemId]) end
+	if supportGranted() then rebuild() end
 	findViews()
 	needs(build.calcsTab.mainOutput)
 end
@@ -758,6 +782,67 @@ function ops.nodes(q)
 		list[#list + 1] = e
 	end
 	return { nodes = list, warnings = base.warnings }
+end
+
+-- supports answers what each support gem would change for one skill. Each item of q.supports is {name, instead?},
+-- where instead is the support it takes the place of. A support that only works at high mana is measured that way.
+function ops.supports(q)
+	local base = calc(q.char)
+	local ct, st, list = build.configTab, build.skillsTab, array()
+	local mine = {}
+	for _, b in ipairs(base.order) do
+		if b.view.name == q.skill and score(b.r) > 0 then mine[#mine + 1] = b end
+	end
+	local full = new("ModList"):ModList()
+	full:NewMod("Condition:FullMana", "FLAG", true, "Config")
+	local function atFullMana(f)
+		local kept = ct.modList
+		ct.modList = new("ModList"):ModList()
+		ct.modList:AddList(kept)
+		ct.modList:AddList(full)
+		local ok, r = pcall(f)
+		ct.modList = kept
+		if not ok then error(r, 0) end
+		return r
+	end
+	local function measured(b) return measure(run(b.view, nil, true), b.view) end
+	local fullBase = {}
+	if mine[1] then fullBase[1] = atFullMana(function() return measured(mine[1]) end) end
+	for _, x in ipairs(q.supports or {}) do
+		local e = { name = x.name }
+		local sup = gemFor(tostring(x.name), true, 1)
+		for i, b in ipairs(mine) do
+			if not sup then break end
+			local group, kept = b.view.group, {}
+			for j, g in ipairs(group.gemList) do kept[j] = g end
+			local ok, err = pcall(function()
+				if x.instead then
+					for j = #group.gemList, 2, -1 do
+						if group.gemList[j].nameSpec == x.instead then table.remove(group.gemList, j) end
+					end
+				end
+				table.insert(group.gemList, sup)
+				st:ProcessSocketGroup(group)
+				local now, was = measured(b), b.r
+				if round2(score(now)) == round2(score(was)) then
+					local at = atFullMana(function() return measured(b) end)
+					if round2(score(at)) ~= round2(score(fullBase[i])) then
+						now, was, e.fullMana = at, fullBase[i], true
+					end
+				end
+				e.dps, e.mana = round2(score(now)), round2(now.manaCost - b.r.manaCost)
+				e.percent = round2((score(now) / score(was) - 1) * 100)
+			end)
+			for j = #group.gemList, 1, -1 do group.gemList[j] = nil end
+			for j, g in ipairs(kept) do group.gemList[j] = g end
+			st:ProcessSocketGroup(group)
+			if not ok then error(err, 0) end
+			break -- the set you use first is enough
+		end
+		if not sup then e.unknown = true end
+		list[#list + 1] = e
+	end
+	return { supports = list, counted = #mine > 0 }
 end
 
 -- withLine puts one more line on a copy of the item in a slot. Lines such as "increased Physical Damage" act on the weapon only.

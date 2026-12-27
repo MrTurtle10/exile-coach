@@ -64,7 +64,7 @@ func init() {
 	if isEngine() { // the calculator brings its own data
 		return
 	}
-	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "areaguide": &guides, "rewards": &rewards, "ascendancies": &ascendID} {
+	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "areaguide": &guides, "rewards": &rewards, "ascendancies": &ascendID, "supports": &fitting} {
 		b, err := files.ReadFile("data/" + name + ".json")
 		if err == nil {
 			err = json.Unmarshal(b, dst)

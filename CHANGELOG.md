@@ -2,6 +2,14 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 4.11
+
+- Add your own support gems to any skill, also one that comes with your weapon, such as Chaos Bolt
+- Add a support lists what helps that skill most and what you can cut now, with the damage each one adds
+- Add skills your guide doesn't have
+- Your own supports and skills count in your damage and in the attributes you need
+- F6 on a support that isn't in your guide says which of your skills it fits
+
 ## 4.10
 
 - Attribute points now say which one to pick and why, based on what your build needs in the end

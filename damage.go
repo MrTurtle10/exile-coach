@@ -140,6 +140,7 @@ type counter struct {
 	points  map[string][]Change
 	stats   map[string][]gain // by the line in statNames
 	life    map[string]float64
+	fit     fitCheck
 	raises  map[string]float64 // what raising a gem adds to its own damage, in percent
 }
 
@@ -201,7 +202,25 @@ func (a *App) character() (char obj, assumed bool) {
 		if level == 0 {
 			level = max(gemCap(h.Level), 1)
 		}
+		if !assumed {
+			sup = append(sup, a.ownSupports(g.Name)...)
+		}
 		gems = append(gems, obj{"name": g.Name, "level": level, "supports": sup, "set": weaponSet(g.Set)})
+	}
+	granted := []obj{}
+	for _, x := range a.extraSkills(Stage{Title: st.Title, Gems: setup}) {
+		sup := a.ownSupports(x.Name)
+		if x.Gear {
+			if len(sup) > 0 {
+				granted = append(granted, obj{"name": x.Name, "supports": sup})
+			}
+			continue
+		}
+		level := x.Level
+		if level == 0 {
+			level = max(gemCap(h.Level), 1)
+		}
+		gems = append(gems, obj{"name": x.Name, "level": level, "supports": sup, "set": ""})
 	}
 	got := []string{}
 	for _, q := range a.S.Build.quests() {
@@ -223,7 +242,7 @@ func (a *App) character() (char obj, assumed bool) {
 		act, enemy = 0, enemyMaps
 	}
 	return obj{"class": class, "ascendancy": asc, "level": h.Level, "nodes": nodes, "set1": set1, "set2": set2, "attribute": picks,
-		"act": act, "gear": gear, "gems": gems, "rewards": got, "enemy": enemy}, assumed
+		"act": act, "gear": gear, "gems": gems, "granted": granted, "rewards": got, "enemy": enemy}, assumed
 }
 
 // gemsHeld picks the gems to count. At the start of a new stage you still use the old ones, until you tick a new one.
@@ -280,6 +299,7 @@ func (a *App) count() {
 func (a *App) keepCount() {
 	for range a.sums.wake {
 		a.countItem()
+		a.countSupports()
 		a.countAll()
 	}
 }
@@ -313,6 +333,7 @@ func (a *App) useNumbers(on bool) {
 		return
 	}
 	a.sums.forget()
+	a.sums.fit = fitCheck{skill: a.sums.fit.skill}
 	a.sums.problem, a.sums.failed = "", ""
 	if r := a.last; r != nil && r.counted != "" {
 		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false

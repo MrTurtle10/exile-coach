@@ -22,6 +22,7 @@ const (
 	perPoint   = 5 // what one attribute point on the tree gives
 	perSupport = 5 // what each support gem asks for, all of them added up
 	lastLevel  = 90
+	fromGear   = "gear" // the Set of a skill that comes with an item
 )
 
 var (
@@ -92,11 +93,16 @@ func (n attrNeed) text() string {
 	if len(l) > 3 {
 		l = append(slices.Clone(l[:2]), fmt.Sprintf("%d more", len(l)-2))
 	}
+	return fmt.Sprintf("%s %s %.0f", listed(l), n.verb, n.N)
+}
+
+// listed joins names as a person would.
+func listed(l []string) string {
 	who := strings.Join(l, ", ")
 	if i := strings.LastIndex(who, ", "); i >= 0 {
 		who = who[:i] + " and " + who[i+2:]
 	}
-	return fmt.Sprintf("%s %s %.0f", who, n.verb, n.N)
+	return who
 }
 
 // needsAt is what a stage's gems and gear ask for at a level. Things you can't use yet at that level don't count.
@@ -113,7 +119,9 @@ func (s Stage) needsAt(level int, wanted func(name string) bool) (out [3]attrNee
 			at = gemNeeds[n-1] // the highest level the gem can have now
 		}
 		for k, share := range gemKinds[g.Name].Needs {
-			out[k].raise(gemAttr(at, share), g.Name)
+			if g.Set != fromGear { // the item asks for attributes then, not the skill
+				out[k].raise(gemAttr(at, share), g.Name)
+			}
 		}
 		for _, x := range g.Supports {
 			for k, share := range gemKinds[x].Needs {
@@ -232,6 +240,7 @@ type attrState struct {
 	took  func(string) string // what was picked on a taken point
 	worn  []string            // the stats of the gear worn now
 	held  []string            // every point held, since some may not be in the guide
+	own   []Gem               // skills and supports the player added, which count for what is short now
 }
 
 // attributes plans every attribute point. First it works out how many of each the final setup needs. Then it goes through
@@ -388,7 +397,9 @@ func (b *Build) attributes(p attrState) attrPlan {
 		}
 	}
 	have := total(plus, percent)
-	now, forNow := b.Stages[p.stage].needsAt(p.level, lasts), b.Stages[p.stage].needsAt(p.level, brief)
+	here := b.Stages[p.stage]
+	here.Gems = slices.Concat(here.Gems, p.own)
+	now, forNow := here.needsAt(p.level, lasts), here.needsAt(p.level, brief)
 	for _, k := range order {
 		row := attrRow{Name: attrNames[k], Points: split[k], Have: have[k], Need: last[k].N}
 		if row.Need > 0 {
@@ -484,7 +495,7 @@ func (a *App) attrPlan() attrPlan {
 		}
 	}
 	slices.Sort(held)
-	p := b.attributes(attrState{max(a.level(), 1), i, a.has, a.tookAttr, worn, held})
+	p := b.attributes(attrState{max(a.level(), 1), i, a.has, a.tookAttr, worn, held, a.ownGems()})
 	if a.S.Hero != "" {
 		if a.S.Picked == nil {
 			a.S.Picked = map[string]map[string]string{}
@@ -528,7 +539,7 @@ func (b *Build) everyPick() map[string]attrAdvice {
 		if i > 0 && i <= b.goal(0) {
 			continue
 		}
-		for id, x := range b.attributes(attrState{1, i, none, nil, nil, nil}).ByID {
+		for id, x := range b.attributes(attrState{1, i, none, nil, nil, nil, nil}).ByID {
 			if _, ok := out[id]; !ok {
 				out[id] = x
 			}

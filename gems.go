@@ -252,6 +252,9 @@ func (a *App) judgeGem(g *copiedGem, i int) *GemReport {
 			r.Verdict, r.Reason = "Done with it", "The guide stopped using it after "+old.Title+"."
 		}
 	}
+	if in := a.fitsIn(g.name); mine.Kind == "support" && len(in) > 0 && r.Verdict != "You have it" {
+		r.Verdict, r.Reason = "Optional", "Your guide doesn't use it here, but it fits "+listed(in)+". Press Add a support on that skill to see what it does for you."
+	}
 	if r.Verdict == "" {
 		r.Verdict, r.Reason = "Skip", "This gem isn't in your guide."
 	}

@@ -38,21 +38,22 @@ type extraSkill struct {
 	Name, Text, Tint, Why string
 	Level, Bonus          int
 	Gear                  bool // it comes with your gear, so it can't be taken out
+	Own                   []ownSupport
 }
 
 func (a *App) extraSkills(st Stage) []extraSkill {
 	out := []extraSkill{}
 	add := func(name, why string, level, bonus int, gear bool) {
 		if len(usesOf(st, func(n string) bool { return n == name })) == 0 {
-			out = append(out, extraSkill{name, gemText[name], gemTint(name), why, level, bonus, gear})
+			out = append(out, extraSkill{name, gemText[name], gemTint(name), why, level, bonus, gear, a.ownView(name)})
 		}
 	}
 	gear := a.granted()
 	for _, name := range slices.Sorted(maps.Keys(gear)) {
 		add(name, "Comes with your "+gear[name].Item, gear[name].Level, a.gearLevels(name), true)
 	}
-	for _, name := range slices.Sorted(maps.Keys(a.S.GemLevels[a.S.Hero])) {
-		if _, ok := gear[name]; ok || !a.S.Gems[name] {
+	for _, name := range slices.Sorted(maps.Keys(a.S.Gems)) {
+		if _, ok := gear[name]; ok || !a.S.Gems[name] || !hasLevels(name) {
 			continue
 		}
 		why := "Not in your guide"
@@ -63,6 +64,9 @@ func (a *App) extraSkills(st Stage) []extraSkill {
 			if len(usesOf(old, func(n string) bool { return n == name })) > 0 {
 				why = "Your guide no longer uses it"
 			}
+		}
+		if why != "Not in your guide" && a.S.GemLevels[a.S.Hero][name] == 0 {
+			continue // ticked long ago, and nothing says you still have it
 		}
 		add(name, why, a.S.GemLevels[a.S.Hero][name], a.S.GemBonus[a.S.Hero][name], false)
 	}

@@ -44,11 +44,12 @@ It is Path of Building 2's own code, packed in `data/engine.zip`. The app starts
 
 ```
 python3 -I tools/build_engine.py <Path of Building folder> .
+python3 -I tools/build_supports.py <Path of Building folder> data
 python3 -I tools/build_craft.py <Path of Building folder>/src/Data data
 python3 tools/engine_check/test.py <Path of Building folder>/src
 ```
 
-The second line compares the results with Path of Building and needs the Python package `lupa`. Outside Windows, `EC_LUA="python3 luarun.py" go test -run RealEngine .` uses a Lua runner of your own.
+`build_supports.py` lists which supports fit which skill. The last line compares the results with Path of Building and needs the Python package `lupa`. Outside Windows, `EC_LUA="python3 luarun.py" go test -run RealEngine .` uses a Lua runner of your own.
 
 ## After a game patch
 Run the `build_*.py` scripts in `tools/` again. The start of each one says how. The area texts in `build_route.py` and `build_guide.py` are written by hand, so check those against the patch notes.
@@ -59,5 +60,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
 2. Bring everything players read up to date: `README.md` with its pictures in `docs/`, **About Exile Coach** in `web/index.html`, and the About text of the repository on GitHub. `TestDocs` finds only the simplest gaps.
-3. Publish a release on GitHub with a new tag such as `v4.10`, or push that tag. It must match `version`.
+3. Publish a release on GitHub with a new tag such as `v4.11`, or push that tag. It must match `version`.
 4. GitHub Actions runs the tests, builds the app and adds the files to the release.

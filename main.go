@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.10"
+	version     = "4.11"
 	address     = "127.0.0.1:47613"
 )
 
@@ -663,12 +663,13 @@ func (a *App) view() obj {
 			sup = append(sup, obj{"name": n, "text": gemText[n], "key": g.Name + "+" + n, "done": a.S.Gems[g.Name+"+"+n]})
 		}
 		gems = append(gems, obj{"name": g.Name, "set": weaponSet(g.Set), "text": gemText[g.Name], "key": g.Name, "done": a.S.Gems[g.Name], "supports": sup,
-			"kind": gemKinds[g.Name].Kind, "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name), "when": a.gemWhen(g.Name)})
+			"kind": gemKinds[g.Name].Kind, "own": a.ownView(g.Name), "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name), "when": a.gemWhen(g.Name)})
 	}
 	v["laterGems"] = a.laterGems(i)
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()
 	v["extra"] = a.extraSkills(s)
+	v["fit"] = a.fitView()
 	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes), "finished": b.Finished, "guessed": b.Guessed, "old": b.Old}
 	v["stages"], v["stage"], v["stageTitle"] = titles, i, s.Title
 	plan := a.attrPlan()
@@ -1059,6 +1060,18 @@ func (a *App) do(r request) (any, error) {
 		}
 	case "gem":
 		a.S.Gems[r.ID] = r.On
+		if skill, name, ok := strings.Cut(r.ID, "+"); ok && r.On {
+			a.S.Gems[skill] = a.S.Gems[skill] || a.granted()[skill].Slot == ""
+			a.dropFamily(skill, name)
+		}
+	case "addskill": // a skill the guide doesn't list. A check with F6 gives its level
+		if hasLevels(r.ID) {
+			a.S.Gems[r.ID] = true
+		}
+	case "findskill":
+		return a.findSkill(r.Text), nil
+	case "supports": // the page shows what could go in the skill ID, or in none
+		a.showSupports(r.ID)
 	case "item":
 		var tab string
 		if a.scanned != nil {

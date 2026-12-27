@@ -4,7 +4,7 @@ A free build coach for Path of Exile 2 on Windows. It sits next to your game, fo
 
 **[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Guides](#guides-it-can-load) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Your skills and their gem levels">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way, or by Mobalytics.
 
@@ -93,7 +93,7 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 ## What you get
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out.
-- **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it.
+- **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
 - **Gear:** your last item check, what you wear, your weakest slot, your damage and resistances, and the stats that help you most right now.
 - **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them. If the app can't tell which quest a reward was for, it asks you to tick it.
 

@@ -4,7 +4,7 @@ The main README shows these. Use a made-up character name, no chat and no other 
 
 - `now.png`: the Now tab in a new area
 - `gear.png`: an item check with the two items side by side
-- `gems.png`: the skills and their levels in the Gems tab
+- `gems.png`: supports for a skill in the Gems tab, with the damage each one adds
 - `wide.png`: an item check in a wide window, 1000 by 760
 - `points.png`, `waystone.png`, `journal.png`: the passive tree with the attributes your build needs, a waystone check and the Journal
 - `tablet.png`, `craft.png`, `filter.png`: a tablet check, the next crafting step and the loot filter

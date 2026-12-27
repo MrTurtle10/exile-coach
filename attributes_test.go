@@ -7,7 +7,7 @@ import (
 )
 
 func fresh(level, stage int) attrState {
-	return attrState{level, stage, func(string) bool { return false }, func(string) string { return "" }, nil, nil}
+	return attrState{level, stage, func(string) bool { return false }, func(string) string { return "" }, nil, nil, nil}
 }
 
 func TestSumAttrs(t *testing.T) {
