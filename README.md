@@ -99,7 +99,7 @@ Guides with a part for each act or level help most while you level. In Path of B
 
 | Key | What it does |
 | --- | --- |
-| **F6** | Checks the item, gem, orb, waystone or tablet against your build |
+| **F6** | Checks what you point at against your build: gear, gems, orbs, jewels, waystones, tablets, keys and the rest |
 | **F7** | "I wear this": saves the item as yours |
 | **F8** | Searches your guide, areas and bosses |
 | **F9** | Hides or shows the app. Hold it while the app is hidden to look for a moment: it hides again when you let go. It also brings the window back after you minimised it |
@@ -113,12 +113,12 @@ If you clicked in the app just before, F6 and F7 bring the game back to the fron
 You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or with Ctrl, Alt or Shift. The game doesn't get these keys while the app runs, so pick ones you don't use. The two side buttons of your mouse work as well, as **Mouse4** and **Mouse5**, but the game still gets those. Turn on **Keys only in the game** to give the keys back to your other programs whenever you leave the game.
 
 ## What you get
-- **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away. Bosses show your resistance to what they deal and a charm to bring. In town it lists what to do before you leave. **What helps you most** ranks gear, gems, supports, runes and flasks by what they would add now, and ☆ keeps one at the top as your goal.
+- **Now:** the one thing to do next is on top, and the rest is folded under Then. In town it lists what to hand in, to whom, and who does what. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away. Bosses show your resistance to what they deal and a charm to bring. In town it lists what to do before you leave. **What helps you most** ranks gear, gems, supports, runes and flasks by what they would add now, and ☆ keeps one at the top as your goal.
 - **Build:** your build on one page. Three big numbers at the top: the damage of your main skill, what you can take, and your weakest resistance. Below them your gear, each skill with its damage and supports, and your defences. You can choose your main skill here and see which damage kills you first.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out. **Strong points close by** lists passives a few points away, also ones your guide doesn't have, with what the whole path adds.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. A skill starts with two support sockets, and the app says when you need a Jeweller's Orb for the next one. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
 - **Gear:** your last item check, what you wear, and which slot to upgrade first. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add. **Best uniques for me** tries every unique you have the level for in that slot, and **Best passive for it** tries the 960 or so an amulet can give.
-- **Journal:** your notes, times, deaths, maps and permanent rewards. The few rewards the game logs tick themselves, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
+- **Journal:** your notes, times, deaths, maps and permanent rewards, with how to get each one. Where you can choose, say which one you took. The few rewards the game logs tick themselves, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
 
 The buttons at the top right open search, **Mini** (a small overlay with three short lines: the next point, the way, and what to do here) and Setup. A small **?** explains the part it stands in.
 
@@ -146,6 +146,8 @@ Around the answer you also get:
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
 - **Runes:** F6 says which piece of your gear to put a rune in, or which kind of gear it is best for when nothing has a free socket.
 - **Flasks:** F6 compares life and mana flasks by how much they give, how fast and how often. The weights are my own judgement.
+- **Everything else you pick up:** F6 also answers for omens, catalysts, bones, splinters, alloys, trial keys, relics, boss keys and logbooks: what it does, and whether to keep, use or sell it. When the app doesn't know something, it says so and never tells you to throw it away.
+- **Did you put it on?** After "Swap it", one press on Yes saves the item as worn, so the next one is compared with it.
 - **Orbs:** F6 says what an orb does and which pieces you wear it fits. If you checked an item just before, it says whether to use the orb on that. For an essence, it names the stat you'd get and the piece you wear it's best for. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
 - **Waystones:** F6 lists what is dangerous for your build, which lines are worse together, and what you get. Mark a line with ✕ or ✓ to say it is too dangerous or fine for you. The Journal shows which lines you die to most.
 - **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.

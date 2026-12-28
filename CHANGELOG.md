@@ -2,6 +2,17 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.7
+
+- F6 answers for everything you can pick up: omens, catalysts, bones, splinters, alloys, trial keys, relics, boss keys, vault keys and logbooks. Trial keys and logbooks were called "Skip" before, and now it says to keep them and why
+- Trial keys say which ascendancy points they're for and whether you're ready. Catalysts name the ring or amulet you wear that gains the most
+- Charms say what sets them off. Jewels that give you a passive say what it does, and whether you have a socket for them
+- After "Swap it" the app asks "Did you put it on?" with one Yes button, and keeps asking on Now and in Mini until you answer
+- The Now tab puts one thing on top: a new passive point, what to do here, or what to hand in. The rest is folded under Then
+- Towns list what to hand in and to whom, and who does what. All six towns are in
+- New directions for the Trial of the Sekhemas, the Trial of Chaos, the Trial of the Ancestors and Plunder's Point, and the islands of Act 4 you have left
+- Permanent rewards checked again: added the Salvage Bench, the Well of Souls, 5% life in The Cisterns, Doryani's two points after the Beast and the four boons in maps. One of Act 4 was listed twice. Each says how to get it, and where you can choose you can say which one you took
+
 ## 6.6
 
 - The app knows how many support sockets a skill has: two at first, and one more for each Jeweller's Orb. It no longer tells you to add a support where there's no room

@@ -670,6 +670,11 @@ func (a *App) onGain(text string, live bool) {
 	if a.S.Visited["log|"+key] {
 		return
 	}
+	for _, p := range q.Pick {
+		if strings.Contains(plainReward(p), plainReward(text)) {
+			a.choose(key, p)
+		}
+	}
 	a.S.Visited[key], a.S.Visited["log|"+key], a.gained[key] = true, true, true
 	if live {
 		a.alert("info", "Reward ticked: "+text, q.Name+", "+q.Area, false)
@@ -691,8 +696,8 @@ func (a *App) rewardFor(text string) (found *Quest, unsure bool) {
 	been := func(q Quest) bool { return q.Area == ar.Name || a.S.Visited[a.S.Hero+"|"+q.Area] }
 	known := false
 	var fit, near, pick []Quest
-	for _, q := range a.S.Build.quests() {
-		done, own := a.S.Visited[q.key()], plainReward(q.Reward)
+	for _, q := range a.quests() {
+		done, own := a.S.Visited[q.key()], plainReward(q.Reward+" / "+strings.Join(q.Pick, " / "))
 		if strings.Contains(own, text) {
 			known = true
 			if q.Area == ar.Name && q.Act == act {
@@ -706,7 +711,7 @@ func (a *App) rewardFor(text string) (found *Quest, unsure bool) {
 					near = append(near, q)
 				}
 			}
-		} else if !done && been(q) && strings.HasPrefix(own, "pick ") {
+		} else if !done && been(q) && len(q.Pick) > 0 {
 			pick = append(pick, q)
 		}
 	}
@@ -727,7 +732,7 @@ func (a *App) questsHere() (out []Quest) {
 	if !ok || a.S.Build == nil {
 		return
 	}
-	for _, q := range a.S.Build.quests() {
+	for _, q := range a.quests() {
 		if q.Area == ar.Name && q.Act == fmt.Sprintf("Act %d", ar.Act) && !a.S.Visited[q.key()] {
 			out = append(out, q)
 		}
@@ -757,7 +762,7 @@ func (a *App) onArea(ar Area) {
 	if leg != nil && len(leg.Do) > 0 {
 		lines = append([]string{strings.Join(leg.Do, ". ") + "."}, lines...)
 	}
-	if way := guides[a.area].Way; way != "" {
+	if way := guides[canon(a.area)].Way; way != "" {
 		lines = append(lines, way)
 	}
 	seen := map[string]bool{}

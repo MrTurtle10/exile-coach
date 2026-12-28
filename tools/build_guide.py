@@ -98,6 +98,8 @@ area("G2_9_2", "Go straight ahead from the entrance.",
 area("G2_11", "One line of wagons. Keep going to the front.")
 area("G2_12", "Keep going to the front.",
      [("Jamanra, the Abomination", "On the lead wagon", "Lightning damage. When the sandstorm starts, run into Asala's dome.")])
+area("G2_13", "Pick the next room on the trial's map. Honour is your life here: when it's gone, the trial ends, so dodge everything.",
+     [("Rattlecage, the Earthbreaker", "At the end of the first floor", "Physical damage. Keep moving, and watch the ground before he slams.")])
 # Act 3
 area("G3_1", "The ziggurat is on the far side from the entrance.",
      [("Rootdredge", "About a third of the way in", "Don't let the zombies pile up, because it blows up the bodies.")],
@@ -133,6 +135,9 @@ area("G3_16", "Follow the long flat platform to an arch with a checkpoint, go le
      [], [("2 weapon set points", "Use a Sacrificial Heart at the altar on the way. The Vaal here can drop one")])
 area("G3_17", "Three parts with bridges between them. The boss is opposite the entrance.",
      [("Doryani", "In the Testing Pit, across from the entrance", "Lightning damage, so wear lightning resistance. Move with the turning lasers.")])
+area("G3_10_Airlock", "A short hall. The altar for your key is at the end.")
+area("G3_10", "Rooms with a task each. After every room you pick a new handicap, and they add up.",
+     [("The boss of the trial", "In the last room", "Save your flasks for it, and pick handicaps that don't touch your life or speed.")])
 # Act 4
 area("G4_1_1", "Go straight away from the dock. Volcanic Warrens is on the far wall.",
      [("The Blind Beast", "Usually at the far back wall", "Lightning damage. It attacks much faster at half life.")],
@@ -160,6 +165,9 @@ area("G4_4_1", "One winding way through three test rooms, then it splits: one si
      [], [("Navali's gift", "In The Silent Hall, behind a checkpoint near the end")])
 area("G4_4_2", "The three totems are at corners of a rectangle. Keep the wall on your left to pass them in order, then go on around.",
      [("Yama the White", "On around the rectangle, after the totems", "Chaos damage. Break the false pillars fast.")])
+area("G4_4_3", "No fights here. Navali is waiting for the coin.")
+area("G4_13", "An Expedition on a small island. Dannig sets off the explosives when you talk to him.",
+     [], [("The Deserted Post", "Next to Dannig, with Farrow inside")])
 area("G4_8a G4_8b", "Two parts with a coast road between them. The boss is down the central path.",
      [("Torvian, Hand of the Saviour", "Down the central path", "Fire damage. Keep your distance from the turning beam when he is low.")],
      [("Exalted Orbs", "At the golden bell. Follow the top wall from the start"), ("Regal Orbs", "At the second bell, on the opposite side")])

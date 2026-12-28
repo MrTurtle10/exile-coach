@@ -1,0 +1,372 @@
+{
+ "G1_town": {
+  "People": [
+   {
+    "Name": "Renly",
+    "Does": "Weapons and armour"
+   },
+   {
+    "Name": "Una",
+    "Does": "Flasks, jewellery, wands and staves. She also turns items into shards"
+   },
+   {
+    "Name": "Finn",
+    "Does": "Gambling"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "The Red Vale"
+    ],
+    "Text": "Take what the obelisks gave you to Renly for the Runed Spikes"
+   },
+   {
+    "After": [
+     "The Red Vale"
+    ],
+    "Text": "Once the seals at the Tree of Souls are broken, talk to the Hooded One and Una"
+   },
+   {
+    "After": [
+     "Tomb of the Consort",
+     "Mausoleum of the Praetor"
+    ],
+    "Text": "Take Count Lachlann's ring to Una"
+   },
+   {
+    "After": [
+     "Freythorn"
+    ],
+    "Text": "Talk to Finn about the altars: a charm of your choice"
+   },
+   {
+    "After": [
+     "Ogham Farmlands"
+    ],
+    "Text": "Take Una's Lute to Una: two weapon set points",
+    "Reward": "done|Act 1|Ogham Farmlands|Una's Hut"
+   },
+   {
+    "After": [
+     "Ogham Village"
+    ],
+    "Text": "Take the Smithing Tools to Renly: the Salvage Bench",
+    "Reward": "done|Act 1|Ogham Village|Renly's Smithing Tools"
+   },
+   {
+    "After": [
+     "Ogham Village"
+    ],
+    "Text": "Talk to Leitis: an uncut skill gem"
+   },
+   {
+    "After": [
+     "Ogham Manor"
+    ],
+    "Text": "Talk to the Hooded One to travel to Act 2"
+   }
+  ]
+ },
+ "G2_town": {
+  "People": [
+   {
+    "Name": "Shambrin",
+    "Does": "Weapons and armour"
+   },
+   {
+    "Name": "Zarka",
+    "Does": "Flasks, jewellery, wands and staves. She also turns items into shards"
+   },
+   {
+    "Name": "Risu",
+    "Does": "Gambling, once you free her in Mawdun Mine"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   },
+   {
+    "Name": "Asala",
+    "Does": "Tells you where to go next"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "Vastiri Outskirts"
+    ],
+    "Text": "Talk to Zarka: an uncut skill gem"
+   },
+   {
+    "After": [
+     "Vastiri Outskirts"
+    ],
+    "Text": "Talk to Asala and the Hooded One to open the Desert Map"
+   },
+   {
+    "After": [
+     "Mawdun Mine"
+    ],
+    "Text": "Talk to Risu and Asala. From now on Risu gambles"
+   },
+   {
+    "After": [
+     "The Halani Gates"
+    ],
+    "Text": "Talk to Zarka and Asala: an uncut skill gem"
+   },
+   {
+    "After": [
+     "The Bone Pits"
+    ],
+    "Text": "Take the tusks to Zarka: an uncut support gem and gold"
+   },
+   {
+    "After": [
+     "Buried Shrines"
+    ],
+    "Text": "Take the Essence of Water to Zarka: an uncut support gem and gold"
+   },
+   {
+    "After": [
+     "The Titan Grotto"
+    ],
+    "Text": "Take the Flame Ruby to Zarka: an uncut support gem, gold and the horn"
+   },
+   {
+    "After": [
+     "Deshar"
+    ],
+    "Text": "Take the Final Letter to Shambrin: two weapon set points",
+    "Reward": "done|Act 2|Deshar|Final Letter"
+   },
+   {
+    "After": [
+     "The Spires of Deshar"
+    ],
+    "Text": "Talk to Asala to go to the Dreadnought"
+   },
+   {
+    "After": [
+     "Dreadnought"
+    ],
+    "Text": "Talk to the Hooded One and Asala to travel to Act 3"
+   }
+  ]
+ },
+ "G3_town": {
+  "People": [
+   {
+    "Name": "Oswald",
+    "Does": "Weapons and armour. He also buys idols"
+   },
+   {
+    "Name": "Servi",
+    "Does": "Flasks, jewellery, wands and staves. She also turns items into shards"
+   },
+   {
+    "Name": "Alva",
+    "Does": "Gambling"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "The Venom Crypts"
+    ],
+    "Text": "Take the Corpse-snake Venom to Servi and pick a draught",
+    "Reward": "done|Act 3|The Venom Crypts|Venom Draught"
+   },
+   {
+    "After": [
+     "The Azak Bog"
+    ],
+    "Text": "Talk to Servi: a charm of your choice"
+   },
+   {
+    "After": [
+     "The Matlan Waterways"
+    ],
+    "Text": "Talk to Alva about The Drowned City"
+   },
+   {
+    "After": [
+     "The Molten Vault"
+    ],
+    "Text": "Take the Hammer of Kamasa to Oswald: the Forgemaster's Bench",
+    "Reward": "done|Act 3|The Molten Vault|The Molten Vault"
+   },
+   {
+    "After": [
+     "Apex of Filth"
+    ],
+    "Text": "Take the idol to Alva to open the Temple of Kopec"
+   },
+   {
+    "After": [
+     "The Black Chambers"
+    ],
+    "Text": "Talk to Doryani, then travel to Kingsmarch"
+   }
+  ]
+ },
+ "G4_town": {
+  "People": [
+   {
+    "Name": "Makoru",
+    "Does": "Sails you to the islands. Get the Boat Charter from Rog first"
+   },
+   {
+    "Name": "Dannig",
+    "Does": "Weapons and armour. He takes blank runes and map pieces"
+   },
+   {
+    "Name": "Rog",
+    "Does": "Jewellery, wands and staves. He also turns items into shards"
+   },
+   {
+    "Name": "Tujen",
+    "Does": "Gambling"
+   },
+   {
+    "Name": "Ange",
+    "Does": "Currency exchange, trade and your hideout"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "Isle of Kin"
+    ],
+    "Text": "Take the Blank Greater Rune to Dannig: a Greater Rune"
+   },
+   {
+    "After": [
+     "Journey's End"
+    ],
+    "Text": "Take the Verisium to Dannig for the spikes, then go back and free Freya"
+   },
+   {
+    "After": [
+     "Journey's End"
+    ],
+    "Text": "Freya is free and Omniphobia dead? Talk to Tujen: two weapon set points",
+    "Reward": "done|Act 4|Journey's End|Captain Hartlin"
+   },
+   {
+    "After": [
+     "Whakapanu Island"
+    ],
+    "Text": "Take the Great White One's fin to Kaimana and pick a lesson",
+    "Reward": "done|Act 4|Whakapanu Island|Great White One"
+   },
+   {
+    "After": [
+     "Singing Caverns"
+    ],
+    "Text": "Take the Humming Pearl to Rog: an amulet"
+   },
+   {
+    "After": [
+     "Isle of Kin",
+     "Kedge Bay",
+     "Whakapanu Island",
+     "Shrike Island"
+    ],
+    "Text": "Give the four map pieces to Dannig, then ask Makoru about Plunder's Point"
+   },
+   {
+    "After": [
+     "Plunder's Point"
+    ],
+    "Text": "Talk to Farrow: 300 Verisium"
+   },
+   {
+    "After": [
+     "Heart of the Tribe"
+    ],
+    "Text": "Talk to the Hooded One, then Makoru, to sail to Oriath"
+   }
+  ]
+ },
+ "G5_town": {
+  "People": [
+   {
+    "Name": "Cedrus",
+    "Does": "Weapons and armour"
+   },
+   {
+    "Name": "Elwynian",
+    "Does": "Flasks, jewellery and more. She also turns items into shards"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "Oriath Harbour"
+    ],
+    "Text": "Ask Elwynian about the well, before you go to The Cisterns"
+   },
+   {
+    "After": [
+     "The Cisterns"
+    ],
+    "Text": "Go back to Elwynian and drink the vial: 5% more maximum life",
+    "Reward": "done|Act 5|The Cisterns|Roach Nests"
+   },
+   {
+    "After": [
+     "The Grand Arena"
+    ],
+    "Text": "Ask Cedrus or Elwynian for the book: two weapon set points",
+    "Reward": "done|Act 5|The Grand Arena|Thrax, Cyclops of Trarthus"
+   }
+  ]
+ },
+ "G6_town": {
+  "People": [
+   {
+    "Name": "Delwyn",
+    "Does": "Weapons and armour"
+   },
+   {
+    "Name": "Torbik",
+    "Does": "Flasks and more"
+   },
+   {
+    "Name": "Hilda",
+    "Does": "Gambling and currency exchange"
+   },
+   {
+    "Name": "The Hooded One",
+    "Does": "Identifies items for free and gives passive points back for gold"
+   }
+  ],
+  "Errands": [
+   {
+    "After": [
+     "Nexus of Nightmare"
+    ],
+    "Text": "Travel to the Ziggurat Refuge and talk to Doryani: two weapon set points",
+    "Reward": "done|Act 6|Nexus of Nightmare|Doryani's book"
+   }
+  ]
+ }
+}

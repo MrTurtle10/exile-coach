@@ -231,7 +231,7 @@ func (a *App) character() (char obj, assumed bool) {
 		gems = append(gems, obj{"name": x.Name, "level": level, "supports": sup, "set": ""})
 	}
 	got := []string{}
-	for _, q := range a.S.Build.quests() {
+	for _, q := range a.quests() {
 		if a.S.Visited[q.key()] {
 			got = append(got, q.Reward)
 		}

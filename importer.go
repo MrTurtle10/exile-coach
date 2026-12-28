@@ -51,7 +51,13 @@ type Gear struct {
 
 type Note struct{ Stage, Section, Heading, Text string }
 
-type Quest struct{ Act, Area, Name, Reward string }
+type Quest struct {
+	Act, Area, Name, Reward string
+	How                     string   `json:",omitempty"` // how to get it
+	Pick                    []string `json:",omitempty"` // when you choose one of these
+	Guide                   string   `json:",omitempty"` // the one your guide takes
+	Took                    string   `json:",omitempty"` // the one you took
+}
 
 type obj = map[string]any
 
@@ -173,8 +179,8 @@ func parseGuide(page []byte, link string) (*Build, error) {
 		}
 	}
 	for _, q := range arr(doc, "data", "questRewards", "quests") {
-		b.Quests = append(b.Quests, Quest{str(q, "quest", "act"), str(q, "quest", "area"), str(q, "quest", "name"),
-			strings.ReplaceAll(str(q, "reward", "bakedDescription"), "\n", ", ")})
+		b.Quests = append(b.Quests, Quest{Act: str(q, "quest", "act"), Area: str(q, "quest", "area"), Name: str(q, "quest", "name"),
+			Reward: strings.ReplaceAll(str(q, "reward", "bakedDescription"), "\n", ", ")})
 	}
 	for n, v := range arr(doc, "data", "buildVariants", "values") {
 		t := titles[str(v, "id")]

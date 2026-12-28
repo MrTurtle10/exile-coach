@@ -177,6 +177,9 @@ func (a *App) wear(slot string, it Item) {
 	}
 	a.S.Worn[slot] = it
 	delete(a.offered, slot)
+	if a.last != nil && sameItem(a.last.Item, it) { // no need to ask
+		a.offer = ""
+	}
 	var keep []Item
 	for _, w := range a.S.Waiting {
 		if !sameItem(w, it) {
@@ -246,6 +249,51 @@ func (a *App) use() (string, error) {
 	a.wear(slot, it)
 	a.alert("info", slot+" saved", "You wear "+it.Name+".", true)
 	return "Gear", a.showAfter(it)
+}
+
+// askView is the question whether you put on an item the app told you to swap to.
+type askView struct {
+	Slot, Name, Rarity string
+	Now                bool // it's the item on the card
+}
+
+// asked is the newest item you were told to wear and haven't answered for.
+func (a *App) asked() *askView {
+	if a.offer != "" && a.last != nil && a.last.CanWear && !a.last.Counting && (a.last.Swap == "swap" || a.last.Swap == "catch") {
+		return &askView{a.offer, a.last.Item.Name, a.last.Item.Rarity, true}
+	}
+	if it, ok := a.offered[a.asking]; ok {
+		return &askView{a.asking, it.Name, it.Rarity, false}
+	}
+	for _, slot := range slices.Sorted(maps.Keys(a.offered)) {
+		return &askView{slot, a.offered[slot].Name, a.offered[slot].Rarity, false}
+	}
+	return nil
+}
+
+// putOn takes the answer. Yes saves the item in the slot it was compared with.
+func (a *App) putOn(slot string, yes bool) error {
+	q := a.asked()
+	if q == nil || q.Slot != slot {
+		return errors.New("check that item again first")
+	}
+	it := a.offered[slot]
+	if q.Now {
+		it = a.last.Item
+	}
+	delete(a.offered, slot)
+	if a.offer == slot {
+		a.offer = ""
+	}
+	if !yes {
+		return nil
+	}
+	if err := a.cantWear(it, slot); err != nil {
+		return err
+	}
+	a.lastGem = false
+	a.wear(slot, it)
+	return a.showAfter(it)
 }
 
 // showAfter goes back to an item you checked before the app knew what you wear, so you can compare them.

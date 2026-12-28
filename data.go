@@ -55,7 +55,7 @@ var (
 	gemText  = map[string]string{}
 	route    []Leg
 	guides   = map[string]AreaGuide{}
-	rewards  []Quest // permanent campaign rewards, for guides that list none
+	rewards  []Quest // permanent rewards
 	byLogID  = map[string]string{}
 	gemsByID = map[string]string{} // the end of the game's id, in lower case -> the gem's name
 	ascendID = map[string]string{} // ascendancy name -> the game's own id, such as "Warrior1"
@@ -65,7 +65,7 @@ func init() {
 	if isEngine() { // the calculator brings its own data
 		return
 	}
-	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "areaguide": &guides, "rewards": &rewards, "ascendancies": &ascendID, "supports": &fitting} {
+	for name, dst := range map[string]any{"passives": &passives, "areas": &areas, "gems": &gemText, "bases": &bases, "gemkinds": &gemKinds, "route": &route, "areaguide": &guides, "rewards": &rewards, "towns": &towns, "ascendancies": &ascendID, "supports": &fitting} {
 		b, err := files.ReadFile("data/" + name + ".json")
 		if err == nil {
 			err = json.Unmarshal(b, dst)
@@ -79,6 +79,7 @@ func init() {
 			gemsByID[strings.ToLower(lastPart(g.ID))] = name
 		}
 	}
+	linkAreas()
 	for id, p := range passives {
 		if p.LogID != "" {
 			byLogID[p.LogID] = id

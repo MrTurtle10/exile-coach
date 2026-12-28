@@ -6,14 +6,6 @@ import (
 	"strings"
 )
 
-// quests are the guide's permanent rewards, or the app's own list when the guide has none.
-func (b *Build) quests() []Quest {
-	if len(b.Quests) > 0 {
-		return b.Quests
-	}
-	return rewards
-}
-
 type resistView struct {
 	Name        string
 	Gear, Total int // from saved gear and ticked rewards, before and after the campaign's penalty
@@ -30,7 +22,7 @@ func (a *App) resistances() obj {
 		pieces++
 		lines = append(append(lines, it.Mods...), it.Bad...)
 	}
-	for _, q := range a.S.Build.quests() {
+	for _, q := range a.quests() {
 		if a.S.Visited[q.key()] {
 			lines = append(lines, q.Reward)
 		}

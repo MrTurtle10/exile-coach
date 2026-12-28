@@ -219,10 +219,8 @@ func (a *App) rewardList() []rewardView {
 	if a.S.Build == nil {
 		return out
 	}
-	for _, q := range a.S.Build.quests() {
-		act := 0
-		fmt.Sscanf(q.Act, "Act %d", &act)
-		if act <= a.act {
+	for _, q := range a.quests() {
+		if act := q.act(); act <= a.act || act == 7 && a.endgame {
 			out = append(out, rewardView{q, a.S.Visited[q.key()]})
 		}
 	}

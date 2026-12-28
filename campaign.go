@@ -64,7 +64,7 @@ func (a *App) resistNow() map[string]int {
 func (a *App) foes(area string) (out []foeView) {
 	have := a.resistNow()
 	goal := resistGoal(a.act, a.endgame)
-	for _, b := range guides[area].Bosses {
+	for _, b := range guides[canon(area)].Bosses {
 		tip := weakTo.ReplaceAllString(b.Tip, "")
 		v := foeView{Name: b.Name}
 		low, charm := 1000, ""

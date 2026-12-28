@@ -31,7 +31,7 @@ type areaView struct {
 }
 
 func (a *App) areaGuide() *areaView {
-	g, ok := guides[a.area]
+	g, ok := guides[canon(a.area)]
 	if !ok {
 		return nil
 	}
@@ -41,7 +41,7 @@ func (a *App) areaGuide() *areaView {
 }
 
 func (a *App) recruits(area string) (out []stepView) {
-	for _, r := range guides[area].Recruits {
+	for _, r := range guides[canon(area)].Recruits {
 		id := "recruit|" + areas[area].Name + "|" + r.From
 		out = append(out, stepView{id, r.From + ": " + r.Troops, a.S.Visited[id]})
 	}
@@ -96,7 +96,7 @@ func (a *App) legFor(area string) *Leg {
 	var best *Leg
 	for i := range route {
 		l := &route[i]
-		ok := l.ID == area
+		ok := l.ID == canon(area)
 		for _, x := range l.After {
 			ok = ok && a.visited(x)
 		}
@@ -117,7 +117,7 @@ func (a *App) here() *routeView {
 		for i := range route {
 			l := route[i]
 			if len(l.After) == 0 && strings.HasPrefix(l.ID, a.area[:3]) && a.visited(l.ID) {
-				if cur := a.legFor(l.ID); cur != nil {
+				if cur := a.legFor(l.ID); cur != nil && !strings.HasPrefix(cur.Next, "Back to the ") { // a side trip
 					next, last = cur.Next, i
 				}
 			}
@@ -137,6 +137,12 @@ func (a *App) here() *routeView {
 					break
 				}
 			}
+		}
+		if at := strings.Index(next, ", then "); at > 0 && strings.HasPrefix(next, "Town to see ") { // you're in town, and the errands say the rest
+			next = next[at+len(", then "):]
+		}
+		if s := a.islandsLeft(); a.area == "G4_town" && s != "" {
+			next = s
 		}
 		return &routeView{Next: next}
 	}
@@ -161,10 +167,9 @@ func (a *App) missed() (out []Quest) {
 	if a.S.Build == nil {
 		return
 	}
-	for _, q := range a.S.Build.quests() {
-		act := 0
-		fmt.Sscanf(q.Act, "Act %d", &act)
-		if (a.S.Visited[a.S.Hero+"|"+q.Area] || act > 0 && act < a.act) && !a.S.Visited[q.key()] && q.Area != areas[a.area].Name {
+	for _, q := range a.quests() {
+		act := q.act()
+		if (a.S.Visited[a.S.Hero+"|"+q.Area] || act < a.act && act < 7) && !a.S.Visited[q.key()] && q.Area != areas[a.area].Name {
 			out = append(out, q)
 		}
 	}

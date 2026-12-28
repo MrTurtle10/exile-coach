@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -111,6 +110,7 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 				r.Right, r.For, r.Why = "", "", ""
 			}
 		}
+	case a.catalyst(r), r.look():
 	case strings.HasPrefix(name, "Omen of "):
 		r.Does = "Changes what your next use of a certain orb does. Read it, and switch it on before you use the orb."
 		r.Use = "Sell it if you don't craft."
@@ -128,7 +128,7 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 		r.Use = "The Gear tab can find the best notable for your build."
 	default:
 		if r.Worth == "" {
-			return errors.New("I don't have notes on " + name + ". Read what it says, and check its price before you use it")
+			return unknownThing(name)
 		}
 	}
 	a.orb = r

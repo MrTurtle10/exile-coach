@@ -10,7 +10,7 @@ func TestRewardsFromLog(t *testing.T) {
 	a, log := realApp(t, "3")
 	a.S.Build.Quests = nil // use the app's own list
 	done := func(area, name string) bool {
-		for _, q := range a.S.Build.quests() {
+		for _, q := range a.quests() {
 			if q.Area == area && strings.Contains(q.Name, name) {
 				return a.S.Visited[q.key()]
 			}
@@ -31,7 +31,7 @@ func TestRewardsFromLog(t *testing.T) {
 		t.Fatal("the reward wasn't ticked")
 	}
 	// Unticked by hand: it stays that way, also when the log is read again.
-	for _, q := range a.S.Build.quests() {
+	for _, q := range a.quests() {
 		if q.Area == "Clearfell" {
 			a.do(request{Action: "quest", ID: q.key()})
 		}

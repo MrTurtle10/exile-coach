@@ -805,13 +805,15 @@ func (p *profile) weaponLine(it Item) Line {
 
 // loose reads things you socket or carry rather than wear, such as jewels and runes.
 func (c bench) loose(it Item) (*ItemReport, error) {
-	if len(it.Mods) == 0 || strings.Contains(it.Class, "Currency") || strings.Contains(it.Class, "Tablet") {
-		return nil, fmt.Errorf("I check gear, gems, jewels and runes, so I can't judge %s", strings.Split(it.Name, ", ")[0])
-	}
 	r := &ItemReport{Item: it, Slot: it.Class}
 	if it.Rarity == "Currency" && slices.ContainsFunc(it.Mods, slotPrefix.MatchString) {
 		return c.rune(r), nil
 	}
+	gives, does := notables(it.Raw)
+	if it.Class != "Jewels" || len(it.Mods)+len(gives) == 0 {
+		return nil, unknownThing(strings.Split(it.Name, ", ")[0])
+	}
+	it.Mods = append(slices.Clone(it.Mods), does...)
 	good, some := 0, 0
 	for _, m := range it.Mods {
 		l := c.p.readLine(m, progress(c.b.Stages[c.i], c.level))
@@ -830,6 +832,9 @@ func (c bench) loose(it Item) (*ItemReport, error) {
 		r.Verdict, r.Reason = "Small help", "It helps your build a little."
 	default:
 		r.Verdict, r.Reason = "Skip", "None of its stats clearly help your build."
+	}
+	if len(gives) > 0 {
+		r.Reason = "It gives you " + strings.Join(gives, " and ") + " from the passive tree, without the walk. " + r.Reason
 	}
 	return r, nil
 }
