@@ -412,13 +412,7 @@ func (c bench) couldLand(pool []int, level int, have []string) (out []CraftStat)
 
 // essence finds one that adds the most useful stat it can. Those that turn a magic item rare come in three sizes.
 func (c bench) essence(it Item, could []CraftStat) (name, adds string) {
-	kind := bases[plainBase(it.Base)].Kind
-	switch kind { // the essences' own names for these
-	case "Quarterstaff":
-		kind = "Warstaff"
-	case "Trap":
-		kind = "Trap Tool"
-	}
+	kind := essenceKind(it)
 	for i, s := range could {
 		if i > 3 {
 			break

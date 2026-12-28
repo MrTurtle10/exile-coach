@@ -1,6 +1,7 @@
 package main
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -14,8 +15,8 @@ func TestSheetRows(t *testing.T) {
 	}
 	a.sums.numbers, a.sums.who = &Numbers{}, a.who()
 	a.sums.numbers.Stats = map[string]float64{"life": 381, "coldRes": 39, "spirit": 0}
-	want := []sheetRow{{"done|Act 1|Clearfell|Beira of the Rotten Pack", "Cold resistance", 39, 49, true}, {"done|Act 1|Freythorn|The King in the Mists", "Spirit", 0, 30, false}, {"done|Act 1|Ogham Manor|Candlemass, the Living Rite", "Life", 381, 401, false}}
-	if got := a.matches(); !slices.Equal(got, want) {
+	want := []sheetRow{{"done|Act 1|Clearfell|Beira of the Rotten Pack", "Cold resistance", 39, 49, true, nil}, {"done|Act 1|Freythorn|The King in the Mists", "Spirit", 0, 30, false, nil}, {"done|Act 1|Ogham Manor|Candlemass, the Living Rite", "Life", 381, 401, false, nil}}
+	if got := a.matches(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%+v", got)
 	}
 	a.do(request{Action: "quest", ID: want[0].ID, On: true})

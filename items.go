@@ -669,10 +669,12 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 		if s := wornIn(worn, it); s != "" {
 			r.Verdict, r.slotKey, r.same = "Wearing", s, true
 			r.CanWear = false
+			c.flasks(r)
 			return r, nil
 		}
 		r.CanWear = len(slotsFor(it)) > 0
 		c.besideWorn(r)
+		c.flasks(r)
 		return r, nil
 	}
 	best.CanWear = true
@@ -718,6 +720,7 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 		best.Verdict, best.Reason = "Keep", fmt.Sprintf("Save it for level %d. I'll tell you when you get there.", it.Level)
 	}
 	best.Swap = swapAnswer(best)
+	c.flasks(best)
 	best.Score, best.Stats, best.Equipped = min(best.Score, 100), min(best.Stats, 100), min(best.Equipped, 100)
 	return best, nil
 }

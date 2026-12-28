@@ -105,11 +105,14 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 			r.judge(o, item)
 		}
 		if r.Right != "yes" {
-			r.Mine = a.goodOnMine(o.name)
+			if r.Mine = a.goodOnMine(o.name); r.Mine != "" { // the item you checked before isn't the question then
+				r.Right, r.For, r.Why = "", "", ""
+			}
 		}
 	case strings.HasPrefix(name, "Omen of "):
 		r.Does = "Changes what your next use of a certain orb does. Read it, and switch it on before you use the orb."
 		r.Use = "Sell it if you don't craft."
+	case strings.Contains(name, "Essence of ") && a.essenceFor(r):
 	case strings.Contains(name, "Essence of "):
 		r.Does = "Makes an item rarer with one stat you know beforehand. Read it for the stat."
 		r.Use = "Use it on a good base when it gives a stat your guide wants."
@@ -159,7 +162,93 @@ func (a *App) goodOnMine(orb string) string {
 		more = fmt.Sprintf(" and %d more", len(on)-3)
 		on = on[:3]
 	}
-	return "It fits what you wear: " + strings.Join(on, "; ") + more + "."
+	return "Use it on what you wear: " + strings.Join(on, "; ") + more + "."
+}
+
+// essenceFor reads which stat an essence gives, and picks the piece you wear that gains the most from it.
+func (a *App) essenceFor(r *OrbReport) bool {
+	at := slices.IndexFunc(craftData.essences, func(e craftEssence) bool { return e.name == r.Name })
+	i := a.stageIndex()
+	if at < 0 || i < 0 {
+		return false
+	}
+	e, family := craftData.essences[at], strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(r.Name, "Lesser "), "Greater "), "Perfect ")
+	on := magic // the three usual sizes. The others replace a stat of a rare item
+	if strings.HasPrefix(r.Name, "Perfect ") || !slices.ContainsFunc(craftData.essences, func(x craftEssence) bool { return x.name == "Greater "+family }) {
+		on = rareItem
+	}
+	c := bench{a.S.Build, i, a.S.Worn, a.level(), newProfile(a.S.Build, i, a.S.Worn, a.level()), nil}
+	share := progress(c.b.Stages[i], c.level)
+	worth := func(text string) int {
+		return map[string]int{"good": 2, "some": 1}[c.p.readLine(rollRange.ReplaceAllString(text, "$2"), share).Level]
+	}
+	say := func(text string) string { return rollRange.ReplaceAllString(text, "$1-$2") }
+	best, most, gives, wanted := 0, -1, "", 0
+	for _, slot := range slices.Sorted(maps.Keys(a.S.Worn)) {
+		it := a.S.Worn[slot]
+		text := e.lines[essenceKind(it)]
+		w := worth(text)
+		if text == "" || w == 0 || strings.Contains(slot, "set 2") {
+			continue
+		}
+		wanted, gives = max(wanted, w), text
+		key, _ := template(rollRange.ReplaceAllString(text, "$2"))
+		has := slices.ContainsFunc(it.Mods, func(m string) bool { k, _ := template(m); return k == key })
+		if it.Rarity != on || has || locked.MatchString(strings.ReplaceAll(it.Raw, "\r", "")) {
+			continue
+		}
+		score := 0
+		if j, err := judge(it, c.b, i, a.S.Worn, c.level); err == nil {
+			score = j.Score
+		}
+		if w > best || w == best && score > most { // the piece you'll wear the longest
+			best, most, r.For, r.Why = w, score, it.Name, "It adds "+say(text)+"."
+		}
+	}
+	r.Does = "Turns a magic item rare and adds a stat you know beforehand."
+	if on == rareItem {
+		r.Does = "Takes one random stat off a rare item and adds one you know beforehand."
+	}
+	switch {
+	case best > 0:
+		r.Right, r.Use = "yes", "It keeps the stats the item has."
+		if on == rareItem {
+			r.Use = "It can take a good stat away, so use it on an item with a bad one."
+		}
+	case wanted > 0:
+		r.Use = fmt.Sprintf("Keep it for a %s item you'll wear. It would add %s.", strings.ToLower(on), say(gives))
+	default:
+		for _, k := range slices.Sorted(maps.Keys(e.lines)) {
+			gives = e.lines[k]
+			break
+		}
+		r.Use = "Your build has no use for it now: " + say(gives) + ", and only on " + kindsOf(e.lines) + ". Sell it, or leave it in your stash."
+	}
+	return true
+}
+
+// essenceKind is the essences' own name for an item's kind.
+func essenceKind(it Item) string {
+	kind := bases[plainBase(it.Base)].Kind
+	switch kind {
+	case "Quarterstaff":
+		return "Warstaff"
+	case "Trap":
+		return "Trap Tool"
+	}
+	return kind
+}
+
+// kindsOf puts the kinds of gear an essence works on in a few words.
+func kindsOf(lines map[string]string) string {
+	l := slices.Sorted(maps.Keys(lines))
+	if len(l) > 3 {
+		if _, ok := lines["Spear"]; ok {
+			return "weapons you hit with"
+		}
+		return "some kinds of gear"
+	}
+	return strings.ToLower(strings.Join(l, ", "))
 }
 
 // takesRunes says whether an item can have rune sockets: weapons and armour, but no jewellery, belts or flasks.

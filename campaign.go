@@ -351,10 +351,27 @@ type sheetRow struct {
 	ID, Name  string
 	Now, Then float64
 	Percent   bool
+	more      []string // other rewards for the same number
 }
 
 var rewardStats = map[string][2]string{"maximum Life": {"life", "Life"}, "Spirit": {"spirit", "Spirit"}, "Fire Resistance": {"fireRes", "Fire resistance"},
 	"Cold Resistance": {"coldRes", "Cold resistance"}, "Lightning Resistance": {"lightningRes", "Lightning resistance"}, "Chaos Resistance": {"chaosRes", "Chaos resistance"}}
+
+// matched is every number of the Character window as it would be with all those rewards, for one yes.
+func (a *App) matched() []sheetRow {
+	out := []sheetRow{}
+	for _, m := range a.matches() {
+		for _, q := range a.missed() {
+			if p := rewardPart.FindStringSubmatch(q.Reward); p != nil && q.key() != m.ID && !a.S.Visited["no|"+q.key()] && rewardStats[strings.TrimPrefix(p[3], "to ")][1] == m.Name {
+				n, _ := strconv.ParseFloat(p[1], 64)
+				m.Then += n
+				m.more = append(m.more, q.key())
+			}
+		}
+		out = append(out, m)
+	}
+	return out
+}
 
 // matches asks about the rewards you may have. The game logs few of them, but its Character window shows whether you got them.
 func (a *App) matches() []sheetRow {
@@ -375,7 +392,7 @@ func (a *App) matches() []sheetRow {
 		}
 		asked[stat[0]] = true
 		n, _ := strconv.ParseFloat(m[1], 64)
-		out = append(out, sheetRow{q.key(), stat[1], math.Round(now), math.Round(now) + n, m[2] == "%"})
+		out = append(out, sheetRow{q.key(), stat[1], math.Round(now), math.Round(now) + n, m[2] == "%", nil})
 	}
 	return out
 }

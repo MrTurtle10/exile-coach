@@ -2,6 +2,16 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.5
+
+- F7 no longer saves something as worn when the game marks its requirements as too low, so a slip of the key can't mix up your gear. Such an item says "Not yet" instead of "Swap it"
+- The question about your Character window is one line with a Yes button. One press counts all the act rewards you got
+- Life and mana flasks are compared by how much they give, how fast and how often. A bigger flask is no longer called "about as good"
+- Essences say which stat you'd get and which piece you wear it's best for, or that your build has no use for them
+- Orbs name what you wear that they fit, even when the item you checked before can't take them
+- A bigger flask with room for a stat is kept, with the orb to use on it
+- Your own flask says so when you can use a bigger one
+
 ## 6.4
 
 - Which numbers does the game show? The game doesn't log most act rewards, so tap the life, resistance or Spirit you see in your Character window and the app counts the right ones

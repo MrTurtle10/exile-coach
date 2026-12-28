@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -189,6 +190,34 @@ func (a *App) wear(slot string, it Item) {
 	}
 }
 
+var (
+	unmetOne  = regexp.MustCompile(`(\d+) \(unmet\) (Str|Dex|Int)\w*|(Str|Dex|Int)\w*: (\d+) \(unmet\)`)
+	fullNames = map[string]string{"Str": "Strength", "Dex": "Dexterity", "Int": "Intelligence"}
+)
+
+// unmet reads which attributes the game marks as too low for an item, and how much of each it needs.
+func unmet(it Item) (names, needs string) {
+	var n, all []string
+	for _, m := range unmetOne.FindAllStringSubmatch(it.Raw, -1) {
+		name := fullNames[m[2]+m[3]]
+		n, all = append(n, name), append(all, m[1]+m[4]+" "+name)
+	}
+	return strings.Join(n, " and "), strings.Join(all, " and ")
+}
+
+// cantWear stops a slip of a key from saving something as worn that the game wouldn't let you put on.
+func (a *App) cantWear(it Item, slot string) error {
+	_, needs := unmet(it)
+	if needs == "" || sameItem(a.S.Worn[slot], it) {
+		return nil
+	}
+	say := fmt.Sprintf("you can't be wearing %s: it needs %s, and the game marks that as too low", it.Name, needs)
+	if w := a.S.Worn[slot]; w.Name != "" {
+		say += ". Your " + w.Name + " is still saved"
+	}
+	return errors.New(say)
+}
+
 // use records that the player wears, or socketed, the thing they just checked.
 func (a *App) use() (string, error) {
 	if a.lastGem {
@@ -210,6 +239,9 @@ func (a *App) use() (string, error) {
 	}
 	if a.last.Verdict == "Keep" {
 		return "Gear", fmt.Errorf("you can't wear that until level %d. I've saved it for you", it.Level)
+	}
+	if err := a.cantWear(it, slot); err != nil {
+		return "Gear", err
 	}
 	a.wear(slot, it)
 	a.alert("info", slot+" saved", "You wear "+it.Name+".", true)
@@ -260,6 +292,9 @@ func (a *App) scanItem(text string) error {
 	if slot == "" {
 		return fmt.Errorf("%s isn't something you wear", r.Item.Name)
 	}
+	if err := a.cantWear(r.Item, slot); err != nil {
+		return err
+	}
 	a.lastText, a.last, a.gem, a.mapped, a.tablet, a.lastGem, a.before = text, nil, nil, nil, nil, false, nil
 	a.wear(slot, r.Item)
 	say := "Saved " + r.Item.Name + "."
@@ -288,6 +323,9 @@ func (a *App) putIn(slot, text string) error {
 	}
 	if !contains(slotsFor(r.Item), slot) {
 		return fmt.Errorf("%s doesn't go in that slot", r.Item.Name)
+	}
+	if err := a.cantWear(r.Item, slot); err != nil {
+		return err
 	}
 	a.lastText = text
 	a.mapped, a.tablet = nil, nil

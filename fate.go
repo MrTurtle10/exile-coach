@@ -63,6 +63,9 @@ func (a *App) fate(r *ItemReport) *Fate {
 	if r.Swap == "even" && it.Rarity == "Magic" && r.Craft != nil && r.Craft.Go && strings.Contains(r.Craft.Do+r.Craft.Why, "Regal Orb") {
 		return &Fate{doKeep, "It's about even with yours, and a Regal Orb would add one more stat to it."}
 	}
+	if orb := flaskRoom(it, a.S.Worn[r.slotKey]); orb != "" && (r.Swap == "even" || r.Swap == "keep") {
+		return &Fate{doKeep, "It's a bigger flask than yours. Use an " + orb + " on it, then check it again."}
+	}
 	if why := a.wantedLater(it, slug, i); why != "" {
 		return &Fate{doKeep, why}
 	}
@@ -260,6 +263,10 @@ func (a *App) certainty(r *ItemReport) (word, why string) {
 
 // conclude fills in what follows from a finished answer. It runs again when the numbers changed the answer.
 func (a *App) conclude(r *ItemReport) {
+	if names, needs := unmet(r.Item); names != "" && (r.Swap == "swap" || r.Swap == "catch") {
+		r.Swap, r.Need = "later", "Not yet: too little "+names
+		r.Numbers = "It's a good item, but it needs " + needs + ". Save it until you have enough."
+	}
 	r.Fate = a.fate(r)
 	r.Sure, r.SureWhy = a.certainty(r)
 	a.noteAnswer(r)

@@ -145,7 +145,8 @@ Around the answer you also get:
 
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
 - **Runes:** F6 says which piece of your gear to put a rune in, or which kind of gear it is best for when nothing has a free socket.
-- **Orbs:** F6 says what an orb does and which pieces you wear it fits. If you checked an item just before, it says whether to use the orb on that. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
+- **Flasks:** F6 compares life and mana flasks by how much they give, how fast and how often. The weights are my own judgement.
+- **Orbs:** F6 says what an orb does and which pieces you wear it fits. If you checked an item just before, it says whether to use the orb on that. For an essence, it names the stat you'd get and the piece you wear it's best for. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
 - **Waystones:** F6 lists what is dangerous for your build, which lines are worse together, and what you get. Mark a line with ✕ or ✓ to say it is too dangerous or fine for you. The Journal shows which lines you die to most.
 - **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.
 - **Craft it, step by step:** open this under an item check. It shows the whole way from a plain base to a finished item, marks the step yours is at, and says when to stop. Check the item again after each orb and the steps move on. Tick the stats you want most, and the steps aim for those, such as with an essence. If you got the orb prices, each step shows its cost. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
@@ -168,7 +169,7 @@ In the Gear tab, open **Loot filter for your build**, pick the filter you use no
 In Setup, press **Save for the game** to save your guide as a file for the Build Planner. In the game, open the passive tree, click the Build Planner button at the top left and pick the build that starts with "Exile Coach".
 
 ## How good are the numbers?
-Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)'s own calculator, which runs on your PC. It uses your level, passives, gems, saved gear and rewards, so save your gear and tick your gems first. The game doesn't log most act rewards, so the Build tab may ask which life, resistance or Spirit your Character window (C) shows. One tap settles it.
+Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)'s own calculator, which runs on your PC. It uses your level, passives, gems, saved gear and rewards, so save your gear and tick your gems first. The game doesn't log most act rewards, so the app may ask whether your Character window (C) shows a certain life, resistance or Spirit. One press on Yes settles it.
 
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Zenith counts as on, as in the game's own number. For a skill that hits many times at once, such as Bonestorm, the app shows one hit and the game shows them all.
