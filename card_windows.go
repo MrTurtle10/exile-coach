@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"runtime"
 	"sync"
 	"syscall"
@@ -83,6 +84,8 @@ var (
 	cardLarge  bool
 	cardUntil  time.Time
 	cardWindow uintptr
+	cardShown  time.Time // when a new card came up, and where the mouse was
+	cardFrom   [2]int32
 )
 
 // showCard puts the card beside the mouse, or changes the one that is showing.
@@ -148,6 +151,9 @@ func cardProc(h, message, w, l uintptr) uintptr {
 		placeCard(h)
 	case wmTimer:
 		cardMu.Lock()
+		if doneReading() {
+			cardUntil = time.Now()
+		}
 		left := time.Until(cardUntil)
 		cardMu.Unlock()
 		switch {
@@ -180,6 +186,32 @@ func cardProc(h, message, w, l uintptr) uintptr {
 		return r
 	}
 	return 0
+}
+
+// doneReading says when to take the card away early: the player opens the game's own compare or details box, which it
+// could cover, or moved on to something else. The caller holds cardMu.
+func doneReading() bool {
+	up := time.Since(cardShown)
+	if up > 700*time.Millisecond && (down(0x10) || down(0x12)) { // Shift or Alt
+		return true
+	}
+	x, y := cursor()
+	dx, dy := float64(x-cardFrom[0]), float64(y-cardFrom[1])
+	return up > 3*time.Second && math.Hypot(dx, dy) > float64(cardScreen.bottom-cardScreen.top)/4
+}
+
+// underCard says whether the app's own window is right where the card would go. It shows the same answer already.
+func underCard(card rect) bool {
+	h := window()
+	if h == 0 || minimised() {
+		return false
+	}
+	if on, _, _ := pVisible.Call(h); on == 0 {
+		return false
+	}
+	var r rect
+	pWindowRect.Call(h, uintptr(unsafe.Pointer(&r)))
+	return card.left < r.right && r.left < card.right && card.top < r.bottom && r.top < card.bottom
 }
 
 func cursor() (x, y int32) {
@@ -215,6 +247,7 @@ func placeCard(h uintptr) {
 	cardFresh = false
 	if fresh {
 		cardScreen = screenAt(x, y)
+		cardShown, cardFrom = time.Now(), [2]int32{x, y}
 	}
 	s, screen := cardScale(), cardScreen
 	cardMu.Unlock()
@@ -239,6 +272,10 @@ func placeCard(h uintptr) {
 		}
 		left = max(screen.left+8, min(left, screen.right-width-8))
 		top = max(screen.top+8, min(y-height/2, screen.bottom-height-8))
+		if underCard(rect{left, top, left + width, top + height}) {
+			hideCard()
+			return
+		}
 	}
 	pLayered.Call(h, 0, fullAlpha, 2)
 	pSetWindowPos.Call(h, ^uintptr(0), uintptr(left), uintptr(top), uintptr(width), uintptr(height), noFocus|show)

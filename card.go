@@ -254,6 +254,10 @@ func (a *App) popUp(problem string, fresh bool) {
 		return
 	}
 	if c := a.answer(problem); c != nil {
+		if fresh && !a.S.KnowsKey && minimised() { // said once
+			a.S.KnowsKey = true
+			c.add("dim", "%s brings my window back, and hides it.", a.key(4))
+		}
 		showCard(c, fresh, a.S.TextSize == "large")
 	}
 }

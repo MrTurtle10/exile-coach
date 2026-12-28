@@ -349,6 +349,7 @@ func (a *App) forget() {
 	a.placed, a.scanned = nil, nil
 	delete(a.S.GemLevels, a.S.Hero)
 	delete(a.S.GemBonus, a.S.Hero)
+	delete(a.S.GemSeen, a.S.Hero)
 	delete(a.S.Newest, a.S.Hero)
 	a.last, a.before = nil, nil
 	a.sums.forget()

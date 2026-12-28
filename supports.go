@@ -231,6 +231,7 @@ func (a *App) countSupports() {
 		return
 	}
 	skill, list := f.skill, a.candidates(f.skill)
+	delete(char, "config") // here a support that needs high mana is measured and marked by itself
 	key := charKey(char, []string{skill})
 	if key == f.key {
 		a.mu.Unlock()

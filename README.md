@@ -102,7 +102,7 @@ Guides with a part for each act or level help most while you level. In Path of B
 | **F6** | Checks the item, gem, orb, waystone or tablet against your build |
 | **F7** | "I wear this": saves the item as yours |
 | **F8** | Searches your guide, areas and bosses |
-| **F9** | Hides or shows the app. Hold it while the app is hidden to look for a moment: it hides again when you let go |
+| **F9** | Hides or shows the app. Hold it while the app is hidden to look for a moment: it hides again when you let go. It also brings the window back after you minimised it |
 
 **With one-key checks on,** point at something in the game and press F6 or F7. The app presses Ctrl+C for you, once for each press.
 
@@ -131,7 +131,7 @@ The answer looks at what makes your character stronger today, not only at how cl
 
 Around the answer you also get:
 
-- **The card beside your mouse:** the answer in a few words, for eight seconds. Clicks go through it. Turn it off in Setup with **Answer beside the mouse**.
+- **The card beside your mouse:** the answer in a few words, for up to eight seconds. Clicks go through it. It goes away when you hold Shift or Alt or move on, and it doesn't show where the app's own window is, as that shows the same answer. Turn it off in Setup with **Answer beside the mouse**.
 - **What to do with it:** wear, keep, check its price, salvage, disenchant or leave it, and why. Keep is for items a later part of your guide uses.
 - **How sure it is:** sure, close or a guess, and what would make the answer better, such as saving the rest of your gear.
 - **How good each roll is:** the tier of a stat, among those the item could have at its level.
@@ -148,13 +148,9 @@ Around the answer you also get:
 - **Craft it, step by step:** open this under an item check. It shows the whole way from a plain base to a finished item, marks the step yours is at, and says when to stop. Check the item again after each orb and the steps move on. Tick the stats you want most, and the steps aim for those, such as with an essence. If you got the orb prices, each step shows its cost. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
 - **Shops and stash:** copy the search text from the app and paste it into the game's search box. Useful items light up.
 
-### Your real items in the app
-The app has none of the game's pictures. It can show your own instead: press **Show my real items** in the Build or Gear tab, open your inventory in the game with weapon set I showing, move the mouse off your gear and press F6. That press takes one picture of the game's window, cuts out what you wear and drops the rest. The pictures stay on your PC. When you change an item, its slot goes back to a drawing until you take new ones. Charms, the second weapon set and an extra ring always have a drawing.
-
-- The game must be in Windowed Fullscreen.
-- The app doesn't know which ring is on which hand. If they are the wrong way round, press **Swap ring pictures**.
-
 ### Checking gem levels
+The damage numbers use the gem levels the app last saw. When you gained a few levels since, the Gems and Build tabs ask you to read them again.
+
 Open the Skills window in the game, point at the **big round gem** at the start of a skill's row and press F6. The game copies nothing for skill names, sockets and skills that come from a weapon. The app works out the level of weapon skills from your gear.
 
 ### A loot filter for your build
@@ -172,6 +168,7 @@ In Setup, press **Save for the game** to save your guide as a file for the Build
 Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)'s own calculator, which runs on your PC. It uses your level, passives, gems, saved gear and rewards, so save your gear and tick your gems first.
 
 - Damage is against a normal monster in the campaign, and a map boss after it.
+- Zenith counts as on, as in the game's own number. For a skill that hits many times at once, such as Bonestorm, the app shows one hit and the game shows them all.
 - Jewels aren't counted, and neither are flasks and charms in use.
 - The game's log doesn't say which attribute you picked, so the app assumes you followed its advice. For points you took before version 4.10, it assumes your build's main attribute. Correct any under **Taken** in the Points tab.
 - **Strong points**, **uniques** and **runes** are compared one at a time with what you have now. What a unique does beyond its numbers may not count, so read it.

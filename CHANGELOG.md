@@ -2,6 +2,18 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.2
+
+- Skill damage counts Zenith, as the game does. Essence Drain and Chaos Bolt now come out within 2% of the game's own numbers
+- When you gained a few levels since your gems were last read, the app says so and names the ones to read again
+- The card beside the mouse goes away when you hold Shift or Alt or move on, and never covers the app's own window
+- F9 also brings the window back after you minimised it
+- A see-through window is easier to read
+- Area hints come first, and Getting started goes away once you're done with it
+- Key names no longer start out blank
+- Fewer "things to know" that you can't do anything about
+- Taken out: pictures of your own items
+
 ## 6.1
 
 - Item checks open with one big number, then what you gain and lose in two colours. The stats are one click away

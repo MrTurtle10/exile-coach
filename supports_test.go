@@ -53,6 +53,9 @@ func TestOwnSupports(t *testing.T) {
 	if g := char["granted"].([]obj); len(g) != 1 || g[0]["name"] != "Chaos Bolt" || !slices.Equal(g[0]["supports"].([]string), []string{"Zenith I"}) {
 		t.Error("the calculator doesn't get it", char["granted"])
 	}
+	if char["config"].(obj)["conditionFullMana"] != true {
+		t.Error("Zenith isn't counted, as the game does")
+	}
 
 	// A better tier takes the place of the old one.
 	do(request{Action: "gem", ID: "Chaos Bolt+Zenith II", On: true})

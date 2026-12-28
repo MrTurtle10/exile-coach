@@ -42,6 +42,13 @@ func (a *App) noteGemLevel(name string, n int) {
 		a.S.GemLevels[a.S.Hero] = map[string]int{}
 	}
 	a.S.GemLevels[a.S.Hero][name] = n
+	if a.S.GemSeen == nil {
+		a.S.GemSeen = map[string]map[string]int{}
+	}
+	if a.S.GemSeen[a.S.Hero] == nil {
+		a.S.GemSeen[a.S.Hero] = map[string]int{}
+	}
+	a.S.GemSeen[a.S.Hero][name] = a.level()
 }
 
 // noteGemBonus remembers the levels your gear adds, so the app can show the same level as the game.
@@ -151,6 +158,7 @@ type levelRow struct {
 	Have   bool
 	Behind bool
 	Gain   *float64 // how much more damage it deals at the highest level you can use now, in percent
+	Old    bool     // you gained a few levels since the app saw it, so it may be higher by now
 }
 
 func (a *App) gemLevels() obj {
@@ -166,6 +174,7 @@ func (a *App) gemLevels() obj {
 		x.Have = x.Have || x.Level > 0
 		_, fixed := gear[n]
 		x.Behind = x.Level > 0 && x.Level < top && !fixed
+		x.Old = x.Have && x.Behind && level-a.S.GemSeen[a.S.Hero][n] >= 3
 		if g, ok := a.sums.raises[n]; ok && x.Behind && a.counted() {
 			x.Gain = &g
 		}

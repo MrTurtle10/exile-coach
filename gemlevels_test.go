@@ -38,7 +38,7 @@ func TestLevelUpGem(t *testing.T) {
 	check(uncut, "Level up Essence Drain")
 	check("Item Class: Skill Gems\nRarity: Gem\nEssence Drain\n--------\nLevel: 4\n3 Levels from Gem\n+1 Level from Global Modifiers\n--------\nRequires: Level 6, 14 Int", "You have it")
 	check(uncut, "Level up Contagion")
-	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, 1, true, false, nil}) || l[1].Name != "Contagion" {
+	if l := a.gemLevels()["list"].([]levelRow); l[0] != (levelRow{"Essence Drain", 3, 1, true, false, nil, false}) || l[1].Name != "Contagion" {
 		t.Errorf("%+v", l)
 	}
 	a.heroes["Me"].Level = 10 // the game shows 4 here, but the gem itself is 3 and can go up
@@ -74,6 +74,31 @@ func TestOldGemLevels(t *testing.T) {
 	a.save()
 	if b := newApp(dir); b.S.GemLevels["Me"]["Contagion"] != 3 {
 		t.Error("a level read from the game is gone", b.S.GemLevels)
+	}
+}
+
+// The app sees a gem's level only when you check it, so after a few levels of your own it says that it may be old.
+func TestGemLevelsGetOld(t *testing.T) {
+	a, _ := realApp(t, "10")
+	name := a.S.Build.Stages[a.stageIndex()].Gems[0].Name
+	a.noteGemLevel(name, 1)
+	old := func() bool {
+		for _, x := range a.gemLevels()["list"].([]levelRow) {
+			if x.Name == name {
+				return x.Old
+			}
+		}
+		t.Fatal("not listed", name)
+		return false
+	}
+	if a.S.Gems[name] = true; old() {
+		t.Error("old right away")
+	}
+	if a.heroes[a.S.Hero].Level += 3; !old() {
+		t.Error("not old after three levels")
+	}
+	if a.noteGemLevel(name, 2); old() {
+		t.Error("still old after a new look")
 	}
 }
 

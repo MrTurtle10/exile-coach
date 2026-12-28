@@ -103,6 +103,9 @@ func (s *Sums) UnmarshalJSON(b []byte) error {
 		if name, ok := strings.CutSuffix(w, " can't be held with your other weapon, so it is not counted."); ok {
 			w = name + inTheWay
 		}
+		if w == "Your unreserved Spirit is negative" { // you do have the Spirit, or the gem wouldn't work
+			w = "I count less Spirit than you have. Tick the permanent rewards you got in the Journal."
+		}
 		s.Warnings = append(s.Warnings, w)
 	}
 	return nil
@@ -246,8 +249,19 @@ func (a *App) character() (char obj, assumed bool) {
 	if a.endgame {
 		act, enemy = 0, enemyMaps
 	}
-	return obj{"class": class, "ascendancy": asc, "level": h.Level, "nodes": nodes, "set1": set1, "set2": set2, "attribute": picks,
+	config := obj{}
+	if usesZenith(gems) || usesZenith(granted) { // the game's own number counts it while your mana is full
+		config["conditionFullMana"] = true
+	}
+	return obj{"config": config, "class": class, "ascendancy": asc, "level": h.Level, "nodes": nodes, "set1": set1, "set2": set2, "attribute": picks,
 		"act": act, "gear": gear, "gems": gems, "granted": granted, "rewards": got, "enemy": enemy}, assumed
+}
+
+// usesZenith says whether a skill has the support that works only above 90% mana.
+func usesZenith(gems []obj) bool {
+	return slices.ContainsFunc(gems, func(g obj) bool {
+		return slices.ContainsFunc(g["supports"].([]string), func(s string) bool { return strings.HasPrefix(s, "Zenith") })
+	})
 }
 
 // gemsHeld picks the gems to count. At the start of a new stage you still use the old ones, until you tick a new one.
