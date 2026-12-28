@@ -104,7 +104,9 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 		if o.gear && item != nil {
 			r.judge(o, item)
 		}
-		if r.Right != "yes" {
+		if strings.HasSuffix(o.name, "Jeweller's Orb") {
+			r.Mine = a.socketMore(o.name)
+		} else if r.Right != "yes" {
 			if r.Mine = a.goodOnMine(o.name); r.Mine != "" { // the item you checked before isn't the question then
 				r.Right, r.For, r.Why = "", "", ""
 			}

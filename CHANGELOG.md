@@ -2,6 +2,13 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.6
+
+- The app knows how many support sockets a skill has: two at first, and one more for each Jeweller's Orb. It no longer tells you to add a support where there's no room
+- A support with no room says which orb you need for it. One that's a bigger tier says which support it replaces
+- F6 on a Jeweller's Orb names the skill to use it on, and the support that makes room for
+- Set a skill's sockets under Add a support on the Gems tab. Ticking a third support counts the third socket by itself
+
 ## 6.5
 
 - F7 no longer saves something as worn when the game marks its requirements as too low, so a slip of the key can't mix up your gear. Such an item says "Not yet" instead of "Swap it"

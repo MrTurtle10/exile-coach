@@ -22,6 +22,7 @@ import (
 	"runtime/debug"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -32,7 +33,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.5"
+	version     = "6.6"
 	address     = "127.0.0.1:47613"
 )
 
@@ -63,6 +64,7 @@ type Saved struct {
 	GemLevels map[string]map[string]int    // how high your gems are, for each character
 	GemBonus  map[string]map[string]int    // the levels your gear adds to them
 	KnowsKey  bool                         // the player was told which key brings the window back
+	Sockets   map[string]map[string]int    // support sockets of your skills, when you said so
 	GemSeen   map[string]map[string]int    // your level when the app last saw each gem
 	Notes     map[string]string            // what the player wrote down, for each character
 	Newest    map[string]string            // the area each character found last, for its hints
@@ -699,15 +701,16 @@ func (a *App) view() obj {
 	for _, g := range s.Gems {
 		sup := []obj{}
 		for _, n := range g.Supports {
-			sup = append(sup, obj{"name": n, "text": gemText[n], "key": g.Name + "+" + n, "done": a.S.Gems[g.Name+"+"+n]})
+			ok, instead := a.room(g.Name, n)
+			sup = append(sup, obj{"full": !ok, "instead": instead, "name": n, "text": gemText[n], "key": g.Name + "+" + n, "done": a.S.Gems[g.Name+"+"+n]})
 		}
 		gems = append(gems, obj{"name": g.Name, "set": weaponSet(g.Set), "text": gemText[g.Name], "key": g.Name, "done": a.S.Gems[g.Name], "supports": sup,
-			"kind": gemKinds[g.Name].Kind, "own": a.ownView(g.Name), "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name), "when": a.gemWhen(g.Name)})
+			"kind": gemKinds[g.Name].Kind, "own": a.ownView(g.Name), "sockets": a.sockets(g.Name), "orb": socketOrbs[a.sockets(g.Name)+1], "cut": gemKinds[g.Name].Tier, "opens": opensAt(g.Name), "tint": gemTint(g.Name), "when": a.gemWhen(g.Name)})
 	}
 	v["laterGems"] = a.laterGems(i)
 	v["priorities"] = a.priorities()
 	v["gemLevels"] = a.gemLevels()
-	v["extra"] = a.extraSkills(s)
+	v["extra"], v["sockets"] = a.extraSkills(s), a.allSockets(s)
 	v["fit"] = a.fitView()
 	v["build"] = obj{"name": b.Name, "url": b.URL, "class": b.Class, "ascendancy": b.Ascendancy, "notes": len(b.Notes), "finished": b.Finished, "guessed": b.Guessed, "old": b.Old}
 	v["stages"], v["stage"], v["stageTitle"] = titles, i, s.Title
@@ -1219,6 +1222,11 @@ func (a *App) do(r request) (any, error) {
 		if skill, name, ok := strings.Cut(r.ID, "+"); ok && r.On {
 			a.S.Gems[skill] = a.S.Gems[skill] || a.granted()[skill].Slot == ""
 			a.dropFamily(skill, name)
+			a.setSockets(skill, a.sockets(skill)) // more supports than sockets means it has more sockets
+		}
+	case "sockets": // the skill ID has as many as Text says
+		if n, _ := strconv.Atoi(r.Text); hasLevels(r.ID) && n >= firstSupports && n <= mostSupports {
+			a.setSockets(r.ID, max(n, len(a.socketed(r.ID))))
 		}
 	case "addskill": // a skill the guide doesn't list. A check with F6 gives its level
 		if hasLevels(r.ID) {

@@ -91,8 +91,10 @@ func (a *App) countBuild() {
 	for _, name := range main {
 		for _, g := range b.Stages[i].Gems {
 			for _, s := range g.Supports {
-				if g.Name == name && a.S.Gems[name] && !a.S.Gems[name+"+"+s] && !contains(missing[name], s) && gemKinds[s].Kind == "support" && a.canCut(s) && len(a.socketed(name)) < 5 {
-					missing[name] = append(missing[name], s)
+				if g.Name == name && a.S.Gems[name] && !a.S.Gems[name+"+"+s] && !contains(missing[name], s) && gemKinds[s].Kind == "support" && a.canCut(s) {
+					if ok, instead := a.room(name, s); ok && instead == "" { // the sum is for one more, not for a swap
+						missing[name] = append(missing[name], s)
+					}
 				}
 			}
 		}
@@ -236,7 +238,7 @@ func (a *App) fixes(first *upgrade) []Fix {
 		}
 	}
 	for _, m := range a.buildNow().missing {
-		if m.percent >= 1 && !a.S.Gems[m.skill+"+"+m.name] {
+		if ok, _ := a.room(m.skill, m.name); ok && m.percent >= 1 && !a.S.Gems[m.skill+"+"+m.name] {
 			add(Fix{Title: "Add " + m.name + " to " + m.skill, Why: "Your guide uses it, and you can cut it now.", Says: damageText(m.skill, m.percent), Tab: "Gems", Damage: true, value: m.percent})
 		}
 	}

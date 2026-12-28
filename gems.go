@@ -137,7 +137,7 @@ func (a *App) missingFor(st Stage, skill string) []string {
 	var out []string
 	for _, g := range st.Gems {
 		for _, n := range g.Supports {
-			if g.Name == skill && !a.S.Gems[skill+"+"+n] && !contains(out, n) {
+			if ok, _ := a.room(skill, n); ok && g.Name == skill && !a.S.Gems[skill+"+"+n] && !contains(out, n) {
 				out = append(out, n)
 			}
 		}
@@ -206,6 +206,26 @@ func (a *App) judgeGem(g *copiedGem, i int) *GemReport {
 			} else if a.S.Gems[r.Key] {
 				r.Key = u.key()
 			}
+		}
+		full, open := "", false
+		for _, u := range uses { // the first use that has room, or what it takes to make some
+			if u.support == "" || a.S.Gems[u.key()] || open {
+				continue
+			}
+			ok, instead := a.room(u.skill, u.support)
+			switch {
+			case !ok && full == "":
+				full = u.skill
+			case ok:
+				open, r.Key = true, u.key()
+				if instead != "" {
+					r.Setup = append(r.Setup, "In "+u.skill+" it takes the place of "+instead)
+				}
+			}
+		}
+		if full != "" && !open && uses[0].support != "" {
+			r.Verdict, r.Reason = "Save it", "Your guide wants it in "+full+". "+a.noRoom(full)
+			r.Setup = nil
 		}
 		if done == len(uses) {
 			r.Verdict, r.Reason, r.Key = "You have it", "You've already ticked this gem for "+st.Title+".", ""
@@ -279,6 +299,11 @@ func (a *App) judgeUncut(g *copiedGem, i int) *GemReport {
 			k, ok := gemKinds[name]
 			if !ok || k.Kind != g.uncut || (g.level > 0 && k.Tier > g.level) || a.S.Gems[u.key()] || seen[name] {
 				continue
+			}
+			if u.support != "" {
+				if ok, _ := a.room(u.skill, u.support); !ok {
+					continue
+				}
 			}
 			seen[name] = true
 			picks = append(picks, u)

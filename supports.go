@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -17,7 +18,101 @@ var fitting struct {
 	Skills   map[string]string
 }
 
-const mostSupports = 5 // the sockets a skill gem can have
+// A skill gem comes with two support sockets, and each Jeweller's Orb takes it one further, up to five.
+const (
+	firstSupports = 2
+	mostSupports  = 5
+)
+
+// socketOrbs names the orb that opens each socket.
+var socketOrbs = map[int]string{3: "Lesser Jeweller's Orb", 4: "Greater Jeweller's Orb", 5: "Perfect Jeweller's Orb"}
+
+// sockets is how many supports a skill can hold now: what you said, or what you have in it already.
+func (a *App) sockets(skill string) int {
+	return min(mostSupports, max(firstSupports, a.S.Sockets[a.S.Hero][skill], len(a.socketed(skill))))
+}
+
+// allSockets is the number of sockets of each skill you have, for the page.
+func (a *App) allSockets(st Stage) map[string]int {
+	out := map[string]int{}
+	for _, g := range st.Gems {
+		out[g.Name] = a.sockets(g.Name)
+	}
+	for _, x := range a.extraSkills(st) {
+		out[x.Name] = a.sockets(x.Name)
+	}
+	return out
+}
+
+func (a *App) setSockets(skill string, n int) {
+	if a.S.Sockets == nil {
+		a.S.Sockets = map[string]map[string]int{}
+	}
+	if a.S.Sockets[a.S.Hero] == nil {
+		a.S.Sockets[a.S.Hero] = map[string]int{}
+	}
+	a.S.Sockets[a.S.Hero][skill] = n
+}
+
+// room says whether a support can go in a skill now, and which smaller one it takes the place of.
+func (a *App) room(skill, support string) (ok bool, instead string) {
+	in := a.socketed(skill)
+	for _, n := range in {
+		if n != support && family(n) == family(support) {
+			return true, n
+		}
+	}
+	return contains(in, support) || len(in) < a.sockets(skill), ""
+}
+
+// noRoom says what a skill with full sockets needs before another support can go in.
+func (a *App) noRoom(skill string) string {
+	n := a.sockets(skill)
+	all := fmt.Sprintf("All %d", n)
+	if n == 2 {
+		all = "Both"
+	}
+	if n >= mostSupports {
+		return fmt.Sprintf("%s support sockets of %s are in use, so take one out first.", all, skill)
+	}
+	return fmt.Sprintf("%s support sockets of %s are in use. A %s adds one.", all, skill, socketOrbs[n+1])
+}
+
+// socketMore names the skills you have that an orb could give the socket your guide has a support for, your main skills first.
+func (a *App) socketMore(orb string) string {
+	i := a.stageIndex()
+	if i < 0 {
+		return ""
+	}
+	wants := map[string]string{}
+	var order []string
+	for _, g := range a.S.Build.Stages[i].Gems {
+		if n := a.sockets(g.Name); !a.S.Gems[g.Name] || socketOrbs[n+1] != orb || n >= mostSupports || wants[g.Name] != "" {
+			continue
+		}
+		for _, s := range g.Supports {
+			if ok, _ := a.room(g.Name, s); !ok {
+				wants[g.Name] = s
+				order = append(order, g.Name)
+				break
+			}
+		}
+	}
+	main := a.mainSkills()
+	slices.SortStableFunc(order, func(x, y string) int {
+		at := func(n string) int {
+			if k := slices.Index(main, n); k >= 0 {
+				return k
+			}
+			return len(main)
+		}
+		return at(x) - at(y)
+	})
+	if len(order) == 0 {
+		return ""
+	}
+	return "Use it on " + order[0] + ", which makes room for " + wants[order[0]] + "."
+}
 
 // supportsOf lists what fits in a skill by Path of Building 2's rule, in alphabetical order.
 func supportsOf(skill string) (out []string) {
@@ -153,7 +248,7 @@ func (a *App) fitsIn(support string) (out []string) {
 		return
 	}
 	add := func(skill string) {
-		if contains(a.fitsHere(skill), support) && !a.S.Gems[skill+"+"+support] && !contains(out, skill) {
+		if ok, _ := a.room(skill, support); ok && contains(a.fitsHere(skill), support) && !a.S.Gems[skill+"+"+support] && !contains(out, skill) {
 			out = append(out, skill)
 		}
 	}
@@ -361,7 +456,7 @@ func (a *App) fitView() obj {
 		}
 		return gain(p) > gain(q)
 	})
-	return obj{"skill": f.skill, "rows": rows, "busy": f.busy, "counted": f.counted, "problem": f.problem, "full": len(in) >= mostSupports}
+	return obj{"skill": f.skill, "rows": rows, "busy": f.busy, "counted": f.counted, "problem": f.problem, "full": len(in) >= a.sockets(f.skill), "sockets": a.sockets(f.skill), "used": len(in), "orb": socketOrbs[a.sockets(f.skill)+1]}
 }
 
 // attrsLeft is what you have of each attribute, and what the supports you hold ask for together.
