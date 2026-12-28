@@ -291,6 +291,8 @@ func drawCard(dc uintptr, c *mouseCard, s float64, width, height int32, measure 
 	}
 	write(c.Word, 20, 700, "Georgia", c.Kind, 1)
 	write(c.Name, 14, 400, "Georgia", c.Rarity, 5)
+	write(c.Big, 34, 700, "Georgia", c.BigKind, 0)
+	write(c.BigName, 15, 700, "Segoe UI", c.BigKind, 6)
 	for _, l := range c.Lines {
 		write(l.Text, 15, 400, "Segoe UI", l.Kind, 3)
 	}

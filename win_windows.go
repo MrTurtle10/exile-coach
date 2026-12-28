@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -45,6 +46,8 @@ var (
 	pLayered          = user32.NewProc("SetLayeredWindowAttributes")
 	pShowWindow       = user32.NewProc("ShowWindow")
 	pShowSoon         = user32.NewProc("ShowWindowAsync")
+	pVisible          = user32.NewProc("IsWindowVisible")
+	pDwmFlush         = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmFlush")
 	pRedraw           = user32.NewProc("RedrawWindow")
 	pThreadID         = kernel32.NewProc("GetCurrentThreadId")
 	pGlobalLock       = kernel32.NewProc("GlobalLock")
@@ -439,6 +442,17 @@ func showWindow(on bool) {
 	for _, h := range windows() {
 		pShowSoon.Call(h, how)
 	}
+}
+
+// windowGone waits until the app's window is off the screen, so that a picture shows what was behind it.
+func windowGone() {
+	for i := 0; i < 40 && slices.ContainsFunc(windows(), func(h uintptr) bool { on, _, _ := pVisible.Call(h); return on != 0 }); i++ {
+		time.Sleep(50 * time.Millisecond)
+	}
+	if pDwmFlush.Find() == nil { // Windows has drawn the screen without it
+		pDwmFlush.Call()
+	}
+	time.Sleep(300 * time.Millisecond) // the game draws a few frames
 }
 
 // lettingGo waits until Shift, Ctrl, Alt and the Windows key are up. With one of them down, the game would get

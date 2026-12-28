@@ -366,7 +366,7 @@ func (a *App) gearOverview() []wornView {
 		return nil
 	}
 	st := a.S.Build.Stages[i]
-	c := bench{a.S.Build, i, a.S.Worn, a.level(), newProfile(a.S.Build, i, a.S.Worn, a.level())}
+	c := bench{a.S.Build, i, a.S.Worn, a.level(), newProfile(a.S.Build, i, a.S.Worn, a.level()), nil}
 	out := []wornView{}
 	for _, slot := range slotOrder {
 		var guide *Gear

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -17,6 +18,15 @@ type CraftPlan struct {
 	Room    string // how many stats still fit
 	Could   []CraftStat
 	Tips    []string
+	Has     []string    // stats on it that help you a lot
+	Steps   []CraftStep // the whole way, with where this item is now
+}
+
+// CraftStep is one step of that way.
+type CraftStep struct {
+	Use, Text string
+	State     string // done, now or next
+	Cost      string `json:",omitempty"`
 }
 
 // CraftStat is a stat that helps your build and can still land.
@@ -24,8 +34,9 @@ type CraftStat struct {
 	Text  string // at its best for this item's level
 	Side  string // Prefix or Suffix
 	Guide bool   // your guide asks for it
+	Want  bool   // you ticked it
+	Key   string
 	worth float64
-	key   string
 }
 
 // craftMod is one modifier: whether it's a prefix, and its tiers from low to high.
@@ -183,13 +194,13 @@ func (c bench) craft(r *ItemReport) *CraftPlan {
 		}
 	}
 	share := progress(c.b.Stages[c.i], c.level)
-	good := 0
+	good, p := 0, &CraftPlan{}
 	for _, l := range lines {
 		if c.p.readLine(l, share).Level == "good" {
 			good++
+			p.Has = append(p.Has, l)
 		}
 	}
-	p := &CraftPlan{}
 	all := c.couldLand(pool, level, lines)
 	next := func(pre, suf bool) (out []CraftStat) {
 		for _, s := range all {
@@ -259,9 +270,6 @@ func (c bench) craft(r *ItemReport) *CraftPlan {
 		return nil
 	}
 	if p.Go {
-		if tip := qualityTip(it); tip != "" && it.Rarity == "Rare" {
-			p.Tips = append(p.Tips, tip)
-		}
 		if level >= 65 {
 			kind := map[string]string{"Normal": "44, and Perfect ones 70", "Magic": "44, and Perfect ones 70", "Rare": "35, and Perfect ones 50"}[it.Rarity]
 			if strings.Contains(p.Do, "Regal") {
@@ -271,13 +279,53 @@ func (c bench) craft(r *ItemReport) *CraftPlan {
 				p.Tips = append(p.Tips, "Greater orbs only add stats of modifier level "+kind+" or higher. That skips the smallest rolls.")
 			}
 		}
+		for _, s := range all {
+			if s.Want && !slices.ContainsFunc(p.Could, func(x CraftStat) bool { return x.Key == s.Key }) {
+				p.Tips = append(p.Tips, "There's no room left for "+s.Text+". Start again with another base if you need it.")
+			}
+		}
+		p.Steps = c.steps(it, count, p.Do)
 	} else {
 		p.Could = nil
 	}
-	if len(p.Could) > 5 {
-		p.Could = p.Could[:5]
+	if len(p.Could) > 6 {
+		p.Could = p.Could[:6]
 	}
 	return p
+}
+
+// steps is the whole way from a plain base to a finished item, with the place this one is at.
+func (c bench) steps(it Item, count int, do string) []CraftStep {
+	third := "Regal Orb"
+	if it.Rarity == "Magic" && strings.Contains(do, "Essence") {
+		third = do
+	}
+	fill := CraftStep{Use: "Exalted Orbs, one at a time", Text: "Each adds one stat, up to six in all. Check it after each one, and stop when most of its stats don't help you."}
+	if c.level > 0 && c.level < 60 {
+		fill.Text = "Each adds one stat, up to six in all. At your level, only do this on something you'll wear for a while."
+	}
+	last := CraftStep{Use: "Runes in its sockets", Text: "The Gear tab shows which ones help you most."}
+	if tip := qualityTip(it); tip != "" {
+		last = CraftStep{Use: "Quality and runes", Text: strings.TrimSuffix(tip, " That never risks a stat.") + " The Gear tab shows the best runes for free sockets."}
+	}
+	if contains([]string{"amulet", "ring", "belt", "quiver"}, itemClasses[it.Class]) {
+		last = CraftStep{}
+	}
+	l := []CraftStep{
+		{Use: "Orb of Transmutation", Text: "Makes it magic, with one stat."},
+		{Use: "Orb of Augmentation", Text: "Adds a second stat. Check it again, and go on only if one of the two helps you."},
+		{Use: third, Text: "Keeps both stats, makes it rare and adds a third."},
+		fill, last,
+	}
+	if last.Use == "" { // jewellery has no quality from scraps, and no sockets
+		l = l[:4]
+	}
+	at := map[string]int{"Normal": 0, "Magic": max(1, min(count, 2)), "Rare": 3}[it.Rarity]
+	for i := range l {
+		l[i].State = map[bool]string{true: "done", false: "next"}[i < at]
+	}
+	l[at].State = "now"
+	return l
 }
 
 func roomText(pre, suf int, exact bool) string {
@@ -335,7 +383,7 @@ func (c bench) couldLand(pool []int, level int, have []string) (out []CraftStat)
 			text := m.tiers[top].atBest(n)
 			l := c.p.readLine(text, share)
 			key := m.keys[n]
-			texts, s.key = append(texts, text), s.key+key
+			texts, s.Key = append(texts, text), s.Key+key
 			helps = helps || l.Level == "good"
 			s.Guide = s.Guide || c.p.likes[key]
 			if l.Level == "good" || l.Level == "some" {
@@ -348,8 +396,11 @@ func (c bench) couldLand(pool []int, level int, have []string) (out []CraftStat)
 		if s.Text = strings.Join(texts, " and "); s.Guide {
 			s.worth *= 1.5
 		}
-		if at, seen := best[s.key]; !seen {
-			best[s.key] = len(out)
+		if s.Want = c.want[s.Key]; s.Want { // what the player ticked comes before everything else
+			s.worth += 100
+		}
+		if at, seen := best[s.Key]; !seen {
+			best[s.Key] = len(out)
 			out = append(out, s)
 		} else if s.worth > out[at].worth { // the data lists some stats twice, with other tiers
 			out[at] = s
@@ -377,7 +428,7 @@ func (c bench) essence(it Item, could []CraftStat) (name, adds string) {
 				continue // the plain name stands for the family
 			}
 			text := e.lines[kind]
-			if key, _ := template(rollRange.ReplaceAllString(text, "$2")); text == "" || key != s.key {
+			if key, _ := template(rollRange.ReplaceAllString(text, "$2")); text == "" || key != s.Key {
 				continue
 			}
 			for _, x := range craftData.essences { // some only exist in one size, and those work in another way

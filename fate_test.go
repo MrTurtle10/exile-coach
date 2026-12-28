@@ -151,8 +151,27 @@ func TestCard(t *testing.T) {
 	a.last.Damage = []Change{{"Chaos Bolt damage", 12.3}, {"survival", -4.0}, {"Spirit", "+10"}, {"x", 5.0}}
 	a.last.Counting = false
 	c := a.answer("")
-	if c.Word != "Swap it, but read this" || len(c.Lines) > mostLines || c.Lines[0] != (cardLine{"Cold resistance falls to 5%", "bad"}) || c.Lines[1] != (cardLine{"+12% Chaos Bolt damage", "ok"}) || c.Lines[2].Kind != "bad" {
+	if c.Word != "Swap it, but read this" || len(c.Lines) > mostLines || c.Lines[0] != (cardLine{"Cold resistance falls to 5%", "bad"}) || c.Big != "+12%" || c.BigName != "Chaos Bolt damage" || c.BigKind != "ok" || c.Lines[1].Kind != "bad" {
 		t.Errorf("%+v", c)
+	}
+	// The big number never argues against the answer.
+	for _, x := range []struct {
+		swap string
+		l    []Change
+		want string
+	}{
+		{"swap", []Change{{"Spark damage", 4.0}, {"survival", 9.0}}, "+9%"},
+		{"swap", []Change{{"Spark damage", -4.0}, {"survival", 0.2}}, ""},
+		{"swap", []Change{{"Spark damage", "12 times the"}, {"survival", 9.0}}, "×12"},
+		{"swap", []Change{{"Spark damage", 3.0}, {"Arc damage", 80.0}}, "+3%"},
+		{"keep", []Change{{"Spark damage", 4.0}, {"survival", -9.0}}, "-9%"},
+		{"keep", []Change{{"Spark damage", 4.0}}, ""},
+		{"even", []Change{{"Spark damage", 0.4}}, ""},
+	} {
+		a.last.Swap, a.last.Damage = x.swap, x.l
+		if b := a.last.bigNumber(); (b == nil) != (x.want == "") || b != nil && b.Text != x.want {
+			t.Errorf("%s %v: %+v", x.swap, x.l, b)
+		}
 	}
 }
 

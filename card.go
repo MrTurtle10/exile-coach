@@ -17,6 +17,8 @@ type cardLine struct{ Text, Kind string }
 type mouseCard struct {
 	Word, Kind   string // the answer. Kind is good, wait or no
 	Name, Rarity string
+	Big, BigName string // the one number that says why, when there is one
+	BigKind      string
 	Lines        []cardLine
 }
 
@@ -129,9 +131,58 @@ func (r *ItemReport) word() (text, kind string) {
 	return "Skip it", "no"
 }
 
+// bigNumber is the one number that explains the answer: the most it adds when you should wear it, and the most it
+// costs when you shouldn't. It compares your main skill with staying alive, and never argues against the answer.
+func (r *ItemReport) bigNumber() (big *Big) {
+	if r == nil || r.Counting || r.same {
+		return nil
+	}
+	_, kind := r.word()
+	best, skill := 1.0, false
+	for i, d := range r.Damage {
+		name, hit := strings.CutSuffix(d.Name, " damage")
+		if hit && skill || !hit && d.Name != "survival" {
+			continue // the first skill is the one you use most
+		}
+		text, v := "", 0.0
+		switch c := d.Change.(type) {
+		case float64:
+			text, v = fmt.Sprintf("%+.0f%%", c), c
+		case string:
+			times, ok := strings.CutSuffix(c, " times the")
+			if !ok {
+				continue
+			}
+			text, v = "×"+times, 1000
+		}
+		skill = skill || hit && name != ""
+		if kind == "no" {
+			v = -v
+		}
+		if v >= best {
+			best, big = v, &Big{Text: text, Name: d.Name, Row: i, Good: kind != "no"}
+		}
+	}
+	return big
+}
+
+// Big is that number. Row is its place in the report's Damage.
+type Big struct {
+	Text, Name string
+	Row        int
+	Good       bool
+}
+
 func itemAnswer(r *ItemReport) *mouseCard {
 	c := &mouseCard{Name: r.Item.Name, Rarity: r.Item.Rarity}
 	c.Word, c.Kind = r.word()
+	big := r.bigNumber()
+	if big != nil {
+		c.Big, c.BigName, c.BigKind = big.Text, big.Name, "bad"
+		if big.Good {
+			c.BigKind = "ok"
+		}
+	}
 	for _, w := range r.Warn[:min(2, len(r.Warn))] { // what it costs comes first
 		if r.Swap == "swap" || r.Swap == "catch" || r.Need != "" {
 			c.add("bad", "%s", capital(w))
@@ -144,7 +195,10 @@ func itemAnswer(r *ItemReport) *mouseCard {
 		c.add("dim", "Working out the damage…")
 	}
 	shown := 0
-	for _, d := range r.Damage {
+	for i, d := range r.Damage {
+		if big != nil && i == big.Row {
+			continue // it's the big number
+		}
 		text, kind := "", "ok"
 		switch v := d.Change.(type) {
 		case float64:
@@ -171,7 +225,7 @@ func itemAnswer(r *ItemReport) *mouseCard {
 		c.add(kind, "%s", text)
 	}
 	gains := slices.ContainsFunc(c.Lines, func(l cardLine) bool { return l.Kind == "ok" })
-	if !r.Counting && (shown == 0 || r.Swap == "swap" && !gains) { // never only a loss next to "Swap it"
+	if !r.Counting && (shown == 0 && big == nil || r.Swap == "swap" && !gains && big == nil) { // never only a loss next to "Swap it"
 		c.Lines = slices.Insert(c.Lines, len(c.Lines)-min(shown, 3), cardLine{short(r.Reason), ""})
 	}
 	if r.Fate != nil && r.Fate.Word != doWear && r.Fate.Why != "" {

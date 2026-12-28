@@ -517,6 +517,7 @@ type bench struct {
 	worn  map[string]Item
 	level int
 	p     *profile
+	want  map[string]bool // stats the player ticked for crafting this kind of item
 }
 
 // rareMods finds the stats the guide last showed for a slot that now holds a unique.
@@ -605,7 +606,7 @@ func (c bench) choices(it Item, slug string) (out []Gear, old string) {
 // judge compares an item with the guide's gear for its slot and with what you wear now.
 func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemReport, error) {
 	slug, ok := itemClasses[it.Class]
-	c := bench{b, i, worn, level, newProfile(b, i, worn, level)}
+	c := bench{b, i, worn, level, newProfile(b, i, worn, level), nil}
 	if !ok {
 		return c.loose(it)
 	}

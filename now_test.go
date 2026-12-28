@@ -166,12 +166,12 @@ func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
 		c := itemAnswer(r)
 		out += fmt.Sprintf("      card: %s | %v | %s because %s\n", c.Word, c.Lines, r.Sure, r.SureWhy)
 		has := func(kind string) bool {
-			return slices.ContainsFunc(c.Lines, func(l cardLine) bool { return l.Kind == kind })
+			return c.BigKind == kind && kind != "" || slices.ContainsFunc(c.Lines, func(l cardLine) bool { return l.Kind == kind })
 		}
 		if r.Swap == "catch" && !has("bad") || r.Swap == "swap" && !has("ok") && !has("") {
 			t.Errorf("%sthe card doesn't say why: %+v", out, c)
 		}
-		if wear := r.Swap == "swap" || r.Swap == "catch"; r.Fate == nil || r.Sure == "" || wear != (r.Fate.Word == doWear) || wear == (c.Kind == "no") || len(c.Lines) == 0 {
+		if wear := r.Swap == "swap" || r.Swap == "catch"; r.Fate == nil || r.Sure == "" || wear != (r.Fate.Word == doWear) || wear == (c.Kind == "no") || len(c.Lines) == 0 && c.Big == "" {
 			t.Errorf("%sthe card and the answer disagree: %s, %+v, %+v", out, r.Swap, r.Fate, c)
 		}
 	}

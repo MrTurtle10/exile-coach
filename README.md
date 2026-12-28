@@ -4,7 +4,7 @@ A free build coach for Path of Exile 2 on Windows. It sits next to your game, fo
 
 **[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Guides](#guides-it-can-load) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/demo.gif" width="820" alt="A tour of the app: an item check, a new area, what to look for in a gear slot, supports by damage, the passive tree and loading a guide">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/demo.gif" width="820" alt="A tour of the app: an item check, a new area, crafting step by step, supports by damage, the passive tree and loading a guide">
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way, or by Mobalytics.
 
@@ -16,13 +16,14 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 - **Which guides work?** A Mobalytics or pobb.in link, a Path of Building 2 code, or a `.build` file. See [Guides it can load](#guides-it-can-load).
 - **What do I do next?** The next passive point, gem and place to go, in one list.
 - **What makes me stronger?** Gear, gems, supports, runes and flasks in one list, best first. Pick more damage or staying alive.
-- **Is this item better than mine?** Point at it and press a key. You get a clear answer for your character right now, with the change in damage. A great find can beat what your guide lists.
+- **Is this item better than mine?** Point at it and press a key. You get a clear answer for your character right now, with one big number and what you gain and lose. A great find can beat what your guide lists.
 - **What do I do with this drop?** One word for each: wear, keep, check its price, salvage, disenchant or leave it.
 - **Where do I go?** In each new campaign area: how to find your way, where the bosses are, which loot is worth finding and who you can recruit for Varric's army.
 - **Which gem do I raise?** The one that adds the most, and how much damage it adds.
 - **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
 - **Is this tablet any good?** What each line is worth, and what to do with it.
-- **What do I craft on this?** The next orb or essence, when to stop, and which stats could still land.
+- **What do I craft on this?** The steps from a plain base to a finished item, where yours is now, and which stats could still land.
+- **How strong am I?** The Build tab shows your gear, skills and defences on one page.
 - **What is this orb for?** What it does, whether to use it on the item you just checked, and what it's worth.
 - **What should I pick up?** A loot filter that makes the gear for your build stand out.
 - **How am I doing?** Your time for each level, deaths, maps and the permanent rewards you still need.
@@ -35,15 +36,19 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 It works for every class, with a guide from [most places players share builds](#guides-it-can-load). It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
 
 ## More pictures
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check: the answer, one big number, and what you gain and lose"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
 
 With one-key checks on, the answer shows beside your mouse, so you can keep looking at the game:
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/card.png" width="420" alt="The card beside the mouse: Swap it, but read this. You would be 8 Strength short, survival goes up 11%">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/card.png" width="287" alt="The card beside the mouse: Swap it, Essence Drain damage goes up 16%">
 
 What helps you most, strong passives close to your path, and what orbs are worth:
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/helps.png" width="270" alt="A list of what would make you stronger, best first, with a filter for damage or staying alive"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/near.png" width="270" alt="Strong passives a few points away, with what the path to each adds"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/prices.png" width="270" alt="What common orbs are worth in Exalted Orbs">
+
+Your build at a glance, with what you wear, what your skills do and what you can take:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/build.png" width="820" alt="The Build tab: gear, skills with their damage, and defences">
 
 A wide window shows two columns. Here is an item check next to the gear you wear:
 
@@ -55,11 +60,11 @@ Your path on the passive tree, a waystone check and the Journal:
 
 For maps, a tablet check, what to craft on an item, and the loot filter:
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/tablet.png" width="270" alt="A tablet check with what each line is worth"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/craft.png" width="270" alt="The next crafting step for an item, and the stats that could land"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/filter.png" width="270" alt="Making a loot filter on top of the one you use">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/tablet.png" width="270" alt="A tablet check with what each line is worth"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/craft.png" width="270" alt="Crafting step by step, with the stats that could still land"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/filter.png" width="270" alt="Making a loot filter on top of the one you use">
 
 Mini, the small overlay for while you fight:
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/mini.png" width="360" alt="The small overlay with the next point, the way through the area and a button to tick each step">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/mini.png" width="360" alt="The small overlay: three lines for the next point, the way and what to do here">
 
 The pictures show a made-up character and guide.
 
@@ -107,15 +112,16 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 
 ## What you get
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away. Bosses show your resistance to what they deal and a charm to bring. In town it lists what to do before you leave. **What helps you most** ranks gear, gems, supports, runes and flasks by what they would add now, and ☆ keeps one at the top as your goal.
+- **Build:** your build on one page. Three big numbers at the top: the damage of your main skill, what you can take, and your weakest resistance. Below them your gear, each skill with its damage and supports, and your defences. You can choose your main skill here and see which damage kills you first.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out. **Strong points close by** lists passives a few points away, also ones your guide doesn't have, with what the whole path adds.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
-- **Gear:** your last item check, what you wear, which slot to upgrade first, your damage and resistances. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add. **Best uniques for me** tries every unique you have the level for in that slot, and **Best passive for it** tries the 960 or so an amulet can give. Under your numbers you can choose your main skill and see which damage kills you first.
+- **Gear:** your last item check, what you wear, and which slot to upgrade first. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add. **Best uniques for me** tries every unique you have the level for in that slot, and **Best passive for it** tries the 960 or so an amulet can give.
 - **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
 
-The buttons at the top right open search, **Mini** (a small overlay with a button to tick each step) and Setup.
+The buttons at the top right open search, **Mini** (a small overlay with three short lines: the next point, the way, and what to do here) and Setup. A small **?** explains the part it stands in.
 
 ### Checking items
-F6 shows the new item next to yours with a clear answer, what it does to your damage and how well you survive, and each stat that is better or worse. Stats that matter most, such as skill levels, damage and life, count for far more than minor ones.
+F6 shows a clear answer, one big number for what matters most, and what you gain and lose. Open **Compare them stat by stat** to see the new item next to yours. Stats that matter most, such as skill levels, damage and life, count for far more than minor ones.
 
 The answer looks at what makes your character stronger today, not only at how close an item is to the guide:
 
@@ -129,7 +135,7 @@ Around the answer you also get:
 - **What to do with it:** wear, keep, check its price, salvage, disenchant or leave it, and why. Keep is for items a later part of your guide uses.
 - **How sure it is:** sure, close or a guess, and what would make the answer better, such as saving the rest of your gear.
 - **How good each roll is:** the tier of a stat, among those the item could have at its level.
-- **The next act:** your resistances once its penalty counts.
+- **The next act:** your resistances once its penalty counts, with the stats.
 - **Recent checks:** the last items you checked, and which was the best for each slot. Pin the ones you want to keep, or mark an answer as wrong to have it in your problem report.
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/slot.png" width="270" alt="A gear slot with the stats that are best for you right now, next to what the guide wants">
@@ -139,8 +145,14 @@ Around the answer you also get:
 - **Orbs:** F6 says what an orb does. If you checked an item just before, it says whether to use the orb on that. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
 - **Waystones:** F6 lists what is dangerous for your build, which lines are worse together, and what you get. Mark a line with ✕ or ✓ to say it is too dangerous or fine for you. The Journal shows which lines you die to most.
 - **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.
-- **Craft it:** open this under an item check. It says which orb or essence to use next, or to stop. It also lists the best stats that could still land at that item level. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
+- **Craft it, step by step:** open this under an item check. It shows the whole way from a plain base to a finished item, marks the step yours is at, and says when to stop. Check the item again after each orb and the steps move on. Tick the stats you want most, and the steps aim for those, such as with an essence. If you got the orb prices, each step shows its cost. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
 - **Shops and stash:** copy the search text from the app and paste it into the game's search box. Useful items light up.
+
+### Your real items in the app
+The app has none of the game's pictures. It can show your own instead: press **Show my real items** in the Build or Gear tab, open your inventory in the game with weapon set I showing, move the mouse off your gear and press F6. That press takes one picture of the game's window, cuts out what you wear and drops the rest. The pictures stay on your PC. When you change an item, its slot goes back to a drawing until you take new ones. Charms, the second weapon set and an extra ring always have a drawing.
+
+- The game must be in Windowed Fullscreen.
+- The app doesn't know which ring is on which hand. If they are the wrong way round, press **Swap ring pictures**.
 
 ### Checking gem levels
 Open the Skills window in the game, point at the **big round gem** at the start of a skill's row and press F6. The game copies nothing for skill names, sockets and skills that come from a weapon. The app works out the level of weapon skills from your gear.
@@ -172,7 +184,7 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - What an item gives when you salvage or disenchant it comes from public guides too. The app knows prices of orbs only, not of gear, so **Check its price** only says that players may want it.
 - Game data is for game version 1.0.1, from Path of Building 2 0.28.1. A patch can make them wrong.
 
-**Copy to Path of Building** in the Gear tab gives you a code to open your character there.
+**Copy to Path of Building** in the Build tab gives you a code to open your character there.
 
 ## Something not working?
 

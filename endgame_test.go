@@ -57,6 +57,20 @@ func TestCraftSteps(t *testing.T) {
 		if p == nil || !regexp.MustCompile(x.do).MatchString(p.Do) {
 			t.Errorf("want %s, got %+v for %s", x.do, p, x.text)
 		}
+		if p != nil && p.Go {
+			now := 0
+			for _, s := range p.Steps {
+				if s.State == "now" {
+					now++
+					if !strings.Contains(p.Do, strings.TrimSuffix(s.Use, "s, one at a time")) {
+						t.Errorf("the step %q and the advice %q differ", s.Use, p.Do)
+					}
+				}
+			}
+			if now != 1 {
+				t.Errorf("%d steps to do now: %+v", now, p.Steps)
+			}
+		}
 		if p != nil && p.Go && len(p.Could) == 0 {
 			t.Error("nothing to hope for", p)
 		}
@@ -85,7 +99,7 @@ func TestCraftSteps(t *testing.T) {
 func BenchmarkCraft(b *testing.B) {
 	raw, _ := os.ReadFile("testdata/example.coach.json")
 	build, _ := parseBuildFile(raw)
-	c := bench{build, 0, nil, 70, newProfile(build, 0, nil, 70)}
+	c := bench{build, 0, nil, 70, newProfile(build, 0, nil, 70), nil}
 	it, _ := parseItem(circlet("Rare", "70", "", "+100 to maximum Life"))
 	r, _ := judge(*it, build, 0, nil, 70)
 	for range b.N {
@@ -134,7 +148,7 @@ func TestCraftEveryBase(t *testing.T) {
 		each := func(t *testing.T, s style) {
 			b := s.build(t)
 			b.Stages[0].Gear = append(b.Stages[0].Gear, Gear{Slot: "Helmet", Class: itemClasses[class], Name: name, Mods: []string{"+100 to maximum Life"}})
-			c := bench{b, 0, nil, 75, newProfile(b, 0, nil, 75)}
+			c := bench{b, 0, nil, 75, newProfile(b, 0, nil, 75), nil}
 			for _, rarity := range []string{"Normal", "Magic", "Rare"} {
 				it, err := parseItem("Item Class: " + class + "\nRarity: " + rarity + "\n" + name + "\n--------\nItem Level: 82\n--------\n+100 to maximum Life\n+10 to Strength")
 				if err != nil {
@@ -397,4 +411,35 @@ func TestFilterSave(t *testing.T) {
 	if x, _ := os.ReadFile(mine); string(x) != "Show\r\n\tRarity Rare\r\n" {
 		t.Error("touched the player's filter")
 	}
+}
+
+// A stat the player ticks comes first, and says so when it no longer fits.
+func TestCraftWish(t *testing.T) {
+	a := craftApp(t)
+	life := "+100 to maximum Life"
+	p := craftOf(t, a, circlet("Magic", "70", "", life))
+	if len(p.Could) < 3 {
+		t.Fatalf("%+v", p)
+	}
+	last := p.Could[len(p.Could)-1]
+	r, err := a.judge(mustItem(t, circlet("Magic", "70", "", life)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.last = r
+	if err := a.wish(last.Key, true); err != nil || a.last.Craft.Could[0].Key != last.Key || !a.last.Craft.Could[0].Want {
+		t.Errorf("%v %+v", err, a.last.Craft.Could)
+	}
+	if err := a.wish(last.Key, false); err != nil || a.last.Craft.Could[0].Key == last.Key {
+		t.Errorf("it stays first: %+v", a.last.Craft.Could)
+	}
+}
+
+func mustItem(t *testing.T, text string) Item {
+	t.Helper()
+	it, err := parseItem(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return *it
 }

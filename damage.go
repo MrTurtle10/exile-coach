@@ -113,7 +113,7 @@ const (
 	inTheWay    = " can't be held together with that weapon, so I left it out."
 )
 
-// Numbers is what the page shows on the Gear tab.
+// Numbers is what the page shows on the Build tab.
 type Numbers struct {
 	Sums
 	Against string // what the damage is measured against

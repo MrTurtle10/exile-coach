@@ -3,6 +3,8 @@
 package main
 
 import (
+	"errors"
+	"image"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -26,6 +28,8 @@ func sizeWindow(mini, large bool) {}
 func recycle(path string) error { return os.Remove(path) }
 
 func showWindow(bool) {}
+
+func windowGone() {}
 
 func copyFromGame(*error) bool { return false }
 
@@ -51,3 +55,5 @@ func hideCard() bool { return false }
 func keyHeld(string) bool { return false }
 
 func pauseKeys(bool) {}
+
+func gamePicture() (image.Image, error) { return nil, errors.New("this works only on Windows") }

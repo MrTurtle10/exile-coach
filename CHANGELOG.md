@@ -2,6 +2,15 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.1
+
+- Item checks open with one big number, then what you gain and lose in two colours. The stats are one click away
+- New Build tab: your gear, skills with their damage, and defences on one page
+- Your real items in the app: one key press takes a picture of your open inventory and cuts out what you wear. It stays on your PC
+- Craft it, step by step: the whole way for an item, with the step it's at. Tick the stats you want most
+- Mini is three short lines: the next point, the way, and what to do here
+- Explanations moved behind a small ?, so every tab is shorter
+
 ## 6.0
 
 - What helps you most: one list of gear, gems, supports, runes and flasks, best first, for more damage or for staying alive. Star one to keep it as your goal
