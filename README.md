@@ -4,9 +4,11 @@ A free build coach for Path of Exile 2 on Windows. It sits next to your game, fo
 
 **[Download for Windows](https://github.com/MrTurtle10/exile-coach/releases/latest)** · [What it does](#what-it-does) · [Who it's for](#who-its-for) · [Pictures](#more-pictures) · [Set up](#set-up) · [Guides](#guides-it-can-load) · [Keys](#keys) · [Something not working?](#something-not-working) · [Privacy](#privacy)
 
-<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/demo.gif" width="820" alt="A tour of the app: an item check, a new area, what to look for in a gear slot, supports by damage, the passive tree and loading a guide">
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way, or by Mobalytics.
+
+**Tried it?** Tell me [what's broken](https://github.com/MrTurtle10/exile-coach/issues/new/choose) or [what you'd like next](https://github.com/MrTurtle10/exile-coach/discussions). A star helps other players find it.
 
 ## What it does
 Path of Exile 2 has a huge passive tree, many gems and items full of stats. A build guide helps, but you keep switching between the game and a web page, and the guide can't see your character. Exile Coach reads the guide once, follows your progress through the game's own log, and answers the questions you have while you play:
@@ -30,6 +32,8 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 It works for every class, with a guide from [most places players share builds](#guides-it-can-load). It isn't a bot: it doesn't play, click or trade for you. It also isn't for Path of Exile 1, consoles, or the game in another language than English.
 
 ## More pictures
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
+
 A wide window shows two columns. Here is an item check next to the gear you wear:
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/wide.png" width="820" alt="A wide window with an item check on the left and the gear you wear on the right">

@@ -318,7 +318,7 @@ func TestDocs(t *testing.T) {
 			t.Error("README.md doesn't name", u.Host)
 		}
 	}
-	for _, m := range regexp.MustCompile(`exile-coach/main/(docs/[\w-]+\.png)`).FindAllStringSubmatch(readme, -1) {
+	for _, m := range regexp.MustCompile(`exile-coach/main/(docs/[\w-]+\.(?:png|gif))`).FindAllStringSubmatch(readme, -1) {
 		if _, err := os.Stat(m[1]); err != nil {
 			t.Error("README.md shows a missing picture:", m[1])
 		}

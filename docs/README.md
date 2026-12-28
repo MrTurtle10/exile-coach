@@ -2,6 +2,8 @@
 
 The main README shows these. Use a made-up character name, no chat and no other players' names.
 
+- `demo.gif`: the tour at the top of the README, made from these pictures
+- `share.png`: the picture that shows when someone shares the link (Settings, Social preview)
 - `now.png`: the Now tab in a new area
 - `gear.png`: an item check with the two items side by side
 - `slot.png`: a gear slot with "Best for you right now"
