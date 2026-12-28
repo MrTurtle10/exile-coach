@@ -22,8 +22,8 @@ for k, v in P.items():
     for o in v["a"]:
         if o in P and k not in P[o]["a"]: P[o]["a"].append(k)
 s = open(os.path.join(src, "WorldAreas.lua"), encoding="utf-8").read()
-A = {m[0]: {"n": m[1], "act": int(m[2]), "map": m[3] == "true"} for m in re.findall(
-    r'worldAreas\["([^"]+)"\] = \{\s*name = "[^"]*",\s*baseName = "([^"]*)",.*?act = (\d+),\s*level = \d+,\s*isMap = (\w+)', s, re.S)}
+A = {m[0]: {"n": m[1], "act": int(m[2]), "map": m[4] == "true"} | ({"l": int(m[3])} if re.match(r"G\d_\d", m[0]) else {}) for m in re.findall(
+    r'worldAreas\["([^"]+)"\] = \{\s*name = "[^"]*",\s*baseName = "([^"]*)",.*?act = (\d+),\s*level = (\d+),\s*isMap = (\w+)', s, re.S)}
 G = {}
 for f in sorted(os.listdir(src)):
     if f.startswith("sk_"):

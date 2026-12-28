@@ -19,7 +19,8 @@ type Checked struct {
 	Slot, Word, Hero       string
 	Against                string // what it was compared with
 	Value                  float64
-	Known, Counted, Pinned bool // Known: there is a value. Counted: it comes from the calculator
+	Better                 string `json:",omitempty"` // what it would add now, when a pinned find has become the better one
+	Known, Counted, Pinned bool   // Known: there is a value. Counted: it comes from the calculator
 }
 
 // Flagged is an answer the player says is wrong, with what's needed to find out why.
@@ -72,6 +73,7 @@ func (a *App) noteAnswer(r *ItemReport) {
 
 type checkedView struct {
 	ID, Name, Rarity, Slot, Word string
+	Better                       string
 	Value                        float64
 	Pinned, Now, Counted         bool
 	Best                         int // this is the best of so many finds for the same place
@@ -88,7 +90,7 @@ func (a *App) checkedList() []checkedView {
 	}
 	slices.SortStableFunc(mine, func(x, y Checked) int { return btoi(y.Pinned) - btoi(x.Pinned) })
 	for _, c := range mine {
-		v := checkedView{ID: strconv.FormatInt(c.ID, 10), Name: c.Name, Rarity: c.Rarity, Slot: c.Slot, Word: c.Word, Pinned: c.Pinned, Counted: c.Counted, Value: tidy(c.Value), Now: a.last != nil && a.last.Item.Raw == c.Raw}
+		v := checkedView{ID: strconv.FormatInt(c.ID, 10), Name: c.Name, Rarity: c.Rarity, Slot: c.Slot, Word: c.Word, Pinned: c.Pinned, Counted: c.Counted, Better: c.Better, Value: tidy(c.Value), Now: a.last != nil && a.last.Item.Raw == c.Raw}
 		if c.Known {
 			best, n := true, 0
 			for _, o := range mine {
@@ -208,7 +210,7 @@ func (a *App) bringBack(text string) error {
 	}
 	a.sums.forget()
 	a.sums.engine.off.Store(a.S.NoNumbers)
-	a.last, a.before, a.gem, a.mapped, a.tablet, a.placed, a.scanned, a.lastGem = nil, nil, nil, nil, nil, nil, nil, false
+	a.last, a.before, a.gem, a.mapped, a.tablet, a.orb, a.recap, a.placed, a.scanned, a.lastGem = nil, nil, nil, nil, nil, nil, nil, nil, nil, false
 	a.fill()
 	a.replay()
 	setOnTop(a.S.OnTop)

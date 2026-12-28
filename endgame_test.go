@@ -329,8 +329,13 @@ func TestFilterRules(t *testing.T) {
 			t.Error("no", want)
 		}
 	}
-	if used := regexp.MustCompile(`Hide #[^\n]*\n.*\n.*"(Wands|Staves|Foci)"`); used.MatchString(text) {
+	if used := regexp.MustCompile(`Hide # plain gear your build can't use[^\n]*\n.*\n.*"(Wands|Staves|Foci)"`); used.MatchString(text) {
 		t.Error("hides gear the guide uses")
+	}
+	for _, block := range strings.Split(text, "\n\n") { // of its own kinds, only plain gear from long ago goes
+		if strings.HasPrefix(block, "Hide # plain gear far below") && !(strings.Contains(block, "DropLevel <= ") && strings.Contains(block, "Rarity Normal Magic")) {
+			t.Error("hides too much", block)
+		}
 	}
 	if strings.Contains(filterRules(a.S.Build, false), "\nHide") {
 		t.Error("hides without being asked")

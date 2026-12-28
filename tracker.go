@@ -209,6 +209,11 @@ type Alert struct {
 // apply updates the app's picture of the character. Alerts are raised only for live events.
 func (a *App) apply(e event, live bool) {
 	was := a.run.Deaths
+	if gap := e.at - a.run.Last; e.at > 0 && a.run.Last > 0 && gap >= longBreak {
+		if a.paused, a.pausedAt = gap, e.at; live {
+			a.welcomeBack(gap)
+		}
+	}
 	a.run.feed(e, a.S.Hero)
 	a.diary.feed(e, a.S.Hero, a.run, a.tracking)
 	switch e.kind {
@@ -257,6 +262,9 @@ func (a *App) apply(e event, live bool) {
 			return
 		}
 		a.tracking, a.newHero = true, ""
+		if live {
+			a.recap = nil
+		}
 		if again {
 			a.alloc, a.plain, a.act, a.endgame = map[string]bool{}, map[string]bool{}, 1, false
 			if live {
@@ -278,7 +286,13 @@ func (a *App) apply(e event, live bool) {
 		if !ok || !a.tracking {
 			return
 		}
+		if live && townish(a.area) && !townish(e.a) {
+			a.leftTown()
+		}
 		a.area, a.areaLevel = e.a, e.n
+		if live && ar.Map {
+			a.openMap()
+		}
 		if isHideout(e.a) {
 			return
 		}

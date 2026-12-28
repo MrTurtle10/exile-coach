@@ -15,6 +15,7 @@ type Line struct {
 	Rank      int    // how much this kind of stat matters: 3 most, 2 good to have, 1 minor, 0 nothing
 	Tier      int    `json:",omitempty"` // when the game said it
 	Roll      string `json:",omitempty"` // prefix or suffix, and how good the roll is
+	Own       string `json:",omitempty"` // you judged it yourself: bad or fine
 	credit    float64
 }
 
@@ -51,6 +52,7 @@ type profile struct {
 	hits      []string           // your own attacks and spells that hit
 	dots      []string           // your own skills that deal damage over time instead
 	low       bool               // the guide keeps you on low life
+	marks     map[string]string  // what you think of waystone lines yourself, see ownMark
 }
 
 var (

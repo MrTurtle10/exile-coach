@@ -170,6 +170,11 @@ func filterRules(b *Build, hide bool) string {
 		if len(other) > 0 && len(used) > 5 { // a guide that names almost no gear says nothing about the rest
 			out += "Hide # plain gear your build can't use, in maps. Quality and extra sockets still show\n\tRarity Normal Magic\n\tClass == " + quoted(other) + "\n\tAreaLevel >= 65\n\tQuality <= 5\n\tSockets <= 1\n\n"
 		}
+		if mine := sortedKeys(used); len(mine) > 0 { // the higher the area, the older the bases that no longer matter
+			for from := 33; from <= 65; from += 16 {
+				out += fmt.Sprintf("Hide # plain gear far below this area's level\n\tRarity Normal Magic\n\tClass == %s\n\tAreaLevel >= %d\n\tDropLevel <= %d\n\tQuality <= 5\n\tSockets <= 1\n\n", quoted(mine), from, from-20)
+			}
+		}
 	}
 	return out
 }

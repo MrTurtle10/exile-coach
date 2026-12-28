@@ -2,6 +2,21 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.0
+
+- What helps you most: one list of gear, gems, supports, runes and flasks, best first, for more damage or for staying alive. Star one to keep it as your goal
+- Strong passives close to your path, what each worn piece and support adds, the best runes for free sockets, and the biggest hit you survive
+- The best uniques for a slot, and the best passive for your amulet, out of every one there is
+- F6 on an orb says what it does, whether to use it on the item you just checked, and what it's worth
+- What orbs are worth, from Grinding Gear Games' own hourly list. It goes online only when you press the button
+- Bosses show your resistance to their damage and which charm to bring
+- In town, what to do before you leave. In an area, whether to fight or run through
+- Trials, reward totals, notes for a place, and Welcome back after a break
+- Waystones name pairs that are worse together, and you can mark lines as too dangerous or fine. The Journal shows which ones you die to
+- First steps in maps, and a loot filter that also hides plain gear far below your area
+- Pinned items are judged again when your character changes
+- Choose your main skill, blue and orange instead of green and red, drop a guide on the window, and copy your character as text
+
 ## 5.0
 
 - The answer to an item check now shows beside your mouse, so you can keep looking at the game. Turn it off in Setup

@@ -43,6 +43,7 @@ type MapRun struct {
 	Area, Seed    string
 	Level, Deaths int
 	Secs          int64
+	Lines         []string `json:",omitempty"` // what was on its waystone, for the ones you checked
 }
 
 func townish(area string) bool {
@@ -272,7 +273,7 @@ func (a *App) diaryView() obj {
 		days = append(days, obj{"day": k, "secs": v})
 	}
 	sort.Slice(days, func(i, j int) bool { return days[i]["day"].(string) > days[j]["day"].(string) })
-	return obj{"areas": places[:min(len(places), 40)], "places": len(places), "levels": append([]LevelMark{}, last(d.Levels, 30)...), "fallen": fallen, "maps": maps, "mapCount": len(d.Maps), "mapSecs": mapSecs, "mapDeaths": mapDeaths, "mapBest": best,
+	return obj{"areas": places[:min(len(places), 40)], "places": len(places), "levels": append([]LevelMark{}, last(d.Levels, 30)...), "fallen": fallen, "maps": maps, "mapCount": len(d.Maps), "mapSecs": mapSecs, "mapDeaths": mapDeaths, "mapBest": best, "deadly": d.deadly(),
 		"days": days[:min(len(days), 14)], "town": d.Town, "away": d.Away, "trips": d.Trips, "trades": d.Trades, "taken": d.Taken}
 }
 

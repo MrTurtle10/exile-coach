@@ -21,9 +21,10 @@ type Passive struct {
 }
 
 type Area struct {
-	Name string `json:"n"`
-	Act  int    `json:"act"`
-	Map  bool   `json:"map"`
+	Name  string `json:"n"`
+	Act   int    `json:"act"`
+	Map   bool   `json:"map"`
+	Level int    `json:"l"` // the level of its monsters. Only for the campaign's own areas
 }
 
 // Base is the plain item underneath a magic or rare one.

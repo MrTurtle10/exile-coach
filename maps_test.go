@@ -203,7 +203,7 @@ func TestMapCheck(t *testing.T) {
 	if _, err := see(item("Helmets", "Magic", "Twig Circlet", "Energy Shield: 19")); err != nil || a.mapped != nil || a.last == nil {
 		t.Error("the waystone should make way", err)
 	}
-	for _, x := range []string{item("Stackable Currency", "Currency", "Exalted Orb", "Stack Size: 1/20"),
+	for _, x := range []string{item("Stackable Currency", "Currency", "Unheard Thing", "Stack Size: 1/20"),
 		"Item Class: Waystones", "Item Class: Waystones\nRarity: Rare\nWaystone (Tier 2)\n--------\nUnidentified"} {
 		see(waystone("1", "5", "Monsters are Armoured"))
 		if _, err := see(x); err == nil || a.mapped != nil || a.last != nil {

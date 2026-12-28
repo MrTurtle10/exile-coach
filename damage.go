@@ -144,6 +144,9 @@ type counter struct {
 	fit     fitCheck
 	slots   slotNumbers
 	raises  map[string]float64 // what raising a gem adds to its own damage, in percent
+	build   counts             // see build.go
+	deep    *deep
+	pinned  map[string]string // the pinned items that were judged, and for which character
 }
 
 const enemyCampaign, enemyMaps = "None", "Boss"
@@ -304,6 +307,9 @@ func (a *App) keepCount() {
 		a.countSupports()
 		a.countAll()
 		a.countSlots()
+		a.countDeep() // somebody is waiting for this one
+		a.countPinned()
+		a.countBuild()
 	}
 }
 
@@ -337,6 +343,7 @@ func (a *App) useNumbers(on bool) {
 	}
 	a.sums.forget()
 	a.sums.fit, a.sums.slots = fitCheck{skill: a.sums.fit.skill}, slotNumbers{}
+	a.sums.build, a.sums.deep = counts{}, nil
 	a.sums.problem, a.sums.failed = "", ""
 	if r := a.last; r != nil && r.counted != "" {
 		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false
@@ -667,8 +674,16 @@ func (e *Engine) askInto(question map[string]any, answer any) error {
 
 // mainSkills lists your skills, the most important first.
 func (a *App) mainSkills() []string {
-	out, _ := a.levelOrder()
+	out := a.guideSkills()
+	if i := slices.Index(out, a.S.Main[a.S.Hero]); i > 0 { // the one you picked as your main skill
+		out = slices.Insert(slices.Delete(out, i, i+1), 0, a.S.Main[a.S.Hero])
+	}
 	return out
+}
+
+func (a *App) guideSkills() []string {
+	out, _ := a.levelOrder()
+	return slices.Clone(out)
 }
 
 // top picks the skills worth showing: those that deal damage, in the guide's order.

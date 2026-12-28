@@ -119,6 +119,29 @@ func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
 	if u := a.upgradeFirst(a.gearOverview()); u != nil {
 		out += fmt.Sprintf("upgrade first: %s. %s\n", u.Slot, u.Why)
 	}
+	a.countBuild()
+	for _, f := range a.fixes(a.upgradeFirst(a.gearOverview())) {
+		out += fmt.Sprintf("  fix %.0f: %s | %s | %s\n", f.value, f.Title, f.Says, f.Why)
+	}
+	for _, n := range a.sums.build.near {
+		out += fmt.Sprintf("  near: %s, %d away, guide %v | %s | %s\n", n.Name, n.Points, n.Guide, n.Says, strings.Join(n.Stats, "; "))
+		if n.Says == "" || n.Points < 1 || n.Points > 5 {
+			t.Errorf("%s%+v", out, n)
+		}
+	}
+	for _, slot := range []string{"Helmet", "Amulet"} {
+		if err := a.askDeep("unique", slot); err != nil {
+			t.Error(out, err)
+			continue
+		}
+		a.countDeep()
+		if d := a.sums.deep; d.busy || d.problem != "" {
+			t.Errorf("%s%+v", out, d)
+		}
+		for _, r := range a.sums.deep.rows {
+			out += fmt.Sprintf("  unique %s: %s, level %d | %s\n", slot, r.Name, r.Level, r.Says)
+		}
+	}
 	for _, v := range a.gearOverview() {
 		if v.Name != "" {
 			out += fmt.Sprintf("  %s: %s %v, %d%% guide\n", v.Slot, v.Name, a.S.Worn[v.Slot].Mods, v.Score)

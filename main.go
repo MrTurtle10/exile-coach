@@ -1,6 +1,7 @@
 // Exile Coach follows a Path of Exile 2 build guide while you play.
 // It reads the game's log file, and it reads the clipboard once each time you press F6.
-// It goes online for one thing: when the player presses Load, it asks the site of that link for the guide.
+// It goes online for two things: when the player presses Load, it asks the site of that link for the guide, and when
+// they press Get the prices, it asks Grinding Gear Games for the public price list of orbs (rates.go).
 // It never touches the game's memory or files, except that it saves a build file for the game's Build
 // Planner and a loot filter of its own when the player asks. It sends the game nothing, unless the player turns on
 // one-key checks: then each F6 or F7 press sends one Ctrl+C. The player can pick other keys (keys.go).
@@ -13,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"os"
@@ -30,7 +32,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "5.0"
+	version     = "6.0"
 	address     = "127.0.0.1:47613"
 )
 
@@ -74,6 +76,18 @@ type Saved struct {
 	Checked   []Checked                    // the items checked last, newest first
 	Flags     []Flagged                    // answers the player says are wrong
 	NoCard    bool                         // no answer beside the mouse
+	Main      map[string]string            // the skill each character calls the main one
+	Goals     map[string]string            // the one thing each character works towards
+	GoalWhy   map[string]string            // and why, as it was when it was pinned
+	Marks     map[string]string            // waystone lines you judge yourself: "bad" or "fine"
+	Places    map[string]string            // notes about areas, by character and area
+	Colours   bool                         // blue and orange in place of green and red
+	ShopLevel map[string]int               // your level when you last left a town, so new things in shops are news
+	Hired     map[string]int               // how many recruits you had ticked then
+	Width     string                       // how close a price search stays to your item: near, wide, or empty for normal
+	Orbs      map[string]Rate              `json:",omitempty"` // what orbs are worth, from the game's public hourly list
+	OrbsAt    int64                        // the hour that list is for
+	OrbsIn    string                       // and its league
 	GameKeys  bool                         // the keys only work while the game or the app is in front
 }
 
@@ -147,7 +161,13 @@ type App struct {
 	filterFor         *Build // what filterSum was worked out for
 	filterHide        bool
 	filterSum         string
-	lastGem           bool // the last check was a gem, so F7 ticks it
+	mappedAt          time.Time // when that waystone was checked
+	mapUsed           bool      // and whether you've gone in
+	orb               *OrbReport
+	recap             *recapView
+	paused            int64 // how long the last long break was, in seconds
+	pausedAt          int64 // and when it ended
+	lastGem           bool  // the last check was a gem, so F7 ticks it
 	clients           map[chan string]bool
 	lastSeen          time.Time
 	wantLink          string // a guide the player is saving from their browser
@@ -264,6 +284,9 @@ func (a *App) start() {
 		return
 	}
 	a.catchUp()
+	if a.paused > 0 && a.run.Last-a.pausedAt < 20*60 { // the game was started before the app
+		a.welcomeBack(a.paused)
+	}
 }
 
 // noteCleared says whether the log got shorter since the last read.
@@ -645,8 +668,15 @@ func (a *App) view() obj {
 	}
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
+	have, left := a.rewardTotals()
+	extra := obj{"fixes": a.fixes(first), "whole": a.buildView(), "deep": a.deepView(), "goal": a.S.Goals[a.S.Hero], "goalWhy": a.S.GoalWhy[a.S.Hero], "foes": a.foes(a.area), "pace": a.pace(), "inTown": a.inTown(),
+		"recap": a.recap, "totals": obj{"have": have, "left": left}, "trials": a.trials(), "place": a.placeNote(), "mapSteps": a.mapSteps(), "orb": a.orb, "rates": a.rateList(), "colours": a.S.Colours, "width": a.S.Width}
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
 		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "army": a.army(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "checked": a.checkedList(), "flagged": a.isFlagged(), "card": !a.S.NoCard, "gameKeys": a.S.GameKeys, "build": nil}
+	maps.Copy(v, extra)
+	if a.last != nil && a.last.Craft != nil && a.last.Craft.Go {
+		v["stepCost"] = a.stepCost(a.last.Craft.Do)
+	}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -704,7 +734,11 @@ func (a *App) check(text string) (string, error) {
 	if a.last != nil {
 		a.before = a.last
 	}
-	a.last, a.gem, a.mapped, a.tablet = nil, nil, nil, nil // an old answer next to a new error is misleading
+	item := a.last
+	if item == nil && a.orb != nil {
+		item = a.before
+	}
+	a.last, a.gem, a.mapped, a.tablet, a.orb = nil, nil, nil, nil, nil // an old answer next to a new error is misleading
 	if g := parseGem(text); g != nil {
 		a.lastGem = true
 		return "Gems", a.checkGem(g)
@@ -715,6 +749,9 @@ func (a *App) check(text string) (string, error) {
 	}
 	if isTablet(text) {
 		return "Gear", a.checkTablet(text)
+	}
+	if name := isOrb(text); name != "" {
+		return "Gear", a.checkOrb(name, text, item)
 	}
 	if why := cantTell(text, a.S.Build); why != "" {
 		return "Gear", errors.New(why)
@@ -989,7 +1026,7 @@ func (a *App) switchHero(name string) {
 	delete(a.S.Others, name)
 	a.S.Hero, a.S.Build, a.S.Stage, a.S.Fixed, a.S.Gems, a.S.Visited, a.S.Worn, a.S.Waiting = name, k.Build, k.Stage, k.Fixed, k.Gems, k.Visited, k.Worn, k.Waiting
 	a.S.Snap, a.S.Cleared = k.Snap, k.Cleared
-	a.last, a.before, a.gem, a.mapped, a.tablet, a.lastGem = nil, nil, nil, nil, nil, false
+	a.last, a.before, a.gem, a.mapped, a.tablet, a.orb, a.recap, a.lastGem = nil, nil, nil, nil, nil, nil, nil, false
 	a.placed, a.scanned = nil, nil // or Undo would bring the other character's gear along
 	a.fill()
 }
@@ -1007,6 +1044,27 @@ func logIn(path string) string {
 func (a *App) do(r request) (any, error) {
 	if r.Action == "export" {
 		return a.exportCode()
+	}
+	if r.Action == "rates" { // the only thing besides a guide that goes online, and only when you ask
+		a.mu.Lock()
+		league, have := a.league(), a.S.OrbsIn == a.league() && time.Now().Unix()/3600*3600-a.S.OrbsAt <= 3600
+		a.mu.Unlock()
+		if have { // there is nothing newer to ask for
+			return nil, nil
+		}
+		rates, hour, err := fetchRates(league, time.Now())
+		if err != nil {
+			return nil, err
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		a.S.Orbs, a.S.OrbsAt, a.S.OrbsIn = rates, hour, league
+		if a.orb != nil {
+			a.orb.Worth = a.worthOf(a.orb.Name, a.orb.Count)
+		}
+		a.save()
+		a.push()
+		return "ok", nil
 	}
 	if r.Action == "key" { // Value is the job. It waits for Windows, so it runs outside the lock too
 		if err := a.changeKey(r.Value, r.Text); err != nil {
@@ -1134,7 +1192,7 @@ func (a *App) do(r request) (any, error) {
 		a.scanned, a.placed = nil, nil
 		if r.On {
 			a.scanned, a.redo = map[string]bool{}, a.nextScan() == ""
-			a.last, a.before, a.gem, a.mapped, a.tablet = nil, nil, nil, nil, nil
+			a.last, a.before, a.gem, a.mapped, a.tablet, a.orb = nil, nil, nil, nil, nil, nil
 		}
 	case "put": // save the copied item in the slot the player picked
 		err = a.putIn(r.ID, r.Text)
@@ -1158,6 +1216,37 @@ func (a *App) do(r request) (any, error) {
 		if tab, err = a.onChecked(r.Action, r.ID); err == nil && tab != "" {
 			a.send("notice", obj{"tab": tab, "text": ""})
 		}
+	case "goal": // Text is the thing to work towards, and Page why. Empty means it's done
+		if a.S.Goals == nil || a.S.GoalWhy == nil {
+			a.S.Goals, a.S.GoalWhy = map[string]string{}, map[string]string{}
+		}
+		a.S.Goals[a.S.Hero], a.S.GoalWhy[a.S.Hero] = strings.ToValidUTF8(r.Text[:min(len(r.Text), 200)], ""), strings.ToValidUTF8(r.Page[:min(len(r.Page), 400)], "")
+	case "mainskill":
+		if a.S.Main == nil {
+			a.S.Main = map[string]string{}
+		}
+		if a.S.Main[a.S.Hero] = r.Text; !contains(a.guideSkills(), r.Text) {
+			delete(a.S.Main, a.S.Hero)
+		}
+	case "deep": // Text is unique or anoint, and ID the slot
+		err = a.askDeep(r.Text, r.ID)
+	case "place": // a note about the area you're in
+		a.notePlace(r.Text)
+	case "recap":
+		a.recap = nil
+	case "mark": // ID is a waystone's line, and Text what you think of it
+		a.markLine(r.ID, r.Text)
+	case "colours":
+		a.S.Colours = r.On
+	case "width":
+		if a.S.Width = r.Text; r.Text != "near" && r.Text != "wide" {
+			a.S.Width = ""
+		}
+	case "summary":
+		if text := a.summary(); text != "" {
+			return text, nil
+		}
+		return nil, errors.New("load a guide and pick your character first")
 	case "wrong": // Text is what the player says about it
 		err = a.flag(r.Text)
 	case "wiki":

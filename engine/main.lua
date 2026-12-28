@@ -6,6 +6,11 @@
 --   nodes  {char, ids, skills?}        the change each tree point makes on its own
 --   mods   {char, mods, slot?, skills?} the change each stat line makes on its own (slot: the line sits on that item)
 --   supports {char, skill, supports}   the change each support gem makes to one skill
+--   worth  {char, skills?}             what each worn item and each support adds: the change without it
+--   near   {char, skills?, within?}    what each notable close to your tree adds, with every point on the way
+--   runes  {char, skills?}             what each rune adds in the free sockets of what you wear
+--   anoint {char, skills?, from?, most?} what each notable adds when an amulet gives it
+--   uniques {char, skills?, slot}      what each unique you can wear changes in that slot
 --   export {char, xml?}                an import code for Path of Building
 --   ping
 -- Run it with the current folder set to Path of Building's src folder. ENGINE_DIR says where this file is.
@@ -885,6 +890,163 @@ function ops.mods(q)
 		list[#list + 1] = e
 	end
 	return { mods = list, warnings = base.warnings }
+end
+
+-- worn lists the items the character wears, in the order of the slot names.
+local function worn()
+	local list = {}
+	for name in pairsSortByKey(char.gear or {}) do
+		local slot = slotOf(name)
+		local item = slot and build.itemsTab.items[slot.selItemId]
+		if item then list[#list + 1] = { name = name, slot = slot, item = item } end
+	end
+	return list
+end
+
+-- worth answers what would be lost without each item, and without each support on the skills that count.
+function ops.worth(q)
+	local base = calc(q.char)
+	local only, items, supports = onlyThese(q), array(), array()
+	for _, w in ipairs(worn()) do
+		-- Without a weapon, or an item that grants a skill, whole skills go. That isn't a number worth showing.
+		if quick(w.slot, w.item, nil) and not w.slot.slotName:find("Flask") and not w.slot.slotName:find("Charm") then
+			local e = change(base, { repSlotName = w.slot.slotName }, only)
+			e.slot = w.name
+			items[#items + 1] = e
+		end
+	end
+	local st, done = build.skillsTab, {}
+	for _, b in ipairs(base.order) do
+		local v, group = b.view, b.view.group
+		if score(b.r) > 0 and not v.default and (not only or only[v.name]) and not done[v.name] then
+			done[v.name] = true
+			local kept = {}
+			for j, g in ipairs(group.gemList) do kept[j] = g end
+			for j = 2, #kept do
+				if kept[j].nameSpec ~= v.name then
+					local ok, now = pcall(function()
+						table.remove(group.gemList, j)
+						st:ProcessSocketGroup(group)
+						return score(measure(run(v, nil, true), v))
+					end)
+					for k = #group.gemList, 1, -1 do group.gemList[k] = nil end
+					for k, g in ipairs(kept) do group.gemList[k] = g end
+					st:ProcessSocketGroup(group)
+					if not ok then error(now, 0) end
+					local was = score(b.r)
+					supports[#supports + 1] = { skill = v.name, name = kept[j].nameSpec, percent = round2((was / math.max(now, 0.01) - 1) * 100), none = now <= 0 or nil }
+				end
+			end
+		end
+	end
+	return { items = items, supports = supports }
+end
+
+-- near tries the notables a few points away, each with the whole path to it.
+function ops.near(q)
+	local base = calc(q.char)
+	local only, found, list = onlyThese(q), {}, array()
+	local within = tonumber(q.within) or 6
+	for id, node in pairs(build.spec.nodes) do
+		if node.type == "Notable" and not node.alloc and not node.ascendancyName and node.path and (node.pathDist or 1000) <= within then
+			found[#found + 1] = node
+		end
+	end
+	table.sort(found, function(a, b) return a.pathDist ~= b.pathDist and a.pathDist < b.pathDist or a.pathDist == b.pathDist and a.id < b.id end)
+	for i = 1, math.min(#found, tonumber(q.most) or 24) do
+		local node, add, ids = found[i], {}, array()
+		for _, n in ipairs(node.path) do
+			add[n] = true
+			ids[#ids + 1] = tostring(n.id)
+		end
+		local e = change(base, { addNodes = add }, only)
+		e.id, e.name, e.points, e.path = tostring(node.id), node.dn, node.pathDist, ids
+		add[node] = nil
+		if next(add) then e.way = change(base, { addNodes = add }, only) end -- what the path alone gives
+		list[#list + 1] = e
+	end
+	return { near = list }
+end
+
+-- runes puts each rune in a free socket of each item.
+function ops.runes(q)
+	local base = calc(q.char)
+	local only, list = onlyThese(q), array()
+	for _, w in ipairs(worn()) do
+		local item = w.item
+		local free = (item.itemSocketCount or 0) - #item.runes
+		-- Runes the calculator can't name would get lost, so such an item stays out.
+		if free > 0 and (#item.runes > 0 or #item.runeModLines == 0) and #item.grantedSkills == 0 then
+			local kind, exact = item:GetSocketedAugmentTypes()
+			local tried = {}
+			for name, rune in pairsSortByKey(data.itemMods.Runes) do
+				local m = rune[exact] or rune[kind]
+				local key = m and table.concat(m, "|")
+				if m and m.type == "Rune" and (m.levelReq or 0) <= build.characterLevel and not tried[key] then
+					tried[key] = true
+					local copy = new("Item"):Item(item.raw)
+					copy.runes[#copy.runes + 1] = name
+					copy:UpdateRunes()
+					copy:BuildModList()
+					local e = change(base, { repSlotName = w.slot.slotName, repItem = copy }, only)
+					e.slot, e.name, e.lines, e.free, e.level = w.name, name, array({ unpack(m) }), free, m.levelReq or 0
+					list[#list + 1] = e
+				end
+			end
+		end
+	end
+	return { runes = list }
+end
+
+-- anoint tries the notables an amulet can give, without a path. There are hundreds, so from and most pick a part.
+function ops.anoint(q)
+	local base = calc(q.char)
+	local only, found, list = onlyThese(q), {}, array()
+	for _, node in pairs(build.spec.nodes) do
+		if node.type == "Notable" and not node.ascendancyName and node.recipe and #node.recipe > 0 and node.dn then found[#found + 1] = node end
+	end
+	table.sort(found, function(a, b) return a.id < b.id end)
+	local from = tonumber(q.from) or 1
+	for i = from, math.min(#found, from + (tonumber(q.most) or 100) - 1) do
+		local node = found[i]
+		if not node.alloc then
+			local e = change(base, { addNodes = { [node] = true } }, only)
+			e.id, e.name, e.recipe = tostring(node.id), node.dn, array({ unpack(node.recipe) })
+			list[#list + 1] = e
+		end
+	end
+	return { anoint = list, total = #found }
+end
+
+-- uniques tries every unique of the right kind the character has the level for, with middling rolls.
+function ops.uniques(q)
+	local base = calc(q.char)
+	local only, list = onlyThese(q), array()
+	local slot = slotOf(q.slot)
+	if not slot then fail("The slot " .. tostring(q.slot) .. " is not known.") end
+	local old, seen = build.itemsTab.items[slot.selItemId], {}
+	for kind, texts in pairsSortByKey(data.uniques) do
+		if kind ~= "race" and kind ~= "generated" and kind ~= "new" then
+			for _, raw in pairsSortByKey(texts) do
+				local ok, item = pcall(function() return new("Item"):Item("Rarity: Unique\n" .. raw) end)
+				local title = ok and item.base and item.title
+				local level = title and item.requirements and item.requirements.level or 0
+				if title and not seen[title] and level <= build.characterLevel and not raw:find("\nSource: No longer obtainable") and quick(slot, old, item)
+					and build.itemsTab:IsItemValidForSlot(item, slot.slotName) and not (old and old.title == title) then
+					seen[title] = true
+					item:BuildModList()
+					local e = change(base, { repSlotName = slot.slotName, repItem = item }, only)
+					local lines = array()
+					for _, l in ipairs(item.explicitModLines) do -- a unique that changed over time lists its old lines too
+						if item:CheckModLineVariant(l) then lines[#lines + 1] = plain(l.line) end
+					end
+					e.name, e.base, e.level, e.lines = title, item.baseName, level, lines
+					list[#list + 1] = e
+				end
+			end
+		end
+	end
+	return { uniques = list }
 end
 
 function ops.export(q)

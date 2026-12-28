@@ -120,6 +120,18 @@ check("a support on a wand's skill counts", near([x["dps"] for x in more if x["n
 check("only at full mana", r["Zenith I"].get("fullMana") and r["Zenith I"]["percent"] > 10 and "percent" not in r["Nonsense"], r)
 check("nothing stays behind", e.ask("calc", char=witch8)["skills"] == plain)
 
+# The build advice: what each piece is worth, and what is close by.
+start = e.ask("calc", char=witch8)
+w = e.ask("worth", char=witch8)
+check("each item's worth", w["items"] and all("skills" in x for x in w["items"]), w)
+n = e.ask("near", char=witch8, within=4)["near"]
+check("notables close by", n and all(1 <= x["points"] <= 4 and len(x["path"]) == x["points"] and x["path"].count(x["id"]) == 1 for x in n), n[:2])
+u = e.ask("uniques", char=witch8, slot="Helmet")["uniques"]
+check("uniques for a helmet", len(u) > 3 and all(x["level"] <= witch8["level"] and x["lines"] for x in u), [x["name"] for x in u])
+an = e.ask("anoint", char=witch8, most=40)
+check("passives for an amulet", an["total"] > 500 and len(an["anoint"]) >= 35 and all(len(x["recipe"]) == 3 for x in an["anoint"]), an["total"])
+check("advice leaves nothing behind", e.ask("calc", char=witch8) == start)
+
 for bad in ("{", "[]", '{"id":5}', '{"id":5,"op":"calc"}', '{"id":5,"op":"calc","char":{"class":"Bard"}}', '{"id":5,"op":"calc","char":{"class":"Witch","gems":5}}',
             '{"id":5,"op":"swap","char":{"class":"Witch"},"slot":"Helmet","item":"junk"}', '{"id":5,"op":"mods","char":3}'):
     check("an error for " + bad, "error" in e.raw(bad))

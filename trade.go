@@ -349,7 +349,31 @@ func (a *App) priceURL() (string, error) {
 	if err != nil {
 		return "", err
 	}
+	s.width(a.S.Width)
 	return s.url(a.league())
+}
+
+// width makes a price search ask for less than usual, to find more, or for items as good as yours.
+func (s *tradeSearch) width(w string) {
+	share := map[string]float64{"wide": 0.8, "near": 1.15}[w]
+	if share == 0 {
+		return
+	}
+	for i := range s.stats {
+		s.stats[i].value = lower(s.stats[i].value, share)
+	}
+	for k, x := range s.gear {
+		if o, ok := x.(obj); ok {
+			if v, ok := o["min"].(float64); ok {
+				s.gear[k] = obj{"min": lower(v, share)}
+			}
+		}
+	}
+	if w == "wide" && s.atLeast > 2 {
+		s.atLeast--
+	} else if w == "near" {
+		s.atLeast = len(s.stats)
+	}
 }
 
 func gemSearch(g *copiedGem, text string) tradeSearch {

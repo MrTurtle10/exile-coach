@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // MapReport says whether a waystone is a good idea for this build. The modifier texts are the game's (1.0.1).
@@ -19,8 +20,9 @@ type MapReport struct {
 	Verdict      string // Safe to run, Careful or Skip it
 	Reason, Hint string
 	Rewards      []MapReward
-	Worst        []Line // the one or two most dangerous modifiers
-	Lines        []Line // every modifier, most dangerous first. Here bad means dangerous for you, and some a bit harder
+	Worst        []Line      // the one or two most dangerous modifiers
+	Together     []clashView // lines that are worse together
+	Lines        []Line      // every modifier, most dangerous first. Here bad means dangerous for you, and some a bit harder
 }
 
 // MapReward is one of the bonuses the waystone lists, such as Pack Size.
@@ -380,6 +382,7 @@ func judgeMap(text string, p *profile, resist map[string]int) (*MapReport, error
 	short := map[string]string{}
 	for _, m := range mods {
 		l, rule := v.readMapLine(m)
+		l = ownMark(l, p.marks)
 		r.Lines = append(r.Lines, l)
 		total += max(l.credit, 0)
 		if l.Level == "bad" {
@@ -396,6 +399,8 @@ func judgeMap(text string, p *profile, resist map[string]int) (*MapReport, error
 			r.Worst, say = append(r.Worst, l), append(say, s)
 		}
 	}
+	r.Together = worseTogether(r.Lines)
+	total += 1.5 * float64(len(r.Together))
 	gap := 0
 	if p.level > 0 && r.MonsterLevel > 0 {
 		gap = r.MonsterLevel - p.level
@@ -447,7 +452,9 @@ func (a *App) mapProfile() (*profile, error) {
 	if i < 0 {
 		return nil, errors.New("load a build first")
 	}
-	return newProfile(a.S.Build, i, a.S.Worn, a.level()), nil
+	p := newProfile(a.S.Build, i, a.S.Worn, a.level())
+	p.marks = a.S.Marks
+	return p, nil
 }
 
 func (a *App) checkMap(text string) error {
@@ -459,7 +466,7 @@ func (a *App) checkMap(text string) error {
 	if err != nil {
 		return err
 	}
-	a.mapped = r
+	a.mapped, a.mappedAt, a.mapUsed = r, time.Now(), false
 	name := "waystone"
 	if r.Tier > 0 {
 		name = fmt.Sprintf("tier %d waystone", r.Tier)
@@ -478,7 +485,8 @@ func mapSearch(p *profile, resist map[string]int) string {
 	}
 	var hits []hit
 	for _, r := range mapRules {
-		if l, _ := v.readMapLine(r.sample); r.find != "" && l.Level == "bad" {
+		l, _ := v.readMapLine(r.sample)
+		if l = ownMark(l, p.marks); r.find != "" && l.Level == "bad" {
 			hits = append(hits, hit{r.find, l.credit})
 		}
 	}

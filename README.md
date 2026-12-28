@@ -14,7 +14,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 Path of Exile 2 has a huge passive tree, many gems and items full of stats. A build guide helps, but you keep switching between the game and a web page, and the guide can't see your character. Exile Coach reads the guide once, follows your progress through the game's own log, and answers the questions you have while you play:
 
 - **Which guides work?** A Mobalytics or pobb.in link, a Path of Building 2 code, or a `.build` file. See [Guides it can load](#guides-it-can-load).
-- **What do I do next?** The next passive point, gem and upgrade, in one list.
+- **What do I do next?** The next passive point, gem and place to go, in one list.
+- **What makes me stronger?** Gear, gems, supports, runes and flasks in one list, best first. Pick more damage or staying alive.
 - **Is this item better than mine?** Point at it and press a key. You get a clear answer for your character right now, with the change in damage. A great find can beat what your guide lists.
 - **What do I do with this drop?** One word for each: wear, keep, check its price, salvage, disenchant or leave it.
 - **Where do I go?** In each new campaign area: how to find your way, where the bosses are, which loot is worth finding and who you can recruit for Varric's army.
@@ -22,6 +23,7 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 - **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
 - **Is this tablet any good?** What each line is worth, and what to do with it.
 - **What do I craft on this?** The next orb or essence, when to stop, and which stats could still land.
+- **What is this orb for?** What it does, whether to use it on the item you just checked, and what it's worth.
 - **What should I pick up?** A loot filter that makes the gear for your build stand out.
 - **How am I doing?** Your time for each level, deaths, maps and the permanent rewards you still need.
 
@@ -38,6 +40,10 @@ It works for every class, with a guide from [most places players share builds](#
 With one-key checks on, the answer shows beside your mouse, so you can keep looking at the game:
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/card.png" width="420" alt="The card beside the mouse: Swap it, but read this. You would be 8 Strength short, survival goes up 11%">
+
+What helps you most, strong passives close to your path, and what orbs are worth:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/helps.png" width="270" alt="A list of what would make you stronger, best first, with a filter for damage or staying alive"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/near.png" width="270" alt="Strong passives a few points away, with what the path to each adds"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/prices.png" width="270" alt="What common orbs are worth in Exalted Orbs">
 
 A wide window shows two columns. Here is an item check next to the gear you wear:
 
@@ -88,7 +94,7 @@ Guides with a part for each act or level help most while you level. In Path of B
 
 | Key | What it does |
 | --- | --- |
-| **F6** | Checks the item, gem, waystone or tablet against your build |
+| **F6** | Checks the item, gem, orb, waystone or tablet against your build |
 | **F7** | "I wear this": saves the item as yours |
 | **F8** | Searches your guide, areas and bosses |
 | **F9** | Hides or shows the app. Hold it while the app is hidden to look for a moment: it hides again when you let go |
@@ -100,11 +106,11 @@ Guides with a part for each act or level help most while you level. In Path of B
 You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or with Ctrl, Alt or Shift. The game doesn't get these keys while the app runs, so pick ones you don't use. The two side buttons of your mouse work as well, as **Mouse4** and **Mouse5**, but the game still gets those. Turn on **Keys only in the game** to give the keys back to your other programs whenever you leave the game.
 
 ## What you get
-- **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
-- **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out.
+- **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away. Bosses show your resistance to what they deal and a charm to bring. In town it lists what to do before you leave. **What helps you most** ranks gear, gems, supports, runes and flasks by what they would add now, and ☆ keeps one at the top as your goal.
+- **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out. **Strong points close by** lists passives a few points away, also ones your guide doesn't have, with what the whole path adds.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
-- **Gear:** your last item check, what you wear, which slot to upgrade first, your damage and resistances. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add.
-- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it.
+- **Gear:** your last item check, what you wear, which slot to upgrade first, your damage and resistances. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add. **Best uniques for me** tries every unique you have the level for in that slot, and **Best passive for it** tries the 960 or so an amulet can give. Under your numbers you can choose your main skill and see which damage kills you first.
+- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
 
 The buttons at the top right open search, **Mini** (a small overlay with a button to tick each step) and Setup.
 
@@ -130,7 +136,8 @@ Around the answer you also get:
 
 
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
-- **Waystones:** F6 lists what is dangerous for your build and what you get.
+- **Orbs:** F6 says what an orb does. If you checked an item just before, it says whether to use the orb on that. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
+- **Waystones:** F6 lists what is dangerous for your build, which lines are worse together, and what you get. Mark a line with ✕ or ✓ to say it is too dangerous or fine for you. The Journal shows which lines you die to most.
 - **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.
 - **Craft it:** open this under an item check. It says which orb or essence to use next, or to stop. It also lists the best stats that could still land at that item level. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
 - **Shops and stash:** copy the search text from the app and paste it into the game's search box. Useful items light up.
@@ -143,7 +150,7 @@ In the Gear tab, open **Loot filter for your build**, pick the filter you use no
 
 - The gear in your guide, and rare gear of the kind your build wears, stands out on the ground.
 - Your own filter follows below those rules, so everything else looks as you're used to. It works with filters in the game's folder and with ones you follow on the Path of Exile website.
-- If you want, it hides normal and magic gear for other builds in maps.
+- If you want, it hides normal and magic gear for other builds in maps, and plain gear far below the area's level.
 - The app tells you when your guide or the filter below it has changed. Then make it again and reload it in the game.
 
 ### The game's own Build Planner
@@ -155,12 +162,14 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Jewels aren't counted, and neither are flasks and charms in use.
 - The game's log doesn't say which attribute you picked, so the app assumes you followed its advice. For points you took before version 4.10, it assumes your build's main attribute. Correct any under **Taken** in the Points tab.
+- **Strong points**, **uniques** and **runes** are compared one at a time with what you have now. What a unique does beyond its numbers may not count, so read it.
+- Orb prices are the average of one hour, from the list of the league you chose. They change.
 - **Best for you right now** uses ordinary rolls for your level, not the best ones. Skill levels are listed apart as a lucky find.
 - How important a stat is, how dangerous a waystone is and how much a tablet line is worth and the resistance goals are judgements, not game data.
 - A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
 - The game doesn't publish how likely each stat is, so **Craft it** gives no odds.
 - Area hints and army recruits come from public guides, and areas are random. They say where things usually are. One recruiting place in act 4, Plunder's Point, is missing.
-- What an item gives when you salvage or disenchant it comes from public guides too. The app doesn't know prices, so **Check its price** only says that players may want it.
+- What an item gives when you salvage or disenchant it comes from public guides too. The app knows prices of orbs only, not of gear, so **Check its price** only says that players may want it.
 - Game data is for game version 1.0.1, from Path of Building 2 0.28.1. A patch can make them wrong.
 
 **Copy to Path of Building** in the Gear tab gives you a code to open your character there.
@@ -200,7 +209,7 @@ There are no accounts and no tracking. In Setup, green labels mark what stays on
 - **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, permanent rewards, trades, who joins your area and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
 - **It looks for saved guides:** `.html` files next to the app until a guide is loaded, and new ones in Downloads, Desktop and Documents for up to 30 minutes after you ask to load a link.
 - **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it. It also lists your loot filters in the game's folder, and reads the one you pick.
-- **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches and wiki pages open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
+- **It goes online** for two things. When you press **Load** on a link, it gets that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. When you press **Get the prices**, it gets the public hourly price list of orbs from web.poecdn.com, which belongs to Grinding Gear Games. It sends nothing about you or your character. A code or a file is read on your PC. Trade searches and wiki pages open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
 - **It saves** your progress in `%APPDATA%\ExileCoach`, including character names and the last items you checked. **Backup** in Setup saves a copy to your Documents folder and can bring one back. To remove everything, delete that folder and the app's folder.
 
 ## The game's rules
