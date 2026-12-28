@@ -42,11 +42,13 @@ type Engine struct {
 	run       *engineRun
 	last      int // the last question's id
 	used      time.Time
+	saving    bool      // its answers will be written soon
 	failed    time.Time // when it last wouldn't start
 	problem   error
 	idle      time.Duration
 	startWait time.Duration
 	command   func(folder string) (*exec.Cmd, error)
+	known     *answers
 }
 
 // engineRun is one running calculator.
@@ -79,12 +81,32 @@ func (e *Engine) Ask(question map[string]any, wait time.Duration) (json.RawMessa
 	if e.off.Load() {
 		return nil, errOff
 	}
+	if e.known == nil {
+		e.known = readAnswers(filepath.Join(e.dir, "answers.json.gz"), engineName())
+	}
+	key := questionKey(question)
+	if answer := e.known.get(key); answer != nil {
+		return answer, nil
+	}
 	if err := e.start(); err != nil {
 		return nil, err
 	}
 	answer, err := e.ask(question, wait)
 	e.used = time.Now()
+	if err == nil && question["op"] != "ping" {
+		if e.known.put(key, answer); !e.saving {
+			e.saving = true
+			time.AfterFunc(5*time.Second, e.save) // together, because answers come in bursts
+		}
+	}
 	return answer, err
+}
+
+func (e *Engine) save() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.saving = false
+	e.known.save()
 }
 
 // Stop ends the calculator after the question it's working on. The next question starts it again.
@@ -95,6 +117,9 @@ func (e *Engine) Stop() {
 }
 
 func (e *Engine) stop() {
+	if e.known != nil {
+		e.known.save()
+	}
 	if e.run == nil {
 		return
 	}
@@ -267,6 +292,12 @@ func (t *tail) Write(p []byte) (int, error) {
 
 var engineFolder = regexp.MustCompile(`^engine-[0-9a-f]{12}$`)
 
+// engineName changes with the calculator.
+var engineName = sync.OnceValue(func() string {
+	sum := sha256.Sum256(engineZip)
+	return "engine-" + hex.EncodeToString(sum[:6])
+})
+
 // unpackEngine puts the calculator's files in a folder of their own and returns it. It checks every file each time and
 // repairs what is missing or damaged, so two copies of the app can do this at once.
 func unpackEngine(dir string) (string, error) {
@@ -278,8 +309,7 @@ func unpackEngine(dir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	sum := sha256.Sum256(engineZip)
-	name := "engine-" + hex.EncodeToString(sum[:6])
+	name := engineName()
 	folder, err := filepath.Abs(filepath.Join(dir, name))
 	if err != nil {
 		return "", err

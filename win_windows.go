@@ -364,6 +364,7 @@ func openWindow(url, profile string) error {
 					"--no-default-browser-check", "--autoplay-policy=no-user-gesture-required",
 					// The game needs the memory. This window shows one local page, so it can do without these.
 					"--disable-extensions", "--disable-sync", "--disable-background-networking",
+					"--disable-component-update", "--disk-cache-size=10485760", // Edge downloaded hundreds of MB of extras
 					"--disable-features=CalculateNativeWinOcclusion,SpareRendererForSitePerProcess").Start()
 			}
 		}

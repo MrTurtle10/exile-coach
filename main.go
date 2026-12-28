@@ -33,7 +33,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.7"
+	version     = "6.8"
 	address     = "127.0.0.1:47613"
 )
 
@@ -1538,6 +1538,9 @@ func (a *App) showApp(url, profile string, open, tookOver bool) {
 		a.letGo()
 		a.mu.Unlock()
 		return
+	}
+	if open {
+		tidyWindow(profile)
 	}
 	for try := 0; try < 2; try++ {
 		if open {

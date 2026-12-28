@@ -197,3 +197,44 @@ func TestRealEngine(t *testing.T) {
 	}
 	t.Logf("%s", b)
 }
+
+func TestAnswersKept(t *testing.T) {
+	e := fakeEngine(t)
+	ask := func(e *Engine, item string) string {
+		t.Helper()
+		b, err := e.Ask(map[string]any{"op": "swap", "item": item}, 10*time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	first, other := ask(e, "ring"), ask(e, "belt")
+	if first == other || ask(e, "ring") != first {
+		t.Fatal("the same question should give the same answer, and another question another one")
+	}
+	e.Ask(map[string]any{"op": "bad"}, 10*time.Second)
+	if len(e.known.Order) != 2 {
+		t.Fatal("only good answers are kept:", e.known.Order)
+	}
+	e.Stop()
+	later := newEngine(e.dir)
+	later.command = func(string) (*exec.Cmd, error) { t.Error("it started for a known question"); return nil, errStopped }
+	if ask(later, "ring") != first {
+		t.Fatal("it forgot the answer")
+	}
+	path := filepath.Join(e.dir, "answers.json.gz")
+	if len(readAnswers(path, "engine-new").Known) != 0 {
+		t.Fatal("another calculator may answer differently")
+	}
+	os.WriteFile(path, []byte("broken"), 0o600)
+	s := readAnswers(path, engineName())
+	for i := range answersKept + 5 {
+		s.put(fmt.Sprint(i), json.RawMessage("{}"))
+	}
+	if len(s.Known) != answersKept || s.get("4") != nil || s.get("5") == nil {
+		t.Fatal("the oldest answers should make room")
+	}
+	if files, _ := filepath.Glob(filepath.Join(e.dir, "answers-*")); len(files) != 0 {
+		t.Fatal("left behind:", files)
+	}
+}

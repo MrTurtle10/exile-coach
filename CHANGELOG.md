@@ -2,6 +2,12 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.8
+
+- Clears out what Edge piles up for the app's window, such as a wallet, shopping and old caches. That was over 500 MB on one PC. It happens when the app opens and the folder is over 100 MB. The window keeps its place and size
+- Stops Edge from downloading those extras for this window again
+- Remembers damage answers after you close the app. When nothing changed, it opens with your numbers without starting the damage calculator, and checking the same item again is instant
+
 ## 6.7
 
 - F6 answers for everything you can pick up: omens, catalysts, bones, splinters, alloys, trial keys, relics, boss keys, vault keys and logbooks. Trial keys and logbooks were called "Skip" before, and now it says to keep them and why

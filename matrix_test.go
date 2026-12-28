@@ -284,7 +284,7 @@ func TestRealItems(t *testing.T) {
 			t.Errorf("%s: %v", what, err)
 			return r
 		}
-		if x := changes(full.Before, full.After, a.mainSkills(), 3); fmt.Sprint(x) != fmt.Sprint(r.Damage) {
+		if x := withPools(changes(full.Before, full.After, a.mainSkills(), 3), full.Before.Stats, full.After.Stats); fmt.Sprint(x) != fmt.Sprint(r.Damage) {
 			t.Errorf("%s: the app says %v, two characters say %v", what, r.Damage, x)
 		}
 		return r
