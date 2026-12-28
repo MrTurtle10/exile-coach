@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"slices"
@@ -41,6 +42,7 @@ type ItemReport struct {
 	mineType, mineStats   int        // how the item you wear scores, to explain the answer
 	all                   []Line     // every line, even when Lines is left out
 	same                  bool       // this is the item you wear
+	Offered               string     `json:",omitempty"` // a better one you checked, which you may have put on by now
 	Damage                []Change   `json:",omitempty"` // calculated by Path of Building
 	Craft                 *CraftPlan `json:",omitempty"` // what to do with it next
 	Watch                 []string   `json:",omitempty"` // problems it would cause, such as a skill you could no longer use
@@ -653,7 +655,9 @@ func judge(it Item, b *Build, i int, worn map[string]Item, level int) (*ItemRepo
 				r.Verdict, r.Reason = "Save it", "Your "+strings.ToLower(bases[held.Base].Kind)+" needs both hands, so this has to wait."
 			} else if !twoHands(stage) {
 				r.slotKey, r.CanWear = set1Off, true
-				r.Reason += " It's fine to hold until you find a better off hand."
+				if _, held := worn[set1Off]; !held {
+					r.Reason += " It's fine to hold until you find a better off hand."
+				}
 			}
 		case "utilityflask", "lifeflask", "manaflask": // everyone uses these, whether the guide lists them or not
 			r.Verdict = "Small help"
@@ -802,6 +806,9 @@ func (c bench) loose(it Item) (*ItemReport, error) {
 		return nil, fmt.Errorf("I check gear, gems, jewels and runes, so I can't judge %s", strings.Split(it.Name, ", ")[0])
 	}
 	r := &ItemReport{Item: it, Slot: it.Class}
+	if it.Rarity == "Currency" && slices.ContainsFunc(it.Mods, slotPrefix.MatchString) {
+		return c.rune(r), nil
+	}
 	good, some := 0, 0
 	for _, m := range it.Mods {
 		l := c.p.readLine(m, progress(c.b.Stages[c.i], c.level))
@@ -822,4 +829,92 @@ func (c bench) loose(it Item) (*ItemReport, error) {
 		r.Verdict, r.Reason = "Skip", "None of its stats clearly help your build."
 	}
 	return r, nil
+}
+
+// rune says where a rune does the most, out of the gear you wear. Each of its lines names the gear it's for.
+func (c bench) rune(r *ItemReport) *ItemReport {
+	share := progress(c.b.Stages[c.i], c.level)
+	worth := map[string]int{"good": 2, "some": 1}
+	free, full, line, place := "", "", "", ""
+	best, bestFree, bestFull := 0, 0, 0
+	for _, m := range r.Item.Mods {
+		l := c.p.readLine(m, share)
+		r.Lines = append(r.Lines, l)
+		on, does, ok := strings.Cut(m, ": ")
+		w := worth[l.Level]
+		if !ok || w == 0 {
+			continue
+		}
+		if w > best {
+			best, place, line = w, on, does
+		}
+		for _, slot := range slices.Sorted(maps.Keys(c.worn)) {
+			it := c.worn[slot]
+			if !runeGoesOn(on, it) || strings.Contains(slot, "set 2") || locked.MatchString(strings.ReplaceAll(it.Raw, "\r", "")) {
+				continue
+			}
+			w := w
+			if anyDefence.MatchString(does) { // it only raises what the item has, which may not be what you build
+				w = worth[c.p.readLine(anyDefence.ReplaceAllString(does, "increased "+defencesOf(it)), share).Level]
+			}
+			if socketsOn(it.Raw) > strings.Count(it.Raw, "(rune)") {
+				if w > bestFree {
+					bestFree, free = w, "Put it in your "+it.Name+": "+does+"."
+				}
+			} else if socketsOn(it.Raw) == 0 && takesRunes(it) && w > bestFull {
+				bestFull, full = w, it.Name
+			}
+		}
+	}
+	switch {
+	case best == 0:
+		r.Verdict, r.Reason = "Skip", "None of its stats clearly help your build."
+	case free != "":
+		r.Verdict, r.Reason = "Useful", free
+	default:
+		r.Verdict, r.Reason = "Save it", fmt.Sprintf("Best in %s, for %s, but nothing you wear has a free socket for it.", strings.ToLower(place), line)
+		if full != "" {
+			r.Reason += " An Artificer's Orb can add a socket to your " + full + "."
+		}
+	}
+	return r
+}
+
+var anyDefence = regexp.MustCompile(`increased Armour, Evasion and Energy Shield$`)
+
+// defencesOf names the defences an item has, in the game's words.
+func defencesOf(it Item) string {
+	var l []string
+	for _, d := range []string{"Armour", "Evasion Rating", "Energy Shield"} {
+		if strings.Contains(it.Raw, "\n"+d+": ") {
+			l = append(l, strings.TrimSuffix(d, " Rating"))
+		}
+	}
+	if len(l) == 1 && l[0] == "Evasion" {
+		return "Evasion Rating"
+	}
+	return strings.Join(l, " and ")
+}
+
+// runeGoesOn reads the gear a line of a rune names, such as "Wand or Staff" or "Martial Weapon".
+func runeGoesOn(on string, it Item) bool {
+	if !takesRunes(it) {
+		return false
+	}
+	slug, on := itemClasses[it.Class], strings.ToLower(on)
+	caster := slug == "wand" || slug == "staff"
+	armour := slices.Contains([]string{"body-armour", "helmet", "gloves", "boots", "shield", "buckler", "focus"}, slug)
+	switch {
+	case strings.Contains(on, "all equipment"):
+		return true
+	case strings.Contains(on, "martial weapon"):
+		return !armour && !caster
+	case strings.Contains(on, "armour") && !strings.Contains(on, "body"):
+		return armour
+	case strings.Contains(on, "caster weapon"):
+		return caster
+	}
+	return slices.ContainsFunc(strings.FieldsFunc(on, func(r rune) bool { return r == ',' || r == ' ' }), func(w string) bool {
+		return strings.HasPrefix(slug, w) && len(w) > 3 || slug == "focus" && w == "foci" || slug == "body-armour" && w == "body"
+	})
 }

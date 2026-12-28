@@ -309,6 +309,9 @@ func drawCard(dc uintptr, c *mouseCard, s float64, width, height int32, measure 
 		if text == "" {
 			return
 		}
+		if _, ok := cardColors[color]; !ok { // such as the rarity of a rune, which is "Currency"
+			color = "Normal"
+		}
 		f, _ := syscall.UTF16PtrFromString(face)
 		font, _, _ := pCreateFont.Call(uintptr(-int32(float64(size)*s)), 0, 0, 0, uintptr(weight), 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(f)))
 		old, _, _ := pSelect.Call(dc, font)

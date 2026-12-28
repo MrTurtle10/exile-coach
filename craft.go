@@ -198,7 +198,7 @@ func (c bench) craft(r *ItemReport) *CraftPlan {
 	for _, l := range lines {
 		if c.p.readLine(l, share).Level == "good" {
 			good++
-			p.Has = append(p.Has, l)
+			p.Has = addUp(p.Has, l)
 		}
 	}
 	all := c.couldLand(pool, level, lines)
@@ -243,7 +243,7 @@ func (c bench) craft(r *ItemReport) *CraftPlan {
 			p.Do = "It's finished"
 			p.Why = "It's full, and most of it helps you. A Divine Orb rolls its numbers again, but they can also go down."
 		case roomPre+roomSuf == 0:
-			p.Do = "It's full, so wear it as it is"
+			p.Do = "It's full, so no orb adds to it"
 			p.Why = "A Chaos Orb swaps one random stat for another, and it can take a good one. Only risk that on a spare."
 		case len(p.Could) == 0:
 			p.Do, p.Why = "Leave it as it is", "Nothing that still fits would help you much."
@@ -459,4 +459,24 @@ func qualityTip(it Item) string {
 		what = "Armourer's Scraps"
 	}
 	return "Raise its quality to 20% with " + what + ". That never risks a stat."
+}
+
+// addUp adds a stat to the list. Two modifiers can give the same stat, and the game shows those as one line.
+func addUp(l []string, stat string) []string {
+	num := func(s string) (string, float64) {
+		m := number.FindAllString(s, -1)
+		if len(m) != 1 {
+			return "", 0
+		}
+		v, _ := strconv.ParseFloat(m[0], 64)
+		return strings.Replace(s, m[0], "#", 1), v
+	}
+	kind, v := num(stat)
+	for i, old := range l {
+		if k, was := num(old); kind != "" && k == kind {
+			l[i] = strings.Replace(kind, "#", strconv.FormatFloat(was+v, 'g', -1, 64), 1)
+			return l
+		}
+	}
+	return append(l, stat)
 }

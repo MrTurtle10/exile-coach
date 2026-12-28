@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -15,6 +17,7 @@ type OrbReport struct {
 	For             string // the item it was compared with
 	Right           string // yes, no, or empty when that can't be said
 	Why             string
+	Mine            string // what you wear that it's good for
 	Worth           string
 }
 
@@ -101,6 +104,9 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 		if o.gear && item != nil {
 			r.judge(o, item)
 		}
+		if r.Right != "yes" {
+			r.Mine = a.goodOnMine(o.name)
+		}
 	case strings.HasPrefix(name, "Omen of "):
 		r.Does = "Changes what your next use of a certain orb does. Read it, and switch it on before you use the orb."
 		r.Use = "Sell it if you don't craft."
@@ -122,6 +128,47 @@ func (a *App) checkOrb(name, text string, item *ItemReport) error {
 	}
 	a.orb = r
 	return nil
+}
+
+// goodOnMine names the pieces you wear that an orb would help, as the crafting steps see it.
+func (a *App) goodOnMine(orb string) string {
+	var on []string
+	i := a.stageIndex()
+	for _, slot := range slices.Sorted(maps.Keys(a.S.Worn)) {
+		it, hit := a.S.Worn[slot], false
+		if locked.MatchString(strings.ReplaceAll(it.Raw, "\r", "")) || it.Raw == "" || strings.Contains(slot, "set 2") {
+			continue
+		}
+		if orb == "Artificer's Orb" {
+			hit = it.Rarity != "Unique" && takesRunes(it) && socketsOn(it.Raw) == 0
+		} else if i >= 0 {
+			if r, err := judge(it, a.S.Build, i, a.S.Worn, a.level()); err == nil {
+				a.plan(r, i)
+				hit = r.Craft != nil && r.Craft.Go && (strings.HasPrefix(r.Craft.Do, orb) || strings.Contains(r.Craft.Why, "use a "+orb))
+			}
+		}
+		if hit {
+			on = append(on, it.Name)
+		}
+	}
+	if len(on) == 0 {
+		return ""
+	}
+	more := ""
+	if len(on) > 3 {
+		more = fmt.Sprintf(" and %d more", len(on)-3)
+		on = on[:3]
+	}
+	return "It fits what you wear: " + strings.Join(on, "; ") + more + "."
+}
+
+// takesRunes says whether an item can have rune sockets: weapons and armour, but no jewellery, belts or flasks.
+func takesRunes(it Item) bool {
+	switch slug := itemClasses[it.Class]; slug {
+	case "", "ring", "amulet", "belt", "lifeflask", "manaflask", "utilityflask", "quiver", "sceptre", "trap":
+		return false
+	}
+	return true
 }
 
 // judge says whether the orb works on the item, and whether it's a good idea.

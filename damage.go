@@ -426,7 +426,7 @@ func (a *App) countItem() {
 	} else if err != nil {
 		r.Watch, r.failed = []string{"I couldn't work out its damage. " + sentence(err)}, true
 	} else {
-		r.Damage = changes(got.Before, got.After, order, 3)
+		r.Damage = withPools(changes(got.Before, got.After, order, 3), got.Before.Stats, got.After.Stats)
 		r.Watch = news(got.Before.Warnings, got.After.Warnings, 3)
 		if strings.Contains(r.slotKey, "Main hand") {
 			lost := []string{}
@@ -770,6 +770,19 @@ func changes(before, after Sums, order []string, limit int) (out []Change) {
 		}
 	}
 	return
+}
+
+// withPools adds what an item does to your life, energy shield and mana, when that's enough to notice.
+func withPools(l []Change, before, after map[string]float64) []Change {
+	var pools []Change
+	for _, p := range []struct{ key, name string }{{"life", "maximum life"}, {"energyShield", "energy shield"}, {"mana", "maximum mana"}} {
+		x, y := before[p.key], after[p.key]
+		if d := math.Round(y - x); math.Abs(d) >= max(5, x*0.05) {
+			pools = append(pools, Change{p.name, fmt.Sprintf("%+.0f", d)})
+		}
+	}
+	at := slices.IndexFunc(l, func(c Change) bool { return c.Name == "survival" }) + 1
+	return slices.Insert(l, at, pools...)
 }
 
 func tidy(v float64) float64 { return math.Round(v*10) / 10 }

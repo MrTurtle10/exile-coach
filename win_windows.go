@@ -469,6 +469,10 @@ func lettingGo() bool {
 // copyFromGame presses Ctrl+C once for the player, and only while the game is in front. One key press
 // in, one action out: that's what the game's rules allow a tool to do.
 func copyFromGame(problem *error) bool {
+	if frontTitle() == windowTitle && titled(gameTitle) != 0 && !backToGame() {
+		*problem = errors.New("click the game once, then press the key again")
+		return false
+	}
 	if frontTitle() != gameTitle {
 		return false // use what the player copied before
 	}
@@ -494,6 +498,20 @@ func copyFromGame(problem *error) bool {
 		}
 	}
 	*problem = errNothing
+	return false
+}
+
+// backToGame gives the keyboard back to the game after a click in the app's window. The mouse is over the game again by
+// then, but the game gets no keys until it's in front.
+func backToGame() bool {
+	pSetForeground.Call(titled(gameTitle))
+	for i := 0; i < 15; i++ {
+		time.Sleep(20 * time.Millisecond)
+		if frontTitle() == gameTitle {
+			time.Sleep(100 * time.Millisecond) // it needs a few frames to notice
+			return true
+		}
+	}
 	return false
 }
 

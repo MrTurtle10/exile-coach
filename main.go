@@ -32,7 +32,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.2"
+	version     = "6.3"
 	address     = "127.0.0.1:47613"
 )
 
@@ -135,6 +135,8 @@ type App struct {
 	areaLevel, lastID int
 	run               Run
 	diary             *Diary
+	offer             string          // the slot of the item checked last
+	offered           map[string]Item // by slot: what the app said to swap to, until you save what you wear there
 	sums              counter
 	through           bool      // clicks go through the window to the game
 	clocked           time.Time // when the page last heard about the time played
@@ -737,7 +739,17 @@ func (a *App) check(text string) (string, error) {
 	if a.last != nil {
 		a.before = a.last
 	}
+	if a.offer != "" && a.last != nil && a.last.CanWear && (a.last.Swap == "swap" || a.last.Swap == "catch") { // by now it knows the damage too
+		if a.offered == nil {
+			a.offered = map[string]Item{}
+		}
+		a.offered[a.offer] = a.last.Item
+	}
+	a.offer = ""
 	item := a.last
+	if item != nil && len(slotsFor(item.Item)) == 0 { // an orb never goes on a rune or a jewel
+		item = nil
+	}
 	if item == nil && a.orb != nil {
 		item = a.before
 	}
@@ -768,6 +780,14 @@ func (a *App) checkItem(text string) error {
 		return err
 	}
 	a.last = r
+	if slot := r.slotKey; r.same {
+		r.Offered = a.offered[slot].Name
+		if r.Offered != "" {
+			r.Reason = "If you put on " + r.Offered + " instead, point at that and press " + a.key(2) + "."
+		}
+	} else if len(slotsFor(r.Item)) > 0 {
+		a.offer = slot
+	}
 	a.noteCheck(r)
 	a.noteAnswer(r)
 	if r.Verdict == "Keep" {
@@ -1057,6 +1077,7 @@ func (a *App) switchHero(name string) {
 	delete(a.S.Others, name)
 	a.S.Hero, a.S.Build, a.S.Stage, a.S.Fixed, a.S.Gems, a.S.Visited, a.S.Worn, a.S.Waiting = name, k.Build, k.Stage, k.Fixed, k.Gems, k.Visited, k.Worn, k.Waiting
 	a.S.Snap, a.S.Cleared = k.Snap, k.Cleared
+	a.offer, a.offered = "", nil
 	a.last, a.before, a.gem, a.mapped, a.tablet, a.orb, a.recap, a.lastGem = nil, nil, nil, nil, nil, nil, nil, false
 	a.placed, a.scanned = nil, nil // or Undo would bring the other character's gear along
 	a.fill()
@@ -1215,6 +1236,16 @@ func (a *App) do(r request) (any, error) {
 			a.send("notice", obj{"tab": tab, "text": ""})
 		}
 	case "wear":
+		if r.ID == "offered" && a.last != nil { // you had put it on already
+			it, ok := a.offered[a.last.slotKey]
+			if !ok {
+				return nil, errors.New("check that item again first")
+			}
+			a.wear(a.last.slotKey, it)
+			a.lastGem = false
+			err = a.showAfter(it)
+			break
+		}
 		if r.ID != "" { // the button says which kind it means
 			a.lastGem = r.ID == "gem"
 		}

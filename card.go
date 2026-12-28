@@ -76,6 +76,25 @@ func (a *App) answer(problem string) *mouseCard {
 		c.add("", "%s", a.tablet.Reason)
 		c.add("dim", "%s", a.tablet.Next)
 		return c
+	case a.orb != nil:
+		c := &mouseCard{Word: "Use it", Kind: "good", Name: a.orb.Name, Rarity: "Normal"}
+		switch a.orb.Right {
+		case "yes":
+			c.add("ok", "On %s.", a.orb.For)
+		case "no":
+			c.Word, c.Kind = "Not on that item", "no"
+			c.add("", "%s", short(a.orb.Why))
+		default:
+			c.Word, c.Name, c.Kind = a.orb.Name, "", "wait"
+			c.add("", "%s", short(a.orb.Does))
+		}
+		if a.orb.Mine != "" {
+			c.add("ok", "%s", a.orb.Mine)
+		} else if a.orb.Right != "yes" {
+			c.add("dim", "%s", short(a.orb.Use))
+		}
+		c.add("gold", "%s", a.orb.Worth)
+		return c
 	case a.last != nil:
 		return itemAnswer(a.last)
 	}
@@ -99,6 +118,8 @@ func (a *App) scanAnswer() *mouseCard {
 // word is the answer in as few words as possible, for the card and for the page.
 func (r *ItemReport) word() (text, kind string) {
 	switch {
+	case r.same && r.Offered != "":
+		return "Still wearing this?", "wait"
 	case r.same:
 		return "You're wearing this", "good"
 	case r.Need != "":
@@ -231,6 +252,9 @@ func itemAnswer(r *ItemReport) *mouseCard {
 	if r.Fate != nil && r.Fate.Word != doWear && r.Fate.Why != "" {
 		c.add("gold", "%s: %s", r.Fate.Word, lowerFirst(short(r.Fate.Why)))
 	}
+	if r.Swap == "swap" && !r.Counting && r.Need == "" {
+		c.add("dim", "Put it on, then point at it and press the \"I wear it\" key.")
+	}
 	if r.Sure == "guess" {
 		c.add("dim", "%s", short(r.SureWhy))
 	}
@@ -258,6 +282,11 @@ func (a *App) popUp(problem string, fresh bool) {
 			a.S.KnowsKey = true
 			c.add("dim", "%s brings my window back, and hides it.", a.key(4))
 		}
+		for i := range c.Lines {
+			c.Lines[i].Text = strings.ReplaceAll(c.Lines[i].Text, `the "I wear it" key`, a.key(2))
+		}
 		showCard(c, fresh, a.S.TextSize == "large")
+	} else if fresh { // an old answer next to a new check is misleading
+		hideCard()
 	}
 }

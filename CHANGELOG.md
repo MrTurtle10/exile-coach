@@ -2,6 +2,14 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.3
+
+- F6 works right after you clicked in the app: it goes back to the game first
+- Runes say which piece of your gear to put them in. Orbs name what you wear that they fit, and answer beside the mouse too
+- "Swap it" also shows the life, energy shield and mana you gain or lose
+- F6 on a piece you just took off asks whether you put the better one on, with one button to save it
+- A shorter list of what's new when an update is ready
+
 ## 6.2
 
 - Skill damage counts Zenith, as the game does. Essence Drain and Chaos Bolt now come out within 2% of the game's own numbers

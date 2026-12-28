@@ -175,6 +175,7 @@ func (a *App) wear(slot string, it Item) {
 		delete(a.S.Worn, otherHand(slot))
 	}
 	a.S.Worn[slot] = it
+	delete(a.offered, slot)
 	var keep []Item
 	for _, w := range a.S.Waiting {
 		if !sameItem(w, it) {

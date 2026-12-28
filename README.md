@@ -108,6 +108,8 @@ Guides with a part for each act or level help most while you level. In Path of B
 
 **With them off,** which is how the app starts, press Ctrl+C in the game first, then F6 or F7. If you press F7 right after a check, it saves the item you just checked.
 
+If you clicked in the app just before, F6 and F7 bring the game back to the front first. They still send it one Ctrl+C.
+
 You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or with Ctrl, Alt or Shift. The game doesn't get these keys while the app runs, so pick ones you don't use. The two side buttons of your mouse work as well, as **Mouse4** and **Mouse5**, but the game still gets those. Turn on **Keys only in the game** to give the keys back to your other programs whenever you leave the game.
 
 ## What you get
@@ -142,7 +144,8 @@ Around the answer you also get:
 
 
 - **What is it worth?** and **Find a better one** open a filled-in search on the official trade site in your browser. Set your league in Setup.
-- **Orbs:** F6 says what an orb does. If you checked an item just before, it says whether to use the orb on that. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
+- **Runes:** F6 says which piece of your gear to put a rune in, or which kind of gear it is best for when nothing has a free socket.
+- **Orbs:** F6 says what an orb does and which pieces you wear it fits. If you checked an item just before, it says whether to use the orb on that. **What orbs are worth** gets the hourly prices of the Currency Exchange when you press the button.
 - **Waystones:** F6 lists what is dangerous for your build, which lines are worse together, and what you get. Mark a line with ✕ or ✓ to say it is too dangerous or fine for you. The Journal shows which lines you die to most.
 - **Tablets:** F6 shows what each line is worth, how many uses are left and whether to add another line.
 - **Craft it, step by step:** open this under an item check. It shows the whole way from a plain base to a finished item, marks the step yours is at, and says when to stop. Check the item again after each orb and the steps move on. Tick the stats you want most, and the steps aim for those, such as with an essence. If you got the orb prices, each step shows its cost. Press Ctrl+Alt+C on the item in game, then F6 with one-key checks off, to count its free places exactly.
