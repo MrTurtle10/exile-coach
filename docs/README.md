@@ -6,6 +6,7 @@ The main README shows these. Use a made-up character name, no chat and no other 
 - `share.png`: the picture that shows when someone shares the link (Settings, Social preview)
 - `now.png`: the Now tab in a new area
 - `gear.png`: an item check with the two items side by side
+- `card.png`: the card beside the mouse, cut out of a screenshot
 - `slot.png`: a gear slot with "Best for you right now"
 - `gems.png`: supports for a skill in the Gems tab, with the damage each one adds
 - `wide.png`: an item check in a wide window, 1000 by 760

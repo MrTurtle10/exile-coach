@@ -14,7 +14,8 @@ type Pair struct {
 	Way              string // up, down, same, or "" when your build has no use for it
 	Level, Why       string // as in Line
 	Rank             int
-	Tier             int `json:",omitempty"` // of the new item's line
+	Tier             int    `json:",omitempty"` // of the new item's line
+	Roll             string `json:",omitempty"`
 }
 
 type amount struct {
@@ -90,7 +91,7 @@ func pairs(yours, fresh []Line) []Pair {
 			}
 			if b.new != nil {
 				p.New, now = shown(b.new)
-				p.Tier = b.new.line.Tier
+				p.Tier, p.Roll = b.new.line.Tier, b.new.line.Roll
 			}
 			diff := now - was
 			if level == "bad" && lead.size >= 0 { // more of a drawback is worse

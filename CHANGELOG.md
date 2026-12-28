@@ -2,6 +2,19 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 5.0
+
+- The answer to an item check now shows beside your mouse, so you can keep looking at the game. Turn it off in Setup
+- One word for every drop: wear, keep, check its price, salvage, disenchant or leave it
+- What an item costs you comes first, and the app says how sure it is
+- Shows how good each roll is, what 20% quality would add, and your resistances after the next act's penalty
+- Recent checks: the last items you checked, the best for each slot, and Pin it
+- The army recruits of every act, such as Yseld in Ogham Village, in each area and in the Journal
+- Hold F9 to look at the hidden app for a moment
+- The side buttons of your mouse work as keys, and the keys can work only in the game
+- Backup and restore in Setup, and a button for an item's wiki page
+- Mark an answer as wrong, and it goes into your problem report
+
 ## 4.12
 
 - Item checks now look at what makes you stronger right now, not only at how close an item is to your guide

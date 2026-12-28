@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -139,6 +140,17 @@ func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
 		a.last = r
 		a.countItem()
 		out += fmt.Sprintf("  find for %s: %s %v\n      guide alone: %s (%d%% against %d%%), answer: %s. %s %s %v %v\n", r.slotKey, it.Name, it.Mods, was, r.Score, r.Equipped, r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch)
+		c := itemAnswer(r)
+		out += fmt.Sprintf("      card: %s | %v | %s because %s\n", c.Word, c.Lines, r.Sure, r.SureWhy)
+		has := func(kind string) bool {
+			return slices.ContainsFunc(c.Lines, func(l cardLine) bool { return l.Kind == kind })
+		}
+		if r.Swap == "catch" && !has("bad") || r.Swap == "swap" && !has("ok") && !has("") {
+			t.Errorf("%sthe card doesn't say why: %+v", out, c)
+		}
+		if wear := r.Swap == "swap" || r.Swap == "catch"; r.Fate == nil || r.Sure == "" || wear != (r.Fate.Word == doWear) || wear == (c.Kind == "no") || len(c.Lines) == 0 {
+			t.Errorf("%sthe card and the answer disagree: %s, %+v, %+v", out, r.Swap, r.Fate, c)
+		}
 	}
 	r := rand.New(rand.NewSource(int64(x.level)))
 	for _, slot := range slotsNow {

@@ -30,7 +30,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "4.12"
+	version     = "5.0"
 	address     = "127.0.0.1:47613"
 )
 
@@ -71,6 +71,10 @@ type Saved struct {
 	Guess     string                       // a character the app picked by itself, until you say it's yours
 	NotMe     []string                     // names that belong to other players
 	TextSize  string                       // small, large, or empty for normal
+	Checked   []Checked                    // the items checked last, newest first
+	Flags     []Flagged                    // answers the player says are wrong
+	NoCard    bool                         // no answer beside the mouse
+	GameKeys  bool                         // the keys only work while the game or the app is in front
 }
 
 // Kept is what you ticked and loaded for a character you aren't playing now.
@@ -642,7 +646,7 @@ func (a *App) view() obj {
 	gear := a.gearOverview()
 	first := a.upgradeFirst(gear)
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "army": a.army(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "checked": a.checkedList(), "flagged": a.isFlagged(), "card": !a.S.NoCard, "gameKeys": a.S.GameKeys, "build": nil}
 	if h := a.heroes[a.S.Hero]; h != nil {
 		v["level"] = h.Level
 	}
@@ -712,6 +716,9 @@ func (a *App) check(text string) (string, error) {
 	if isTablet(text) {
 		return "Gear", a.checkTablet(text)
 	}
+	if why := cantTell(text, a.S.Build); why != "" {
+		return "Gear", errors.New(why)
+	}
 	return "Gear", a.checkItem(text)
 }
 
@@ -721,6 +728,8 @@ func (a *App) checkItem(text string) error {
 		return err
 	}
 	a.last = r
+	a.noteCheck(r)
+	a.noteAnswer(r)
 	if r.Verdict == "Keep" {
 		dup := false
 		for _, w := range a.S.Waiting {
@@ -750,12 +759,14 @@ func (a *App) appraise(text string) (*ItemReport, error) {
 
 func (a *App) judge(it Item) (*ItemReport, error) {
 	i := a.stageIndex()
+	it.rolls = rollsOn(it)
 	if i < 0 {
 		return nil, errors.New("load a build first")
 	}
 	r, err := judge(it, a.S.Build, i, a.S.Worn, a.level())
 	if err == nil {
 		r.Craft = bench{a.S.Build, i, a.S.Worn, a.level(), newProfile(a.S.Build, i, a.S.Worn, a.level())}.craft(r)
+		a.conclude(r)
 	}
 	return r, err
 }
@@ -778,6 +789,7 @@ func (a *App) letGo() {
 
 func (a *App) hotkey(id int) {
 	if id == 4 {
+		hideCard()
 		a.mu.Lock()
 		away := a.hidden || a.tucked
 		if a.through { // the first press makes the window clickable again
@@ -791,11 +803,15 @@ func (a *App) hotkey(id int) {
 			a.hidden, a.tucked, a.kept = false, false, true
 		}
 		showWindow(!a.hidden)
+		key, wasHidden := a.key(4), away && !a.hidden
 		a.mu.Unlock()
+		if wasHidden {
+			go a.peek(key)
+		}
 		return
 	}
 	a.mu.Lock()
-	if a.hidden {
+	if a.hidden && (a.S.NoCard || id == 3) { // with the card, the answer shows beside the mouse
 		a.hidden = false
 		showWindow(true)
 	}
@@ -841,17 +857,43 @@ func (a *App) hotkey(id int) {
 	}
 	a.push()
 	a.send("notice", obj{"tab": tab, "text": problem})
+	a.popUp(problem, true)
 	a.count()
 	a.save() // last, so the answer doesn't wait for the disk
+}
+
+// peek hides the window again when the key that brought it back was held down. It runs on its own, so other keys work.
+func (a *App) peek(key string) {
+	if !heldFor(key, 500*time.Millisecond) {
+		return
+	}
+	for end := time.Now().Add(time.Minute); keyHeld(key) && time.Now().Before(end); {
+		time.Sleep(30 * time.Millisecond)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.hidden, a.kept = true, false
+	showWindow(false)
+}
+
+// heldFor says whether a key stays down for that long.
+func heldFor(key string, long time.Duration) bool {
+	for end := time.Now().Add(long); time.Now().Before(end); time.Sleep(25 * time.Millisecond) {
+		if !keyHeld(key) {
+			return false
+		}
+	}
+	return true
 }
 
 // tuckAway hides the window while the player is in another program, and brings it back with the game.
 // It also makes the window clickable again when the player picks it on the taskbar.
 func (a *App) tuckAway() {
-	left := false
+	left, paused := false, false
 	for range time.Tick(400 * time.Millisecond) {
 		a.mu.Lock()
-		idle := !a.through && !a.S.Tuck && !a.tucked
+		only := a.S.GameKeys
+		idle := !a.through && !a.S.Tuck && !a.tucked && !only && !paused
 		a.mu.Unlock()
 		if idle { // nearly always, so don't even ask Windows
 			left = false
@@ -867,6 +909,10 @@ func (a *App) tuckAway() {
 		on := a.S.Tuck && !a.hidden
 		busy := busyElsewhere()
 		a.kept = a.kept && busy
+		if want := only && busy; want != paused {
+			paused = want
+			pauseKeys(want)
+		}
 		if want := on && busy && !a.kept; want != a.tucked {
 			a.tucked = want
 			if on {
@@ -1107,6 +1153,31 @@ func (a *App) do(r request) (any, error) {
 			who = r.ID
 		}
 		a.S.Notes[who] = strings.ToValidUTF8(r.Text[:min(len(r.Text), 20000)], "")
+	case "again", "pin", "forgetall": // the list of what you checked. ID is the item
+		var tab string
+		if tab, err = a.onChecked(r.Action, r.ID); err == nil && tab != "" {
+			a.send("notice", obj{"tab": tab, "text": ""})
+		}
+	case "wrong": // Text is what the player says about it
+		err = a.flag(r.Text)
+	case "wiki":
+		if link := a.wikiURL(); link != "" {
+			err = openBrowser(link)
+		} else {
+			err = errors.New("I don't know a page for this one")
+		}
+	case "backup":
+		path, err := a.backup()
+		if err != nil {
+			return nil, err
+		}
+		return path, nil
+	case "restore": // Page is the backup
+		err = a.bringBack(r.Page)
+	case "card":
+		a.S.NoCard = !r.On
+	case "gamekeys":
+		a.S.GameKeys = r.On
 	case "price":
 		err = openTrade(a.priceURL())
 	case "upgrade": // ID is the slot

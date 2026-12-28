@@ -92,6 +92,9 @@ func (a *App) report(browser, page string) string {
 	list("Keys that don't work", a.keyErrs...)
 	list("Last problems", append(append([]string{}, a.errs...), page)...)
 	list("Damage calculator", a.sums.problem)
+	for _, f := range a.S.Flags {
+		list(fmt.Sprintf("Marked as wrong on %s, level %d, %s", f.At, f.Level, f.Guide), "Answer: "+f.Answer, f.Reason, "Player: "+f.Note, f.Item)
+	}
 	if f, err := os.Stat(filepath.Join(a.dir, "engine.log")); err == nil {
 		raw, _ := os.ReadFile(filepath.Join(a.dir, "engine.log"))
 		list("Its last crash, "+f.ModTime().Format("2006-01-02 15:04"), strings.ToValidUTF8(string(raw[max(0, len(raw)-2000):]), ""))

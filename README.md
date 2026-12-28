@@ -16,7 +16,8 @@ Path of Exile 2 has a huge passive tree, many gems and items full of stats. A bu
 - **Which guides work?** A Mobalytics or pobb.in link, a Path of Building 2 code, or a `.build` file. See [Guides it can load](#guides-it-can-load).
 - **What do I do next?** The next passive point, gem and upgrade, in one list.
 - **Is this item better than mine?** Point at it and press a key. You get a clear answer for your character right now, with the change in damage. A great find can beat what your guide lists.
-- **Where do I go?** In each new campaign area: how to find your way, where the bosses are and which loot is worth finding.
+- **What do I do with this drop?** One word for each: wear, keep, check its price, salvage, disenchant or leave it.
+- **Where do I go?** In each new campaign area: how to find your way, where the bosses are, which loot is worth finding and who you can recruit for Varric's army.
 - **Which gem do I raise?** The one that adds the most, and how much damage it adds.
 - **Is this waystone safe for me?** What is dangerous for your build, and what you get for it.
 - **Is this tablet any good?** What each line is worth, and what to do with it.
@@ -33,6 +34,10 @@ It works for every class, with a guide from [most places players share builds](#
 
 ## More pictures
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/now.png" width="270" alt="A new area: how to find your way and where the boss is"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gear.png" width="270" alt="An item check with damage numbers"> <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/gems.png" width="270" alt="Supports for a skill, with the damage each one adds">
+
+With one-key checks on, the answer shows beside your mouse, so you can keep looking at the game:
+
+<img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/card.png" width="420" alt="The card beside the mouse: Swap it, but read this. You would be 8 Strength short, survival goes up 11%">
 
 A wide window shows two columns. Here is an item check next to the gear you wear:
 
@@ -86,20 +91,20 @@ Guides with a part for each act or level help most while you level. In Path of B
 | **F6** | Checks the item, gem, waystone or tablet against your build |
 | **F7** | "I wear this": saves the item as yours |
 | **F8** | Searches your guide, areas and bosses |
-| **F9** | Hides or shows the app |
+| **F9** | Hides or shows the app. Hold it while the app is hidden to look for a moment: it hides again when you let go |
 
 **With one-key checks on,** point at something in the game and press F6 or F7. The app presses Ctrl+C for you, once for each press.
 
 **With them off,** which is how the app starts, press Ctrl+C in the game first, then F6 or F7. If you press F7 right after a check, it saves the item you just checked.
 
-You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or with Ctrl, Alt or Shift. The game doesn't get these keys while the app runs, so pick ones you don't use.
+You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or with Ctrl, Alt or Shift. The game doesn't get these keys while the app runs, so pick ones you don't use. The two side buttons of your mouse work as well, as **Mouse4** and **Mouse5**, but the game still gets those. Turn on **Keys only in the game** to give the keys back to your other programs whenever you leave the game.
 
 ## What you get
 - **Now:** one list of what to do next. In a new campaign area it also shows how to find your way, where the bosses are, what to watch for and which loot is worth finding. In areas you know, those hints fold away.
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
 - **Gear:** your last item check, what you wear, which slot to upgrade first, your damage and resistances. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add.
-- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. If the app can't tell which quest a reward was for, it asks you to tick it.
+- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it.
 
 The buttons at the top right open search, **Mini** (a small overlay with a button to tick each step) and Setup.
 
@@ -111,6 +116,15 @@ The answer looks at what makes your character stronger today, not only at how cl
 - **While you level**, gear is temporary. A find that clearly helps you now is worth wearing, also if your guide lists something else.
 - **In maps**, the guide counts for more. Something else has to be a clear edge, and far more than that to replace a unique your guide is built around.
 - **If a good item costs you something**, such as resistance, Spirit or movement speed, the answer names it. If you lack the attributes for it, it says to save it for later.
+
+Around the answer you also get:
+
+- **The card beside your mouse:** the answer in a few words, for eight seconds. Clicks go through it. Turn it off in Setup with **Answer beside the mouse**.
+- **What to do with it:** wear, keep, check its price, salvage, disenchant or leave it, and why. Keep is for items a later part of your guide uses.
+- **How sure it is:** sure, close or a guess, and what would make the answer better, such as saving the rest of your gear.
+- **How good each roll is:** the tier of a stat, among those the item could have at its level.
+- **The next act:** your resistances once its penalty counts.
+- **Recent checks:** the last items you checked, and which was the best for each slot. Pin the ones you want to keep, or mark an answer as wrong to have it in your problem report.
 
 <img src="https://raw.githubusercontent.com/MrTurtle10/exile-coach/main/docs/slot.png" width="270" alt="A gear slot with the stats that are best for you right now, next to what the guide wants">
 
@@ -145,7 +159,8 @@ Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunit
 - How important a stat is, how dangerous a waystone is and how much a tablet line is worth and the resistance goals are judgements, not game data.
 - A guide that shows only the finished build can't say what to use while you level. The app tells you when you load one. If the guide gives no order for the passives, the app suggests one.
 - The game doesn't publish how likely each stat is, so **Craft it** gives no odds.
-- Area hints come from public guides, and areas are random. They say where things usually are.
+- Area hints and army recruits come from public guides, and areas are random. They say where things usually are. One recruiting place in act 4, Plunder's Point, is missing.
+- What an item gives when you salvage or disenchant it comes from public guides too. The app doesn't know prices, so **Check its price** only says that players may want it.
 - Game data is for game version 1.0.1, from Path of Building 2 0.28.1. A patch can make them wrong.
 
 **Copy to Path of Building** in the Gear tab gives you a code to open your character there.
@@ -185,14 +200,16 @@ There are no accounts and no tracking. In Setup, green labels mark what stays on
 - **It reads** the game's log (`Client.txt`) and the clipboard, once for each F6 or F7 press. From the log it uses levels, passives, areas, deaths, permanent rewards, trades, who joins your area and whether the game window is active. The log also holds chat: the app uses only whispers from people who want to buy from you, and ignores other chat.
 - **It looks for saved guides:** `.html` files next to the app until a guide is loaded, and new ones in Downloads, Desktop and Documents for up to 30 minutes after you ask to load a link.
 - **It lists `.build` files** in the game's Build Planner folder and next to the app, and opens one when you pick it. It also lists your loot filters in the game's folder, and reads the one you pick.
-- **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
-- **It saves** your progress in `%APPDATA%\ExileCoach`, including character names. To remove everything, delete that folder and the app's folder.
+- **It goes online** only when you press Load on a link, to get that guide from the site you linked: mobalytics.gg, pobb.in, poe.ninja or maxroll.gg. A code or a file is read on your PC. Trade searches and wiki pages open in your own browser. The app's window is Edge or Chrome, and that browser may make its own connections.
+- **It saves** your progress in `%APPDATA%\ExileCoach`, including character names and the last items you checked. **Backup** in Setup saves a copy to your Documents folder and can bring one back. To remove everything, delete that folder and the app's folder.
 
 ## The game's rules
 Grinding Gear Games hasn't approved this app, so using it is at your own risk. Its rules strictly forbid apps that interact with the game or its files, and allow reading the log and the clipboard under conditions. Read the [developer guidelines](https://www.pathofexile.com/developer/docs) and decide for yourself. This is how the app works:
 
 - It doesn't read or change the game's memory, program files or network traffic.
 - It reads the clipboard only when you press a key.
+- The card beside your mouse is a window of its own on top of the game. It changes nothing in the game.
+- If you choose a side button of your mouse as a key, it looks at that button's state, and only while the game or the app is in front.
 - It sends the game nothing, unless you turn on one-key checks. Then each F6 or F7 press sends one Ctrl+C.
 - It writes two files for the game, a Build Planner file and a loot filter, and only when you ask. Both are kinds of files the game lets players add.
 

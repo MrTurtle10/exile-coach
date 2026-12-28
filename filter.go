@@ -202,7 +202,7 @@ func groupKinds(gear []wantedKind) (out [][]string) {
 
 func realBase(n string) bool { _, ok := bases[n]; return ok && !contains(goneBases, n) }
 
-func sortedKeys(m map[string]bool) (out []string) {
+func sortedKeys[V any](m map[string]V) (out []string) {
 	for k := range m {
 		out = append(out, k)
 	}

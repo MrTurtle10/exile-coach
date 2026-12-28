@@ -5,6 +5,7 @@ The hints are our own words. They sum up what several public layout guides agree
 areas are random. Run it from the repository: python3 -I tools/build_guide.py .
 
 Each area has a way (W), bosses (B: name, where, what to watch for) and finds (F: what, where).
+RECRUITS adds who or what gives you soldiers for Varric.
 """
 import json
 import pathlib
@@ -52,7 +53,8 @@ area("G1_12", "After each altar, dark trails lead to the next one. Follow them."
 area("G1_13_1", "Go straight away from the entrance to the opposite wall, then follow that wall to Ogham Village.",
      [], [("Una's Lute, worth 2 weapon set points", "In a hut behind a long hut and a barricade of broken carts")])
 area("G1_13_2", "Keep the wall on your right and head for the top of the map.",
-     [("The Executioner", "At the top of the map", "Fire damage. Stay near him and move around the big axe slam. Clear the soldiers first.")],
+     [("The Executioner", "At the top of the map", "Fire damage. Stay near him and move around the big axe slam. Clear the soldiers first."),
+      ("Yseld, the Burning Sister", "Usually in the north of the village. Optional", "")],
      [("Renly's tools and a chest with an Artificer's Orb", "In a large building with an anvil sign near a checkpoint, often along the top wall")])
 area("G1_14", "The path is a big U. Follow it around to the manor.",
      [], [("Uncut support gem", "At the gallows by the outer wall. You can click the hanged man from the floor below")])
@@ -217,6 +219,68 @@ area("G6_4", "The boss is at the end. Open the cocoon after the fight.", [("Tava
 area("G6_5", "Look for the church.", [("Oriana, the Fractured", "In the Church of the Fractured", "")])
 area("G6_6_1", "Essence crystals line the way to the Nexus.")
 area("G6_6_2", "The last fight of the campaign.", [("The Beast", "In the Nexus", "All elements and physical damage. Fill your flasks before you go in.")])
+
+# Recruits for Varric's army, from two public lists. They agree on who gives which, and a map site settled the area where they didn't. The Conquerors of Wraeclast league has them.
+RECRUITS = """
+G1_4|Dead Courier|8 Ezomyte Soldiers
+G1_5|Tarnished Skeletons|9 Ezomyte Soldiers and 7 Ezomyte Sharpshooters
+G1_7|Knight's Grave, once you bring back the Knight's Sword|5 Hedge Knights
+G1_8|Rite of Blood|41 Skulking Ghouls
+G1_11|The Crowbell|8 Hedge Knights
+G1_12|The King in the Mists|12 Cultist Archers and 12 Cultist Witches
+G1_13_1|The Winter Henge|17 Ezomyte Cleavers
+G1_13_2|Yseld, the Burning Sister|7 Iron Thaumaturgists
+G1_13_2|The Executioner|17 Ezomyte Cleavers
+G1_15|Candlemass, the Living Rite|14 Gargoyle Demons
+G1_15|Count Geonor|16 Ezomyte Sharpshooters
+G2_10_1|Rashida, the Punisher|8 Drudge Osseodons
+G2_10_2|Entombed Acolyte|23 Winged Horrors
+G2_10_2|Rudja, the Dread Engineer|17 Faridun Spearwomen and 14 Faridun Heavy Infantry
+G2_3|Jamanra, the Risen King|15 Faridun Javelineers
+G2_5_1|Og, the Mangler|17 Lost Men Brutes
+G2_5_2|Ekbab, Ancient Steed|16 Lost Men Zealots
+G2_4_1|Imperilled Merchant|19 Faridun Spearwomen and 15 Faridun Swordsmen
+G2_4_1|Kabala, Constrictor Queen|19 Serpent Clan and 8 Bewitching Serpents
+G2_9_2|Locust Master of Lelag Leng|7 Faridun Corpse Striders
+G2_9_2|Tor Gul, the Defiler|9 Faridun Impalers
+G2_12|Jamanra, the Abomination|12 Faridun Swordsmen and 9 Faridun Butchers
+G3_1|Rootdredge|23 Skeleton Spriggans and 19 Azak Shamans
+G3_3|Troubled Camp|29 Ezomyte Cleavers
+G3_3|Mighty Silverfist|13 Quadrillas and 29 Ezomyte Cleavers
+G3_2_1|Troubled Camp|25 Ezomyte Cleavers
+G3_2_1|Ant's Nest|19 Hedge Knights
+G3_2_2|Narag's Hut|23 Azak Shamans
+G3_5|Ritual of the Lost|21 Cultist Archers and 18 Cultist Witches
+G3_6_2|Colossus of Corruption|39 Azak Throatcutters
+G3_7|Ignagduk, the Bog Witch|18 Azak Shamans and 11 Azak Maulers
+G4_1_1|Beast Pen|12 Subdued Behemoths
+G4_1_1|The Blind Beast|43 Shaman Kin and 26 Wardrum Kin
+G4_1_2|Krutog, Lord of Kin|91 Feral Kin and 50 Shaman Kin
+G4_2_1|Marooned Bathysphere|49 Ezomyte Cleavers
+G4_3_1|The Great White One, and Krutog in Volcanic Warrens|4 Elephant Tortoises
+G4_3_2|Diamora, Song of Death|31 Spearfishers
+G4_4_2|Ancestral Tattoos|29 Ancestral Channelers
+G4_5_1|Veron, Eternal Vivisector|49 Ezomyte Cleavers
+G4_5_2|Ichor of Isolation|40 Spined Necromancers
+G4_7|Scourge of the Skies|35 Tasalio Trawlers
+G4_10|Benedictus, First Herald of Utopia|43 Ezomyte Soldiers, 45 Ezomyte Sharpshooters and 31 Karui Warriors
+G4_11_1a G4_11_1b|Mad Butcher|31 Ancestral Hornbearers
+G4_11_2|Tavakai|45 Karui Warriors and 25 Ancestral Channelers
+G5_1|Odyg, the Watch Sergeant|88 Ezomyte Soldiers and 89 Ezomyte Sharpshooters
+G5_3_1|Waterwheel|72 Ezomyte Cleavers
+G5_6|Beasts of the Arena|11 Chained Chimeras
+G5_8_1|Plagued Groundskeeper|57 Skeleton Spriggans
+G5_8_1|Sanguar Tomb|11 Wyvern Bats
+G5_8_2|Source of the Blight|48 Hedge Knights
+G5_10|The Gemling Commander, once you win the Heretical Temple battle|31 Gemling Snipers
+G5_4|Madam's Quarters|49 Karui Warriors
+G5_12|Makeshift Prison|65 Ezomyte Cleavers
+G5_14|Truth's Hand|42 Iron Thaumaturgists, 48 Faridun Tormentors and 38 Ancestral Channelers
+"""
+for line in RECRUITS.strip().splitlines():
+    ids, who, troops = line.split("|")
+    for i in ids.split():
+        G[i].setdefault("recruits", []).append({"from": who, "troops": troops})
 
 if __name__ == "__main__":
     root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")

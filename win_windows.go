@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -43,6 +44,7 @@ var (
 	pSetLong          = user32.NewProc("SetWindowLongW")
 	pLayered          = user32.NewProc("SetLayeredWindowAttributes")
 	pShowWindow       = user32.NewProc("ShowWindow")
+	pShowSoon         = user32.NewProc("ShowWindowAsync")
 	pRedraw           = user32.NewProc("RedrawWindow")
 	pThreadID         = kernel32.NewProc("GetCurrentThreadId")
 	pGlobalLock       = kernel32.NewProc("GlobalLock")
@@ -74,13 +76,79 @@ var (
 
 const (
 	spare      = 8      // a job's key has one of two ids, so the old key stays until the new one works
-	changeKeys = 0x8001 // our own message
+	changeKeys = 0x8001 // our own messages
+	holdKeys   = 0x8003
 )
 
 func holdKey(id int, key string) bool {
 	mods, code, _ := parseKey(key)
+	if onMouse(code) { // Windows has no hotkeys for the mouse, so watchMouse looks at the button
+		mouseMu.Lock()
+		defer mouseMu.Unlock()
+		mouseKeys[id] = [2]int{mods, code}
+		mouseOnce.Do(func() { go watchMouse() })
+		return true
+	}
 	ok, _, _ := pRegisterHotKey.Call(0, uintptr(id), uintptr(0x4000|mods), uintptr(code)) // 0x4000: holding the key down doesn't repeat it
 	return ok != 0
+}
+
+func dropKey(id int) {
+	pUnregisterHotKey.Call(0, uintptr(id))
+	mouseMu.Lock()
+	defer mouseMu.Unlock()
+	delete(mouseKeys, id)
+}
+
+var (
+	mouseMu   sync.Mutex
+	mouseKeys = map[int][2]int{} // id -> the extra keys and the button
+	mouseOnce sync.Once
+)
+
+func down(code uintptr) bool {
+	r, _, _ := pKeyState.Call(code)
+	return r&0x8000 != 0
+}
+
+// watchMouse turns a press of a side button into the same message a hotkey sends, while the game or the app is in front.
+// The game still gets the button, as the app only looks.
+func watchMouse() {
+	was := map[int]bool{}
+	for range time.Tick(20 * time.Millisecond) {
+		mouseMu.Lock()
+		for id, k := range mouseKeys {
+			now := down(uintptr(k[1]))
+			if now && !was[id] {
+				mods := 0
+				for bit, code := range map[int]uintptr{modCtrl: 0x11, modAlt: 0x12, modShift: 0x10} {
+					if down(code) {
+						mods |= bit
+					}
+				}
+				if t := frontTitle(); mods == k[0] && (t == gameTitle || t == windowTitle) {
+					pPostThread.Call(keyThread, 0x0312, uintptr(id), 0)
+				}
+			}
+			was[id] = now
+		}
+		mouseMu.Unlock()
+	}
+}
+
+// keyHeld says whether a key is down right now.
+func keyHeld(key string) bool {
+	_, code, ok := parseKey(key)
+	return ok && down(uintptr(code))
+}
+
+// pauseKeys gives the keys back to Windows while the player is in another program, or takes them again.
+func pauseKeys(on bool) {
+	w := uintptr(0)
+	if on {
+		w = 1
+	}
+	pPostThread.Call(keyThread, holdKeys, w, 0)
 }
 
 // setHotkey gives a job, counted from 1, another key. If it returns false, the old key still works.
@@ -98,9 +166,9 @@ func startHotkeys(keys []string, on func(int)) []string {
 		runtime.LockOSThread()
 		keyThread, _, _ = pThreadID.Call()
 		var problems []string
-		tries, ids := 10, map[int]int{}
+		tries, ids, names := 10, map[int]int{}, map[int]string{}
 		for i, key := range keys {
-			ids[i+1] = i + 1
+			ids[i+1], names[i+1] = i+1, key
 			ok := holdKey(i+1, key)
 			for ; !ok && tries > 0; tries-- { // an older copy that is still closing may hold the key
 				time.Sleep(100 * time.Millisecond)
@@ -126,10 +194,18 @@ func startHotkeys(keys []string, on func(int)) []string {
 				id := (ids[c.job] + spare) % (2 * spare)
 				ok := holdKey(id, c.key)
 				if ok {
-					pUnregisterHotKey.Call(0, uintptr(ids[c.job]))
-					ids[c.job] = id
+					dropKey(ids[c.job])
+					ids[c.job], names[c.job] = id, c.key
 				}
 				c.done <- ok
+			case holdKeys:
+				for job, id := range ids {
+					if m.wParam == 1 {
+						dropKey(id)
+					} else {
+						holdKey(id, names[job])
+					}
+				}
 			}
 		}
 	}()
@@ -354,13 +430,14 @@ func busyElsewhere() bool {
 }
 
 // showWindow shows or hides the app's window without taking the keyboard from the game.
+// It doesn't wait for the window, so a busy one can't hold up the keys.
 func showWindow(on bool) {
 	how := uintptr(0)
 	if on {
 		how = 4
 	}
 	for _, h := range windows() {
-		pShowWindow.Call(h, how)
+		pShowSoon.Call(h, how)
 	}
 }
 
@@ -368,12 +445,11 @@ func showWindow(on bool) {
 // another shortcut than Ctrl+C. Waiting is safer than letting go for the player: it sends nothing.
 func lettingGo() bool {
 	for i := 0; i < 75; i++ {
-		down := false
+		held := false
 		for _, k := range []uintptr{0x10, 0x11, 0x12, 0x5B, 0x5C} {
-			r, _, _ := pKeyState.Call(k)
-			down = down || r&0x8000 != 0
+			held = held || down(k)
 		}
-		if !down {
+		if !held {
 			return true
 		}
 		time.Sleep(20 * time.Millisecond)

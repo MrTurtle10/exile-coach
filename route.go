@@ -16,14 +16,18 @@ type Leg struct {
 
 // AreaGuide says how to find your way in an area. The hints come from tools/build_guide.py.
 type AreaGuide struct {
-	Way    string
-	Bosses []struct{ Name, Where, Tip string }
-	Finds  []struct{ Name, Where string }
+	Way      string
+	Bosses   []struct{ Name, Where, Tip string }
+	Finds    []struct{ Name, Where string }
+	Recruits []Recruit // who gives soldiers for Varric's army
 }
+
+type Recruit struct{ From, Troops string }
 
 type areaView struct {
 	AreaGuide
-	New bool // it's the newest area you've been to, so the hints open by themselves
+	Army []stepView // the recruits, with a tick for the ones you have
+	New  bool       // it's the newest area you've been to, so the hints open by themselves
 }
 
 func (a *App) areaGuide() *areaView {
@@ -31,7 +35,36 @@ func (a *App) areaGuide() *areaView {
 	if !ok {
 		return nil
 	}
-	return &areaView{g, a.S.Newest[a.S.Hero] == a.area}
+	v := &areaView{AreaGuide: g, New: a.S.Newest[a.S.Hero] == a.area}
+	v.Recruits, v.Army = nil, a.recruits(a.area)
+	return v
+}
+
+func (a *App) recruits(area string) (out []stepView) {
+	for _, r := range guides[area].Recruits {
+		id := "recruit|" + areas[area].Name + "|" + r.From
+		out = append(out, stepView{id, r.From + ": " + r.Troops, a.S.Visited[id]})
+	}
+	return
+}
+
+type armyView struct {
+	Area string
+	Act  int
+	List []stepView
+}
+
+// army lists the recruits of every area up to your act, in the order you get there.
+func (a *App) army() (out []armyView) {
+	seen := map[string]bool{}
+	for _, l := range route {
+		n := areas[l.ID]
+		if list := a.recruits(l.ID); len(list) > 0 && n.Act <= a.act && !seen[n.Name] {
+			seen[n.Name] = true
+			out = append(out, armyView{n.Name, n.Act, list})
+		}
+	}
+	return
 }
 
 // firstVisit remembers an area as the newest one, until you find the next.

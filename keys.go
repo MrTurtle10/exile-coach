@@ -14,7 +14,8 @@ var defaultKeys = []string{"F6", "F7", "F8", "F9"}
 
 const modAlt, modCtrl, modShift = 1, 2, 4 // as Windows counts them
 
-// parseKey reads a key such as "Ctrl+Shift+F6". Only F1 to F12 count, because letters are needed for typing.
+// parseKey reads a key such as "Ctrl+Shift+F6". Only F1 to F12 and the two side buttons of a mouse count, because
+// letters are needed for typing.
 func parseKey(s string) (mods, code int, ok bool) {
 	parts := strings.Split(s, "+")
 	for _, p := range parts[:len(parts)-1] {
@@ -25,12 +26,18 @@ func parseKey(s string) (mods, code int, ok bool) {
 		mods |= bit
 	}
 	name := parts[len(parts)-1]
+	if name == "Mouse4" || name == "Mouse5" {
+		return mods, int(name[5] - '0' + 1), true // 5 and 6 are the side buttons
+	}
 	n, err := strconv.Atoi(strings.TrimPrefix(name, "F"))
 	if err != nil || name != "F"+strconv.Itoa(n) || n < 1 || n > 12 {
 		return 0, 0, false
 	}
 	return mods, 0x6F + n, true // 0x70 is F1
 }
+
+// onMouse says whether a key is a side button of the mouse.
+func onMouse(code int) bool { return code == 5 || code == 6 }
 
 // sameKey ignores the order, so "Alt+Ctrl+F6" is "Ctrl+Alt+F6".
 func sameKey(a, b string) bool {
@@ -74,7 +81,7 @@ func (a *App) changeKey(job int, key string) error {
 	a.mu.Unlock()
 	mods, code, ok := parseKey(key)
 	if !ok || job < 1 || job > len(keys) {
-		return errors.New("pick one of F1 to F12, alone or with Ctrl, Alt or Shift")
+		return errors.New("pick one of F1 to F12 or a side button of your mouse, alone or with Ctrl, Alt or Shift")
 	}
 	if code == 0x73 && mods&modAlt != 0 {
 		return errors.New("Alt+F4 closes windows, so pick another key")

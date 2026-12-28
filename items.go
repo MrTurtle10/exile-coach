@@ -21,6 +21,7 @@ type Item struct {
 	DPS                 float64        // a weapon's damage per second, before your own stats
 	Raw                 string         `json:",omitempty"` // as the game copied it, for the calculator
 	Tiers               map[string]int `json:",omitempty"` // by line, when the game's advanced copy (Ctrl+Alt+C) gave them
+	rolls               []roll
 }
 
 type ItemReport struct {
@@ -49,6 +50,13 @@ type ItemReport struct {
 	guideSays             string     // Swap before the numbers had their say
 	guideReason           string
 	Need                  string `json:",omitempty"` // why it has to wait
+	Fate                  *Fate
+	Sure, SureWhy         string   // sure, close or guess, and what would make the answer better
+	Warn                  []string `json:",omitempty"` // what wearing it would cost
+	Next                  string   `json:",omitempty"` // your resistances once the next act starts
+	Full                  []Change `json:",omitempty"` // what 20% quality would add
+	edge                  float64  // what the calculated change is worth, in percent of damage
+	failed, assumed       bool     // the numbers didn't work, or used the guide's gems
 }
 
 // itemClasses maps the game's names to Mobalytics' names.
@@ -380,7 +388,7 @@ func (p *profile) statScore(it Item, mods []string, share float64) (score int, l
 		}
 	}
 	for i, m := range it.Mods {
-		lines[i].Tier = it.Tiers[m]
+		lines[i].Tier, lines[i].Roll = it.Tiers[m], it.rollOf(m)
 	}
 	for _, m := range it.Bad {
 		l := Line{Text: m, Why: drawback, Level: "bad", credit: -0.7}
@@ -796,7 +804,7 @@ func (c bench) loose(it Item) (*ItemReport, error) {
 	good, some := 0, 0
 	for _, m := range it.Mods {
 		l := c.p.readLine(m, progress(c.b.Stages[c.i], c.level))
-		l.Tier = it.Tiers[m]
+		l.Tier, l.Roll = it.Tiers[m], it.rollOf(m)
 		r.Lines = append(r.Lines, l)
 		if l.Level == "good" {
 			good++

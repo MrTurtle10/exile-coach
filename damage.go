@@ -340,6 +340,8 @@ func (a *App) useNumbers(on bool) {
 	a.sums.problem, a.sums.failed = "", ""
 	if r := a.last; r != nil && r.counted != "" {
 		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false
+		r.Reason, r.Need, r.Warn, r.Next, r.Full = r.guideReason, "", nil, "", nil
+		a.conclude(r)
 	}
 	go a.sums.engine.Stop() // it waits for the question it's working on
 }
@@ -362,9 +364,10 @@ func (a *App) countItem() {
 	if r.counted == "" {
 		r.guideSays, r.guideReason = r.Swap, r.Reason
 	}
-	r.Need = ""
+	r.Need, r.Warn, r.Next, r.Full, r.edge, r.failed, r.assumed = "", nil, "", nil, 0, false, assumed
 	r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch = r.guideSays, r.guideReason, "", nil, nil
 	r.counted, r.Counting = key, true
+	a.conclude(r)
 	question := map[string]any{"op": "swap", "char": char, "slot": r.slotKey, "item": r.Item.text()}
 	if strings.Contains(r.slotKey, "hand") { // the quick way loses what the other hand holds when a sceptre changes
 		question["full"] = true
@@ -378,6 +381,19 @@ func (a *App) countItem() {
 	if other := map[string]string{"Left ring": "Right ring", "Right ring": "Left ring"}[r.slotKey]; other != "" && err == nil {
 		a.otherRing(r, other, question, &got.Before, &got.After, order, sure.aim)
 	}
+	var full struct{ Before, After Sums }
+	better := ""
+	if err == nil {
+		a.mu.Lock()
+		question["slot"], better = r.slotKey, atFull(r.Item)
+		a.mu.Unlock()
+	}
+	if better != "" {
+		question["item"] = better
+		if engine.askInto(question, &full) != nil {
+			better = ""
+		}
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.counted != key { // the calculator was turned off meanwhile
@@ -387,7 +403,7 @@ func (a *App) countItem() {
 	if errors.Is(err, errOff) {
 		r.counted = ""
 	} else if err != nil {
-		r.Watch = []string{"I couldn't work out its damage. " + sentence(err)}
+		r.Watch, r.failed = []string{"I couldn't work out its damage. " + sentence(err)}, true
 	} else {
 		r.Damage = changes(got.Before, got.After, order, 3)
 		r.Watch = news(got.Before.Warnings, got.After.Warnings, 3)
@@ -401,6 +417,27 @@ func (a *App) countItem() {
 			r.Watch = append(lost, slices.DeleteFunc(r.Watch, func(w string) bool { return strings.HasSuffix(w, wrongWeapon) })...)
 		}
 		weigh(r, got.Before, got.After, order, sure)
+		aim := sure.aim
+		if sure.mapping {
+			aim = 75
+		}
+		e, first, _, least := compared(got.Before, got.After, order, aim)
+		r.edge = e.value()
+		if r.HasEquipped {
+			r.Warn = lossesOf(got.Before, got.After, e, first, least, aim).list
+		}
+		r.Next = a.nextAct(got.Before.Stats, got.After.Stats)
+		if better != "" {
+			for _, c := range changes(got.After, full.After, order, 1) {
+				if v, ok := c.Change.(float64); ok && v >= 1 {
+					r.Full = append(r.Full, c)
+				}
+			}
+		}
+	}
+	a.conclude(r)
+	if a.last == r {
+		a.popUp("", false)
 	}
 	a.push()
 }
@@ -438,7 +475,7 @@ func (a *App) otherRing(r *ItemReport, slot string, question map[string]any, bef
 	if err != nil || n.slotKey != slot || n.same {
 		return
 	}
-	n.Craft, n.counted, n.Counting, n.guideSays, n.guideReason = r.Craft, r.counted, r.Counting, n.Swap, n.Reason
+	n.Craft, n.counted, n.Counting, n.guideSays, n.guideReason, n.assumed = r.Craft, r.counted, r.Counting, n.Swap, n.Reason, r.assumed
 	*r, *before, *after = *n, got.Before, got.After
 }
 

@@ -43,3 +43,11 @@ func documentsFolder() (string, error) {
 }
 
 func setGlass(int, bool) {}
+
+func showCard(*mouseCard, bool, bool) {}
+
+func hideCard() bool { return false }
+
+func keyHeld(string) bool { return false }
+
+func pauseKeys(bool) {}

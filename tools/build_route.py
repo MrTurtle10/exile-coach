@@ -16,7 +16,7 @@ G1_9||Kill Asinia for a key piece|Embattled Trove: uncut support gem|Back to the
 G1_11||Find the ways to Freythorn and Ogham Farmlands|Dryadic Ritual: uncut support gem|Freythorn first, then Ogham Farmlands
 G1_12||Activate the small altars, then the large one;Kill the King in the Mists|Finn in town gives you a charm afterwards|Ogham Farmlands
 G1_13_1||Find the way to Ogham Village|Take Una's Lute from the hut to Una in town;Crop Circle: uncut skill gem|Ogham Village
-G1_13_2||Kill The Executioner and free the prisoner|Renly's Smithing Tools: unlocks the Salvage Bench;Blacksmith's Chest: Artificer's Orb|The Manor Ramparts
+G1_13_2||Kill The Executioner and free the prisoner|Renly's Smithing Tools: unlocks the Salvage Bench;Blacksmith's Chest: Artificer's Orb;Yseld, the Burning Sister: 7 recruits for Varric|The Manor Ramparts
 G1_14||Find the way to the manor|Talk to Leitis in town: uncut skill gem;The Gallows: uncut support gem|Ogham Manor
 G1_15||Kill Count Geonor on the last floor|Candlemass is on the first floor|Talk to the Hooded One in town, then Act 2
 G2_1||Kill Rathbreaker|Search for the camp: support gem;Talk to Zarka: uncut skill gem|The Ardura Caravan

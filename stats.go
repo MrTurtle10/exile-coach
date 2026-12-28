@@ -14,6 +14,7 @@ type Line struct {
 	Level     string // good, some, none, bad or unknown
 	Rank      int    // how much this kind of stat matters: 3 most, 2 good to have, 1 minor, 0 nothing
 	Tier      int    `json:",omitempty"` // when the game said it
+	Roll      string `json:",omitempty"` // prefix or suffix, and how good the roll is
 	credit    float64
 }
 
