@@ -215,7 +215,7 @@ func itemAnswer(r *ItemReport) *mouseCard {
 	if r.Counting {
 		c.add("dim", "Working out the damage…")
 	}
-	shown := 0
+	var l []cardLine
 	for i, d := range r.Damage {
 		if big != nil && i == big.Row {
 			continue // it's the big number
@@ -240,14 +240,16 @@ func itemAnswer(r *ItemReport) *mouseCard {
 		if kind == "bad" && slices.ContainsFunc(c.Lines, func(l cardLine) bool { return strings.Contains(strings.ToLower(l.Text), name) }) {
 			continue // the warning above says it
 		}
-		if shown++; shown > 3 {
-			break
-		}
-		c.add(kind, "%s", text)
+		l = append(l, cardLine{text, kind})
+	}
+	l = bothSides(l, c.Kind == "good", r.Swap == "even")
+	shown := len(l)
+	for _, x := range l {
+		c.add(x.Kind, "%s", x.Text)
 	}
 	gains := slices.ContainsFunc(c.Lines, func(l cardLine) bool { return l.Kind == "ok" })
 	if !r.Counting && (shown == 0 && big == nil || r.Swap == "swap" && !gains && big == nil) { // never only a loss next to "Swap it"
-		c.Lines = slices.Insert(c.Lines, len(c.Lines)-min(shown, 3), cardLine{short(r.Reason), ""})
+		c.Lines = slices.Insert(c.Lines, len(c.Lines)-min(shown, len(c.Lines)), cardLine{short(r.Reason), ""})
 	}
 	if r.Fate != nil && r.Fate.Word != doWear && r.Fate.Why != "" {
 		c.add("gold", "%s: %s", r.Fate.Word, lowerFirst(short(r.Fate.Why)))
@@ -289,4 +291,32 @@ func (a *App) popUp(problem string, fresh bool) {
 	} else if fresh { // an old answer next to a new check is misleading
 		hideCard()
 	}
+}
+
+// bothSides keeps the three or four changes that explain an answer. What speaks for it comes first in line, but the
+// other side is never left out, so the card can't show only gains next to "No need to swap".
+func bothSides(l []cardLine, yes, even bool) (out []cardLine) {
+	want := map[string]int{"ok": 1, "bad": 2}
+	if yes {
+		want = map[string]int{"ok": 2, "bad": 1}
+	} else if even {
+		want["ok"] = 2
+	}
+	most, keep := want["ok"]+want["bad"], make([]bool, len(l))
+	n := 0
+	for _, all := range []bool{false, true} { // then fill what's left
+		for i, x := range l {
+			if n < most && !keep[i] && (all || want[x.Kind] > 0) {
+				keep[i] = true
+				n++
+				want[x.Kind]--
+			}
+		}
+	}
+	for i, x := range l {
+		if keep[i] {
+			out = append(out, x)
+		}
+	}
+	return
 }

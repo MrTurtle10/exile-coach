@@ -32,7 +32,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.3"
+	version     = "6.4"
 	address     = "127.0.0.1:47613"
 )
 
@@ -677,7 +677,7 @@ func (a *App) view() obj {
 	extra := obj{"fixes": a.fixes(first), "whole": a.buildView(), "deep": a.deepView(), "goal": a.S.Goals[a.S.Hero], "goalWhy": a.S.GoalWhy[a.S.Hero], "foes": a.foes(a.area), "pace": a.pace(), "inTown": a.inTown(),
 		"recap": a.recap, "totals": obj{"have": have, "left": left}, "trials": a.trials(), "place": a.placeNote(), "mapSteps": a.mapSteps(), "orb": a.orb, "rates": a.rateList(), "colours": a.S.Colours, "width": a.S.Width}
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
-		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "big": a.last.bigNumber(), "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "army": a.army(), "missed": a.missed(), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "checked": a.checkedList(), "flagged": a.isFlagged(), "card": !a.S.NoCard, "gameKeys": a.S.GameKeys, "build": nil}
+		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "big": a.last.bigNumber(), "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "army": a.army(), "missed": a.missed(), "matches": a.matches(), "resistAim": resistAim(a.act, a.endgame), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "checked": a.checkedList(), "flagged": a.isFlagged(), "card": !a.S.NoCard, "gameKeys": a.S.GameKeys, "build": nil}
 	maps.Copy(v, extra)
 	if a.last != nil && a.last.Craft != nil && a.last.Craft.Go {
 		v["stepCost"] = a.stepCost(a.last.Craft.Do)
@@ -1380,6 +1380,8 @@ func (a *App) do(r request) (any, error) {
 		} else {
 			delete(a.S.Visited, r.ID)
 		}
+	case "unmatched": // the Character window shows the number without that reward
+		a.S.Visited["no|"+r.ID] = true
 	case "onekey":
 		a.S.OneKey = r.On
 	case "calculator":

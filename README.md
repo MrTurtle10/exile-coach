@@ -118,7 +118,7 @@ You can choose other keys in Setup, under **Change keys**: F1 to F12, alone or w
 - **Points:** your path on the passive tree, the next points and what they add. Drag to move and scroll to zoom. Each attribute point says which attribute to pick and why. It plans for your final setup, not for skills and weapons you swap out. **Strong points close by** lists passives a few points away, also ones your guide doesn't have, with what the whole path adds.
 - **Gems:** your skills and sockets, which gem to raise next, how much damage that adds, and the gems you still need: now, later this act and after it. Press **Add a support** on any skill, also one from a wand or sceptre, to see which supports help it most right now, and tick the ones you use. You can add skills your guide doesn't have too. They all count in your damage and attributes.
 - **Gear:** your last item check, what you wear, and which slot to upgrade first. Click a slot for **Best for you right now**: the stats a decent rare of your level could have, and what they would add. **Best uniques for me** tries every unique you have the level for in that slot, and **Best passive for it** tries the 960 or so an amulet can give.
-- **Journal:** your notes, times, deaths, maps and permanent rewards. Rewards tick themselves when the game logs them, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
+- **Journal:** your notes, times, deaths, maps and permanent rewards. The few rewards the game logs tick themselves, and ones you may have skipped in earlier acts are pointed out. It also lists the soldiers you can recruit for Varric's army, area by area. If the app can't tell which quest a reward was for, it asks you to tick it. The ascendancy trials show where to get each key.
 
 The buttons at the top right open search, **Mini** (a small overlay with three short lines: the next point, the way, and what to do here) and Setup. A small **?** explains the part it stands in.
 
@@ -168,7 +168,7 @@ In the Gear tab, open **Loot filter for your build**, pick the filter you use no
 In Setup, press **Save for the game** to save your guide as a file for the Build Planner. In the game, open the passive tree, click the Build Planner button at the top left and pick the build that starts with "Exile Coach".
 
 ## How good are the numbers?
-Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)'s own calculator, which runs on your PC. It uses your level, passives, gems, saved gear and rewards, so save your gear and tick your gems first.
+Damage comes from [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2)'s own calculator, which runs on your PC. It uses your level, passives, gems, saved gear and rewards, so save your gear and tick your gems first. The game doesn't log most act rewards, so the Build tab may ask which life, resistance or Spirit your Character window (C) shows. One tap settles it.
 
 - Damage is against a normal monster in the campaign, and a map boss after it.
 - Zenith counts as on, as in the game's own number. For a skill that hits many times at once, such as Bonestorm, the app shows one hit and the game shows them all.

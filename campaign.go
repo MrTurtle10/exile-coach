@@ -345,3 +345,37 @@ func (a *App) notePlace(text string) {
 		a.S.Places[a.placeKey()] = text
 	}
 }
+
+// sheetRow is one number of the game's Character window: what the app counts, and what it would be with a reward that isn't ticked.
+type sheetRow struct {
+	ID, Name  string
+	Now, Then float64
+	Percent   bool
+}
+
+var rewardStats = map[string][2]string{"maximum Life": {"life", "Life"}, "Spirit": {"spirit", "Spirit"}, "Fire Resistance": {"fireRes", "Fire resistance"},
+	"Cold Resistance": {"coldRes", "Cold resistance"}, "Lightning Resistance": {"lightningRes", "Lightning resistance"}, "Chaos Resistance": {"chaosRes", "Chaos resistance"}}
+
+// matches asks about the rewards you may have. The game logs few of them, but its Character window shows whether you got them.
+func (a *App) matches() []sheetRow {
+	out := []sheetRow{}
+	if !a.counted() || a.sums.numbers == nil || a.S.NoNumbers || len(a.S.Worn) < 6 {
+		return out
+	}
+	asked := map[string]bool{}
+	for _, q := range a.missed() {
+		m := rewardPart.FindStringSubmatch(q.Reward)
+		if m == nil || a.S.Visited["no|"+q.key()] {
+			continue
+		}
+		stat, ok := rewardStats[strings.TrimPrefix(m[3], "to ")]
+		now, known := a.sums.numbers.Stats[stat[0]]
+		if !ok || !known || asked[stat[0]] { // one at a time for each number
+			continue
+		}
+		asked[stat[0]] = true
+		n, _ := strconv.ParseFloat(m[1], 64)
+		out = append(out, sheetRow{q.key(), stat[1], math.Round(now), math.Round(now) + n, m[2] == "%"})
+	}
+	return out
+}

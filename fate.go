@@ -60,6 +60,9 @@ func (a *App) fate(r *ItemReport) *Fate {
 	case it.Class == "Jewels" && r.Verdict == "Useful":
 		return &Fate{doKeep, "It goes in a jewel socket on your passive tree."}
 	}
+	if r.Swap == "even" && it.Rarity == "Magic" && r.Craft != nil && r.Craft.Go && strings.Contains(r.Craft.Do+r.Craft.Why, "Regal Orb") {
+		return &Fate{doKeep, "It's about even with yours, and a Regal Orb would add one more stat to it."}
+	}
 	if why := a.wantedLater(it, slug, i); why != "" {
 		return &Fate{doKeep, why}
 	}

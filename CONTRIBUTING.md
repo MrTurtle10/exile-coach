@@ -63,5 +63,5 @@ A `*.coach.json` file next to the app loads by itself, or shows up as a choice i
 ## Release
 1. Change `version` in `main.go` and add a section to `CHANGELOG.md`. The app shows its lines to players, so write one short line for each change.
 2. Bring everything players read up to date: `README.md` with its pictures in `docs/`, **About Exile Coach** in `web/index.html`, and the About text of the repository on GitHub. `TestDocs` finds only the simplest gaps.
-3. Publish a release on GitHub with a new tag such as `v6.3`, or push that tag. It must match `version`.
+3. Publish a release on GitHub with a new tag such as `v6.4`, or push that tag. It must match `version`.
 4. GitHub Actions runs the tests, builds the app and adds the files to the release.

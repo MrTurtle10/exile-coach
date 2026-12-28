@@ -2,6 +2,17 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.4
+
+- Which numbers does the game show? The game doesn't log most act rewards, so tap the life, resistance or Spirit you see in your Character window and the app counts the right ones
+- "No need to swap" and "Keep yours" always show both what you gain and what you lose
+- Mini names the attribute to pick, not only how much you need
+- Attribute advice no longer counts two tiers of the same support in one skill
+- The Build tab gives the resistance to aim for in your act, not only the 75% for maps
+- A magic item that's even with yours is kept when a Regal Orb could make it better
+- Equal attribute points in a row share one line in Points
+- Damage gains on the Gems tab disappear while they are being worked out again
+
 ## 6.3
 
 - F6 works right after you clicked in the app: it goes back to the game first

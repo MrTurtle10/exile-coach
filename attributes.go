@@ -398,7 +398,7 @@ func (b *Build) attributes(p attrState) attrPlan {
 	}
 	have := total(plus, percent)
 	here := b.Stages[p.stage]
-	here.Gems = slices.Concat(here.Gems, p.own)
+	here.Gems = slices.Concat(here.Gems, notTwice(p.own, here.Gems))
 	now, forNow := here.needsAt(p.level, lasts), here.needsAt(p.level, brief)
 	for _, k := range order {
 		row := attrRow{Name: attrNames[k], Points: split[k], Have: have[k], Need: last[k].N}
@@ -510,6 +510,20 @@ func (a *App) attrPlan() attrPlan {
 		}
 	}
 	return p
+}
+
+// notTwice leaves out a support of yours when the guide puts another tier of it in the same skill. A skill holds only one.
+func notTwice(own, guide []Gem) (out []Gem) {
+	for _, g := range own {
+		i := slices.IndexFunc(guide, func(o Gem) bool { return o.Name == g.Name })
+		if i >= 0 {
+			g.Supports = slices.DeleteFunc(slices.Clone(g.Supports), func(s string) bool {
+				return slices.ContainsFunc(guide[i].Supports, func(o string) bool { return family(o) == family(s) })
+			})
+		}
+		out = append(out, g)
+	}
+	return
 }
 
 // attrText is the name and the text of an attribute point.
