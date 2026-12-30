@@ -163,7 +163,7 @@ The damage numbers use the gem levels the app last saw. When you gained a few le
 Open the Skills window in the game, point at the **big round gem** at the start of a skill's row and press F6. The game copies nothing for skill names, sockets and skills that come from a weapon. The app works out the level of weapon skills from your gear.
 
 ### A loot filter for your build
-In the Gear tab, open **Loot filter for your build**, pick the filter you use now and press **Make my filter**. In the game, open Options, Game, Item Filter and pick "Exile Coach".
+In the Gear tab, open **Loot filter for your build**, pick the filter you use now and press **Make my filter**. In the game, open Options, then Game. Next to Item Filter press the round reload button, pick "Exile Coach" and press **Save** at the bottom.
 
 - The gear in your guide, and rare gear of the kind your build wears, stands out on the ground.
 - Your own filter follows below those rules, so everything else looks as you're used to. It works with filters in the game's folder and with ones you follow on the Path of Exile website.

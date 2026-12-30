@@ -33,7 +33,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.9.1"
+	version     = "6.9.2"
 	address     = "127.0.0.1:47613"
 )
 
@@ -171,7 +171,8 @@ type App struct {
 	filterPaths       map[string]string
 	filtersAt         time.Time
 	heldAt            time.Time
-	filterFor         *Build // what filterSum was worked out for
+	lowered           time.Time // when the window stopped staying on top, so the folders it opened can be seen
+	filterFor         *Build    // what filterSum was worked out for
 	filterHide        bool
 	filterSum         string
 	filterRead        *readFilterFile // the filter you use, taken apart
@@ -1381,6 +1382,10 @@ func (a *App) do(r request) (any, error) {
 		}
 		if _, held := a.S.Held["filter"]; held {
 			return "held", nil
+		}
+	case "filterlive": // the player turned it on in the game
+		if a.S.Filter != nil {
+			a.S.Filter.Live = a.S.Filter.stamp()
 		}
 	case "held": // ID says which file
 		a.heldAt = time.Time{}

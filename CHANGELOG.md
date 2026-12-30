@@ -2,6 +2,11 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.9.2
+
+- After you make a loot filter, the app shows the last steps in the game: reload, pick it and press Save. It says so until you confirm the filter is on
+- The app no longer covers the folders it opens for you
+
 ## 6.9.1
 
 - Fixed: when Windows doesn't let the app save your loot filter or Build Planner file, it keeps the file, opens both folders so you can copy it over, and says how to allow the app

@@ -142,6 +142,10 @@ func (a *App) watchUpdates() {
 				a.push()
 			}
 		}
+		if !a.lowered.IsZero() && (len(a.S.Held) == 0 || time.Since(a.lowered) > 2*time.Minute) {
+			a.lowered = time.Time{}
+			setOnTop(a.S.OnTop)
+		}
 		a.mu.Unlock()
 		st, err := os.Stat(filepath.Join(dir, "update.json"))
 		if err != nil {

@@ -71,6 +71,22 @@ func TestHeldFiles(t *testing.T) {
 			t.Error(kind, "saved:", made, held)
 		}
 	}
+	live := func() (bool, bool) {
+		a.filtersAt = time.Time{}
+		v := a.filterState()
+		return v["live"].(bool), v["before"].(bool)
+	}
+	if on, before := live(); on || before {
+		t.Error("nobody turned it on yet")
+	}
+	a.do(request{Action: "filterlive"})
+	if on, _ := live(); !on {
+		t.Error("it's on now")
+	}
+	a.do(request{Action: "filter", On: true})
+	if on, before := live(); on || !before {
+		t.Error("a new one has to be loaded again:", on, before)
+	}
 	if _, err := a.do(request{Action: "held", ID: "filter"}); err == nil || !strings.Contains(err.Error(), "nothing left") {
 		t.Error(err)
 	}

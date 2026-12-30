@@ -78,5 +78,9 @@ func (a *App) showHeld(kind string) error {
 	if !ok {
 		return errors.New("there is nothing left to copy")
 	}
+	if a.S.OnTop {
+		setOnTop(false)
+		a.lowered = time.Now()
+	}
 	return errors.Join(openFolder(filepath.Dir(h.Path)), openFolder(filepath.Dir(h.Copy)))
 }

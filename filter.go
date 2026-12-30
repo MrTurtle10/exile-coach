@@ -25,7 +25,11 @@ type madeFilter struct {
 	Base      string // the filter it was put on top of, by name. Empty for the game's own look
 	BaseTime  int64  // when that filter last changed
 	Hide      bool   // hide plain gear that the build can't use, in maps
+	Live      string // the stamp() of the one the player says is on in the game
 }
+
+// stamp tells one saved filter from the next, because the game has to load each anew.
+func (f *madeFilter) stamp() string { return fmt.Sprint(f.Sum, f.Base, f.BaseTime) }
 
 // goneBases are the bases that version 1.0.0 took out of the game.
 var goneBases = strings.Split("Marching Mace,Bandit Mace,Structured Hammer,Solemn Maul,Heavy Greathammer,Disintegrating Maul,Waxing Quarterstaff,Bladed Quarterstaff,Guardian Quarterstaff,"+
@@ -310,7 +314,11 @@ func (a *App) saveFilter(base string, hide bool) error {
 		return err
 	}
 	a.S.UsesFilter = "" // from now on that is this one
-	a.S.Filter = &madeFilter{path, checksum([]byte(rules)), base, when, hide}
+	live := ""
+	if a.S.Filter != nil {
+		live = a.S.Filter.Live
+	}
+	a.S.Filter = &madeFilter{path, checksum([]byte(rules)), base, when, hide, live}
 	return nil
 }
 
@@ -321,7 +329,7 @@ func (a *App) filterState() obj {
 		a.filtersAt = time.Now()
 	}
 	names, paths := append([]string{}, a.filterNames...), a.filterPaths // the page needs a list, also when there are none
-	v := obj{"names": names, "made": false, "old": false, "base": "", "hide": false, "file": strings.TrimSuffix(ownFilter, ".filter"), "uses": a.S.UsesFilter, "alarm": a.filterAlarm()}
+	v := obj{"names": names, "made": false, "live": false, "before": false, "old": false, "base": "", "hide": false, "file": strings.TrimSuffix(ownFilter, ".filter"), "uses": a.S.UsesFilter, "alarm": a.filterAlarm()}
 	f := a.S.Filter
 	if f == nil {
 		return v
@@ -333,7 +341,7 @@ func (a *App) filterState() obj {
 	if _, err := os.Stat(f.Path); err != nil {
 		return v
 	}
-	v["made"] = true
+	v["made"], v["live"], v["before"] = true, f.Live == f.stamp(), f.Live != ""
 	if a.filterFor != a.S.Build || a.filterHide != f.Hide {
 		a.filterFor, a.filterHide, a.filterSum = a.S.Build, f.Hide, checksum([]byte(filterRules(a.S.Build, f.Hide)))
 	}
