@@ -426,11 +426,11 @@ func (a *App) savePlanner() (path string, err error) {
 	}
 	dir := filepath.Join(game, "BuildPlanner")
 	path = filepath.Join(dir, name)
-	if err = os.Mkdir(dir, 0o755); err == nil || errors.Is(err, os.ErrExist) {
-		err = os.WriteFile(path, data, 0o644)
+	if err = os.Mkdir(dir, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+		return "", errors.New("Windows wouldn't let me make the BuildPlanner folder. Open the Build Planner in the game once, then try again")
 	}
-	if err != nil {
-		return "", errors.New("Windows wouldn't let me save the build file in " + dir + ". Check that the folder isn't read-only")
+	if err = a.place("planner", path, data); err != nil {
+		return "", err
 	}
 	if a.S.Planner == nil {
 		a.S.Planner = map[string]planned{}
@@ -448,6 +448,9 @@ func (a *App) plannerState() obj {
 		return nil
 	}
 	was, saved := a.S.Planner[name]
+	if _, held := a.S.Held["planner"]; held {
+		saved = false
+	}
 	if saved { // the player may have deleted it
 		_, err := os.Stat(was.Path)
 		saved = err == nil

@@ -2,6 +2,10 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.9.1
+
+- Fixed: when Windows doesn't let the app save your loot filter or Build Planner file, it keeps the file, opens both folders so you can copy it over, and says how to allow the app
+
 ## 6.9
 
 - Look ahead on the Build tab: slide to a later level to see the passives, gems and gear that open on the way

@@ -377,6 +377,33 @@ func openBrowser(url string) error {
 	return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
 }
 
+// openFolder shows a folder in Explorer.
+func openFolder(dir string) error {
+	if _, err := os.Stat(dir); err != nil {
+		return errors.New("I can't find the folder " + dir)
+	}
+	return exec.Command("explorer.exe", dir).Start()
+}
+
+// folderGuard reports whether ransomware protection (Controlled folder access) is on. It only reads the setting.
+func folderGuard() bool {
+	for _, key := range []string{`SOFTWARE\Policies\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access`,
+		`SOFTWARE\Microsoft\Windows Defender\Windows Defender Exploit Guard\Controlled Folder Access`} {
+		var h syscall.Handle
+		if syscall.RegOpenKeyEx(syscall.HKEY_LOCAL_MACHINE, syscall.StringToUTF16Ptr(key), 0, syscall.KEY_QUERY_VALUE, &h) != nil {
+			continue
+		}
+		var on, kind uint32
+		size := uint32(4)
+		err := syscall.RegQueryValueEx(h, syscall.StringToUTF16Ptr("EnableControlledFolderAccess"), nil, &kind, (*byte)(unsafe.Pointer(&on)), &size)
+		syscall.RegCloseKey(h)
+		if err == nil && kind == syscall.REG_DWORD {
+			return on == 1
+		}
+	}
+	return false
+}
+
 func windowReady() bool { return window() != 0 }
 
 // sizeWindow switches between the small overlay and the full window, and keeps the window where it is.

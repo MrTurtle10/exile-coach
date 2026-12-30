@@ -207,6 +207,11 @@ Set the game to Windowed Fullscreen and turn on **Stay on top of the game** in S
 - If the game runs as administrator, Windows can block one-key checks. Run the game normally, or press Ctrl+C yourself.
 - For gems, point at the big round gem, not at the name or a socket.
 
+### Windows won't let it save the filter
+Windows' ransomware protection (Controlled folder access) guards your Documents folder, where the game keeps filters and Build Planner files. The app keeps the file, and you have two ways on:
+- Press **Open both folders** and drag the file over yourself.
+- Allow the app: Windows Security, **Virus & threat protection**, **Manage ransomware protection**, **Allow an app through Controlled folder access**, **Add an allowed app**, **Recently blocked apps**. The protection stays on for everything else.
+
 ### It doesn't follow my game
 The app reads the game's log. If it can't find it, paste the path in Setup. It ends in `Path of Exile 2\logs\Client.txt`. Check there too that the right character is chosen.
 

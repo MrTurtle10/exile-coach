@@ -19,6 +19,10 @@ func openWindow(url, _ string) error            { return exec.Command("xdg-open"
 
 func openBrowser(string) error { return nil }
 
+func openFolder(string) error { return nil }
+
+func folderGuard() bool { return false }
+
 func windowReady() bool { return true }
 
 func sizeWindow(mini, large bool) {}

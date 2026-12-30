@@ -134,6 +134,15 @@ func (a *App) watchUpdates() {
 			settled = true
 			settle()
 		}
+		a.mu.Lock()
+		if n := len(a.S.Held); n > 0 {
+			if a.heldState(); len(a.S.Held) < n { // the player copied the file over
+				a.filtersAt = time.Time{}
+				a.save()
+				a.push()
+			}
+		}
+		a.mu.Unlock()
 		st, err := os.Stat(filepath.Join(dir, "update.json"))
 		if err != nil {
 			continue

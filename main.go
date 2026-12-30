@@ -33,7 +33,7 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.9"
+	version     = "6.9.1"
 	address     = "127.0.0.1:47613"
 )
 
@@ -73,6 +73,7 @@ type Saved struct {
 	Seen       string                       // the version whose news you have read
 	OldTrade   bool                         // searches open on the trade site from before December 2026
 	Picked     map[string]map[string]string // which attribute each character's attribute points give
+	Held       map[string]heldFile          `json:",omitempty"` // files for the game that Windows kept the app from saving
 	Filter     *madeFilter                  `json:",omitempty"` // the loot filter the app saved
 	Planner    map[string]planned           // the Build Planner files the app saved, by file name
 	Keys       []string                     // the keys for the four jobs, see keys.go. Empty means the usual ones
@@ -169,6 +170,7 @@ type App struct {
 	filterNames       []string // the player's own loot filters, read again now and then
 	filterPaths       map[string]string
 	filtersAt         time.Time
+	heldAt            time.Time
 	filterFor         *Build // what filterSum was worked out for
 	filterHide        bool
 	filterSum         string
@@ -732,6 +734,7 @@ func (a *App) view() obj {
 	v["main"], v["set1"], v["set2"], v["ascend"] = a.points(plan, s.Main, false), a.points(plan, s.Set1, true), a.points(plan, s.Set2, true), a.points(plan, s.Ascend, false)
 	v["refund"] = a.points(plan, a.refunds(), false)
 	v["moved"] = a.points(plan, a.toMove(), false)
+	v["held"] = a.heldState() // first: it notices a copy the player put in place
 	v["planner"], v["filter"] = a.plannerState(), a.filterState()
 	v["early"] = a.points(plan, a.early(), false)
 	v["gems"], v["gear"], v["find"] = gems, s.Gear, shopSearch(s)
@@ -1370,18 +1373,27 @@ func (a *App) do(r request) (any, error) {
 		err = a.setLeague(r.Text)
 	case "filter": // Text is the filter it goes on top of, and On hides plain gear for other builds
 		err := a.saveFilter(r.Text, r.On)
-		a.filtersAt = time.Time{}
+		a.filtersAt, a.heldAt = time.Time{}, time.Time{}
 		a.save()
 		a.push()
 		if err != nil {
 			return nil, err
 		}
+		if _, held := a.S.Held["filter"]; held {
+			return "held", nil
+		}
+	case "held": // ID says which file
+		a.heldAt = time.Time{}
+		err = a.showHeld(r.ID)
 	case "planner":
 		path, err := a.savePlanner()
 		a.save()
 		a.push()
 		if err != nil {
 			return nil, err
+		}
+		if _, held := a.S.Held["planner"]; held {
+			return "held", nil
 		}
 		return path, nil
 	case "glass":

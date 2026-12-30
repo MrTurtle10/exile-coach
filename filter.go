@@ -306,8 +306,8 @@ func (a *App) saveFilter(base string, hide bool) error {
 		rest, when = "# From here on: "+base+", as you had it.\n\n"+useNewNames(strings.TrimPrefix(string(raw), "\ufeff")), st.ModTime().Unix()
 	}
 	path := filepath.Join(game, ownFilter)
-	if err := os.WriteFile(path, []byte(strings.ReplaceAll(strings.ReplaceAll(rules+rest, "\r", ""), "\n", "\r\n")), 0o644); err != nil {
-		return errors.New("Windows wouldn't let me save the filter in " + game + ". Check that the folder isn't read-only")
+	if err := a.place("filter", path, []byte(strings.ReplaceAll(strings.ReplaceAll(rules+rest, "\r", ""), "\n", "\r\n"))); err != nil {
+		return err
 	}
 	a.S.UsesFilter = "" // from now on that is this one
 	a.S.Filter = &madeFilter{path, checksum([]byte(rules)), base, when, hide}
@@ -327,6 +327,9 @@ func (a *App) filterState() obj {
 		return v
 	}
 	v["base"], v["hide"] = f.Base, f.Hide
+	if _, held := a.S.Held["filter"]; held {
+		return v
+	}
 	if _, err := os.Stat(f.Path); err != nil {
 		return v
 	}
