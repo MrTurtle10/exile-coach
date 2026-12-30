@@ -362,6 +362,7 @@ func (a *App) useNumbers(on bool) {
 	if r := a.last; r != nil && r.counted != "" {
 		r.Swap, r.Numbers, r.Damage, r.Watch, r.counted, r.Counting = r.guideSays, "", nil, nil, "", false
 		r.Reason, r.Need, r.Warn, r.Next, r.Full = r.guideReason, "", nil, "", nil
+		r.WithRune = ""
 		a.conclude(r)
 	}
 	go a.sums.engine.Stop() // it waits for the question it's working on
@@ -386,6 +387,7 @@ func (a *App) countItem() {
 		r.guideSays, r.guideReason = r.Swap, r.Reason
 	}
 	r.Need, r.Warn, r.Next, r.Full, r.edge, r.failed, r.assumed = "", nil, "", nil, 0, false, assumed
+	r.WithRune = ""
 	r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch = r.guideSays, r.guideReason, "", nil, nil
 	r.counted, r.Counting = key, true
 	a.conclude(r)
@@ -415,6 +417,27 @@ func (a *App) countItem() {
 			better = ""
 		}
 	}
+	var runed struct{ Before, After Sums }
+	var runes []string
+	if err == nil {
+		a.mu.Lock()
+		aim := sure.aim
+		if sure.mapping {
+			aim = 75
+		}
+		text := ""
+		if yours, worn := a.S.Worn[r.slotKey]; worn && r.HasEquipped {
+			text, runes = withRunes(r.Item, yours, got.After.Stats, aim, a.level())
+		}
+		question["slot"] = r.slotKey
+		a.mu.Unlock()
+		if text != "" {
+			question["item"] = text
+			if engine.askInto(question, &runed) != nil {
+				runes = nil
+			}
+		}
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.counted != key { // the calculator was turned off meanwhile
@@ -437,7 +460,15 @@ func (a *App) countItem() {
 			}
 			r.Watch = append(lost, slices.DeleteFunc(r.Watch, func(w string) bool { return strings.HasSuffix(w, wrongWeapon) })...)
 		}
+		tried := *r
 		weigh(r, got.Before, got.After, order, sure)
+		if len(runes) > 0 && r.CanWear && (r.Swap == "keep" || r.Swap == "even") {
+			if weigh(&tried, runed.Before, runed.After, order, sure); tried.Swap == "swap" {
+				if e, first, _, _ := compared(runed.Before, runed.After, order, max(sure.aim, 30)); e.value() >= 8 {
+					r.WithRune = runeSays(runes, e.says(first))
+				}
+			}
+		}
 		aim := sure.aim
 		if sure.mapping {
 			aim = 75

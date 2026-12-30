@@ -49,6 +49,8 @@ func (a *App) fate(r *ItemReport) *Fate {
 	switch {
 	case r.Swap == "swap" || r.Swap == "catch":
 		return &Fate{Word: doWear}
+	case r.WithRune != "":
+		return &Fate{doKeep, r.WithRune}
 	case r.Need != "":
 		return &Fate{doKeep, "You can use it once you have the attributes."}
 	case r.Swap == "later" || r.Verdict == "Keep":
@@ -65,6 +67,9 @@ func (a *App) fate(r *ItemReport) *Fate {
 	}
 	if orb := flaskRoom(it, a.S.Worn[r.slotKey]); orb != "" && (r.Swap == "even" || r.Swap == "keep") {
 		return &Fate{doKeep, "It's a bigger flask than yours. Use an " + orb + " on it, then check it again."}
+	}
+	if slug == "amulet" && it.Rarity == "Rare" && slices.ContainsFunc(it.Mods, func(m string) bool { return strings.HasSuffix(m, " to Spirit") }) {
+		return &Fate{doKeep, "Spirit on an amulet is hard to find, and it pays for one more aura or minion."}
 	}
 	if why := a.wantedLater(it, slug, i); why != "" {
 		return &Fate{doKeep, why}
@@ -263,7 +268,7 @@ func (a *App) certainty(r *ItemReport) (word, why string) {
 
 // conclude fills in what follows from a finished answer. It runs again when the numbers changed the answer.
 func (a *App) conclude(r *ItemReport) {
-	if names, needs := unmet(r.Item); names != "" && (r.Swap == "swap" || r.Swap == "catch") {
+	if names, needs := unmet(r.Item); names != "" && (r.Swap == "swap" || r.Swap == "catch" || r.Swap == "later" && r.Need == "" && r.Item.Level <= a.level()) {
 		r.Swap, r.Need = "later", "Not yet: too little "+names
 		r.Numbers = "It's a good item, but it needs " + needs + ". Save it until you have enough."
 	}

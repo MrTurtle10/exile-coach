@@ -299,7 +299,7 @@ type candidate struct {
 func (a *App) candidates(skill string) (out []candidate) {
 	in := a.socketed(skill)
 	for _, n := range a.fitsHere(skill) {
-		if !a.canCut(n) || contains(in, n) {
+		if !a.canCut(n) || contains(in, n) || gemKinds[n].New > 0 {
 			continue
 		}
 		c := candidate{Name: n}
@@ -386,6 +386,7 @@ type fitRow struct {
 	Needs           string   // the attribute it asks for
 	Short           bool     // you don't have enough of it left
 	Now             bool     // you can cut it now
+	New             bool     `json:",omitempty"` // so new that the calculator doesn't know it
 	Cut             int      // the uncut gem's level. 0 when it isn't cut from one
 	Gain            *float64 `json:",omitempty"` // percent more damage with this skill
 	FullMana        bool     `json:",omitempty"` // only while your mana is above 90%
@@ -422,7 +423,7 @@ func (a *App) fitView() obj {
 		if contains(in, n) {
 			continue
 		}
-		r := fitRow{Name: n, Key: f.skill + "+" + n, Text: gemText[n], Now: a.canCut(n), Cut: gemKinds[n].Tier, Instead: instead[n], Guide: guide[n], Cost: fitting.Add[n]}
+		r := fitRow{Name: n, Key: f.skill + "+" + n, Text: gemText[n], Now: a.canCut(n), Cut: gemKinds[n].Tier, Instead: instead[n], Guide: guide[n], Cost: fitting.Add[n], New: gemKinds[n].New > 0}
 		if free {
 			r.Cost = 0 // skills from a weapon cost no mana
 		}

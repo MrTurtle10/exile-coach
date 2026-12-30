@@ -2,6 +2,23 @@
 
 The release workflow puts the lines of a version into `update.json`, and the app shows them.
 
+## 6.9
+
+- Look ahead on the Build tab: slide to a later level to see the passives, gems and gear that open on the way
+- Unidentified gear gets an answer: whether it's worth identifying for you, and which stats to hope for
+- After a swap it says what to do with the old piece: move it to your other hand, keep, sell, salvage or disenchant
+- An item with an empty socket is also tried with resistance runes. When that makes it better than yours, it says which rune
+- F6 says which rule of your loot filter shows or hides that item, with its name and line. It also warns when the filter has names the game dropped, because the game may then refuse the whole filter
+- Now and Mini name the next permanent reward on your way, and where it is
+- Points to refund come with what each one still does for you, the least useful first
+- Tap an underlined word, such as Magnitude or Exposure, to read what it means
+- Price searches open on the new trade site, pathofexile2.com. If a search opens empty there, turn on "Use the old trade site" in Setup
+- After an update, Now shows once what is new
+- Game data up to patch 1.0.1: the damage calculator, two new support gems and two new uniques
+- Fixed: an item you lack attributes for could say "Save it for level 48" when you were past that level
+- Fixed: a better base for a weapon now goes by its damage, because some later ones are weaker
+- Fixed: the arrow keys now reach the Journal tab
+
 ## 6.8
 
 - Clears out what Edge piles up for the app's window, such as a wallet, shopping and old caches. That was over 500 MB on one PC. It happens when the app opens and the folder is over 100 MB. The window keeps its place and size

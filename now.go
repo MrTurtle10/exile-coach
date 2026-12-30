@@ -123,11 +123,19 @@ func newerBase(base string, level int) string {
 	}
 	for _, n := range slices.Sorted(maps.Keys(bases)) {
 		b := bases[n]
-		if _, known := craftData.bases[n]; known && n == plainBase(n) && b.Kind == was.Kind && b.Armour == was.Armour && b.Grants == was.Grants && b.Level <= level && b.Level > bases[best].Level {
+		if _, known := craftData.bases[n]; known && n == plainBase(n) && b.Kind == was.Kind && b.Armour == was.Armour && b.Grants == was.Grants && b.Level <= level && better(b, bases[best]) {
 			best = n
 		}
 	}
 	return best
+}
+
+// better compares plain bases of one kind. Weapons go by their damage, because a later one can also be weaker.
+func better(b, than Base) bool {
+	if b.DPS > 0 && than.DPS > 0 {
+		return b.DPS > than.DPS
+	}
+	return b.Level > than.Level
 }
 
 // offers lists what can roll on a base at a level, each at the lowest roll of the tier below the best.

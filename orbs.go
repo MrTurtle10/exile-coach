@@ -18,6 +18,7 @@ type OrbReport struct {
 	Why             string
 	Mine            string // what you wear that it's good for
 	Worth           string
+	Unread          bool // it's gear nobody has identified, and Right says whether that's worth it
 }
 
 // orb is what one kind of currency does. The rarities are those it works on. Checked against public 1.0 guides.

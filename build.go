@@ -22,6 +22,14 @@ type counts struct {
 	near     []nearView
 	runes    []runeView
 	missing  []gainRow // supports your guide asks for and you don't have yet
+	give     map[string]giveView
+}
+
+// giveView is what a point you may refund does for you now.
+type giveView struct {
+	Says  string  // what you'd lose. Empty when no number changes
+	Free  bool    // you can take it back now, because nothing hangs on it
+	Value float64 // how much that is, to give the least useful back first
 }
 
 type gainRow struct {
@@ -86,6 +94,12 @@ func (a *App) countBuild() {
 		for _, id := range s.allPoints() {
 			guide[id] = true
 		}
+	}
+	spare := a.refunds()
+	spare = spare[:min(len(spare), 40)]
+	free := map[string]bool{}
+	for _, id := range spare {
+		free[id] = a.loose(id)
 	}
 	missing := map[string][]string{}
 	for _, name := range main {
@@ -161,6 +175,16 @@ func (a *App) countBuild() {
 		}
 	}
 	slices.SortStableFunc(c.runes, func(x, y runeView) int { return cmp.Compare(y.value, x.value) })
+	if err == nil && len(spare) > 0 {
+		var got struct{ Nodes []tryRow }
+		if err = ask("nodes", &got, map[string]any{"ids": spare}); err == nil {
+			c.give = map[string]giveView{}
+			for _, r := range got.Nodes {
+				e := r.effectOf(total, total, main, aim)
+				c.give[r.ID] = giveView{e.says(first), free[r.ID], tidy(-e.value())}
+			}
+		}
+	}
 	for name, l := range missing {
 		var fit struct {
 			Supports []struct {
@@ -264,6 +288,40 @@ func (a *App) fixes(first *upgrade) []Fix {
 	return out[:min(len(out), 10)]
 }
 
+// loose says whether a point can be given back now: every other point must still have a way to the start.
+func (a *App) loose(id string) bool {
+	held := map[string]bool{}
+	for _, m := range []map[string]bool{a.alloc, a.S.Fixed} {
+		for x := range m {
+			if a.has(x) && x != id && len(passives[x].Start) == 0 {
+				held[x] = true
+			}
+		}
+	}
+	// Only the neighbours can lose their way.
+	for _, n := range passives[id].Adj {
+		if !held[n] {
+			continue
+		}
+		seen, todo, home := map[string]bool{n: true}, []string{n}, false
+		for len(todo) > 0 && !home {
+			x := todo[0]
+			todo = todo[1:]
+			for _, y := range passives[x].Adj {
+				home = home || len(passives[y].Start) > 0
+				if held[y] && !seen[y] {
+					seen[y] = true
+					todo = append(todo, y)
+				}
+			}
+		}
+		if !home {
+			return false
+		}
+	}
+	return true
+}
+
 // partOf is how strong a skill is next to your strongest one, from 0 to 1.
 func (a *App) partOf(name string) float64 {
 	if !a.counted() {
@@ -317,7 +375,7 @@ type hitView struct {
 
 // buildView is what the page shows about the build as a whole.
 func (a *App) buildView() obj {
-	v := obj{"busy": a.sums.build.busy, "worth": map[string]string{}, "supports": map[string]float64{}, "near": []nearView{}, "runes": []runeView{}, "hits": []hitView{}, "main": a.S.Main[a.S.Hero], "skills": []string{}}
+	v := obj{"busy": a.sums.build.busy, "worth": map[string]string{}, "supports": map[string]float64{}, "near": []nearView{}, "runes": []runeView{}, "give": map[string]giveView{}, "hits": []hitView{}, "main": a.S.Main[a.S.Hero], "skills": []string{}}
 	if !a.counted() || a.S.NoNumbers {
 		return v
 	}
@@ -340,6 +398,9 @@ func (a *App) buildView() obj {
 	v["hits"], v["skills"] = hits, skills
 	if b := a.buildNow(); b.worth != nil {
 		v["worth"], v["supports"] = b.worth, b.supports
+		if b.give != nil {
+			v["give"] = b.give
+		}
 		if b.near != nil {
 			v["near"] = b.near
 		}

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-//go:embed data/*.json web/index.html web/fonts
+//go:embed data/*.json web/index.html web/fonts CHANGELOG.md
 var files embed.FS
 
 type Passive struct {
@@ -45,6 +45,7 @@ type GemKind struct {
 	Tags   []string `json:"g"` // what a skill is, such as spell, minion or chaos
 	ID     string   `json:"i"` // the game's own id. See gameID
 	Needs  three    `json:"r"` // strength, dexterity and intelligence, in percent of what a gem can ask for
+	New    int      `json:"n"` // a patch brought it and the calculator can't count it yet. See tools/add_new.py
 }
 
 var (

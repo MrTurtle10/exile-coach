@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math/rand"
 	"os"
 	"slices"
@@ -119,7 +120,44 @@ func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
 	if u := a.upgradeFirst(a.gearOverview()); u != nil {
 		out += fmt.Sprintf("upgrade first: %s. %s\n", u.Slot, u.Why)
 	}
+	guide := a.S.Build.Stages // for a moment, the guide has no use for some of the points you hold
+	held := sortedKeys(a.alloc)
+	without := func(l []string) []string {
+		return slices.DeleteFunc(slices.Clone(l), func(id string) bool { return slices.Contains(held[:min(4, len(held))], id) })
+	}
+	a.S.Build.Stages = slices.Clone(guide)
+	for i, st := range guide {
+		st.Main, st.Set1, st.Set2 = without(st.Main), without(st.Set1), without(st.Set2)
+		a.S.Build.Stages[i] = st
+	}
 	a.countBuild()
+	give := a.buildView()["give"].(map[string]giveView)
+	for _, id := range a.refunds() {
+		n, _ := passiveFor(id, a.S.Build.Class, a.S.Build.Ascendancy)
+		out += fmt.Sprintf("  give back: %s, %+v\n", n, give[id])
+		if _, told := give[id]; !told {
+			t.Error(out, "nothing about this point", id, a.sums.build.key == "")
+		}
+	}
+	a.S.Build.Stages = guide
+	if r := a.nextReward(); r != nil {
+		out += fmt.Sprintf("  next reward: %+v\n", *r)
+	}
+	for _, more := range []int{5, 20} {
+		v := a.ahead(x.level + more)
+		out += fmt.Sprintf("  ahead at %d, %d points, part %q\n", v.Level, v.Points, v.Part)
+		for _, r := range v.Rows {
+			out += fmt.Sprintf("      %s: %s | %s\n", r.Kind, r.Title, r.Text)
+		}
+	}
+	for _, class := range sortedKeys(itemClasses) {
+		for _, w := range a.S.Worn {
+			if w.Class == class && a.unread("Item Class: "+class+"\nRarity: Rare\n"+w.Base+"\n--------\nItem Level: 20\n--------\nUnidentified\n") {
+				out += fmt.Sprintf("  unidentified %s: %s, %s\n", w.Base, a.orb.Right, a.orb.Why)
+			}
+		}
+	}
+	a.orb = nil
 	for _, f := range a.fixes(a.upgradeFirst(a.gearOverview())) {
 		out += fmt.Sprintf("  fix %.0f: %s | %s | %s\n", f.value, f.Title, f.Says, f.Why)
 	}
@@ -163,6 +201,17 @@ func (x tried) play(t *testing.T, e *Engine, finds int, own string) {
 		a.last = r
 		a.countItem()
 		out += fmt.Sprintf("  find for %s: %s %v\n      guide alone: %s (%d%% against %d%%), answer: %s. %s %s %v %v\n", r.slotKey, it.Name, it.Mods, was, r.Score, r.Equipped, r.Swap, r.Reason, r.Numbers, r.Damage, r.Watch)
+		if r.WithRune != "" {
+			out += "      rune: " + r.WithRune + "\n"
+		}
+		if r.HasEquipped {
+			before := a.S.Worn
+			a.S.Worn = maps.Clone(before)
+			if a.wear(r.slotKey, it); a.leftView() != nil {
+				out += fmt.Sprintf("      old one: %s, %s. %s\n", a.left.Name, a.left.Word, a.left.Why)
+			}
+			a.S.Worn, a.placed = before, nil
+		}
 		c := itemAnswer(r)
 		out += fmt.Sprintf("      card: %s | %v | %s because %s\n", c.Word, c.Lines, r.Sure, r.SureWhy)
 		has := func(kind string) bool {

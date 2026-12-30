@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
+	"encoding/base64"
 	"encoding/json"
 	"net/url"
 	"os"
@@ -50,15 +53,22 @@ func readTrade(t *testing.T, link string, err error) (q tradeQuery) {
 		t.Error("not escaped", link)
 	}
 	u, err := url.Parse(link)
-	if err != nil || u.Scheme != "https" || u.Host != "www.pathofexile.com" || !strings.HasPrefix(u.Path, "/trade2/search/poe2/") || u.Fragment != "" || len(u.Query()) != 1 {
+	if err != nil || u.Scheme != "https" || u.Host != "pathofexile2.com" || !strings.HasPrefix(u.Path, "/trade/search/poe2/") || u.Fragment != "" || u.RawQuery != "" {
 		t.Fatal(err, link)
 	}
-	d := json.NewDecoder(strings.NewReader(u.Query().Get("q")))
-	if err := d.Decode(&q); err != nil {
+	b, err := base64.RawURLEncoding.DecodeString(link[strings.LastIndex(link, "/")+1:])
+	if err != nil {
 		t.Fatal(err, link)
 	}
-	if q.Query.Status.Option != "securable" || q.Sort["price"] != "asc" || len(q.Query.Stats) != 1 {
-		t.Error(u.Query().Get("q"))
+	z, err := gzip.NewReader(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err, link)
+	}
+	if err := json.NewDecoder(z).Decode(&q.Query); err != nil { // only the query itself, without "query" around it
+		t.Fatal(err, link)
+	}
+	if q.Query.Status.Option != "securable" || len(q.Query.Stats) != 1 {
+		t.Errorf("%+v", q.Query)
 	}
 	for _, f := range q.Query.Stats[0].Filters {
 		if !regexp.MustCompile(`^(explicit\.stat_\d+(\|\d+)?|pseudo\.pseudo_total_\w+)$`).MatchString(f.ID) {
@@ -192,16 +202,21 @@ func TestTradeLink(t *testing.T) {
 	openLink = func(s string) error { opened = s; return nil }
 	defer func() { openLink = openBrowser }()
 	for _, bad := range []string{"http://www.pathofexile.com/trade2/search/poe2/x", "https://www.pathofexile.com.evil.com/trade2/search/poe2/", "https://evil@www.pathofexile.com/trade2/search/poe2/",
-		"https://www.pathofexile.com/my-account", "file:///c:/windows", "calc.exe"} {
+		"https://www.pathofexile.com/my-account", "http://pathofexile2.com/trade/search/poe2/x", "https://pathofexile2.com.evil.com/trade/search/poe2/", "https://pathofexile2.com/account", "file:///c:/windows", "calc.exe"} {
 		if openTrade(bad, nil) == nil || opened != "" {
 			t.Error("opened", bad)
 		}
 	}
 	a, _ := realApp(t, "20")
 	a.check(helmet)
-	if _, err := a.do(request{Action: "price"}); err != nil || !strings.HasPrefix(opened, tradeSite+"Conquerors%20of%20Wraeclast?q=%7B") {
+	if _, err := a.do(request{Action: "price"}); err != nil || !strings.HasPrefix(opened, tradeSite+"Conquerors%20of%20Wraeclast/H4sI") {
 		t.Error(err, opened)
 	}
+	a.do(request{Action: "oldtrade", On: true})
+	if _, err := a.do(request{Action: "price"}); err != nil || !strings.HasPrefix(opened, oldTrade+"Conquerors%20of%20Wraeclast?q=%7B%22query") || !strings.Contains(opened, "sort") {
+		t.Error(err, opened)
+	}
+	a.do(request{Action: "oldtrade"})
 	a.do(request{Action: "league", Text: " hc conquerors  of wraeclast "})
 	if a.league() != "HC Conquerors of Wraeclast" {
 		t.Error(a.league())
@@ -211,7 +226,7 @@ func TestTradeLink(t *testing.T) {
 		t.Error(err)
 	}
 	readTrade(t, opened, nil)
-	if u, _ := url.Parse(opened); u.Path != "/trade2/search/poe2/Bob's league/PL1?x#y" || !strings.Contains(opened, "league%2FPL1%3Fx%23y") {
+	if u, _ := url.Parse(opened); !strings.HasPrefix(u.Path, "/trade/search/poe2/Bob's league/PL1?x#y/") || !strings.Contains(opened, "league%2FPL1%3Fx%23y") {
 		t.Error(opened)
 	}
 	if a.setLeague(strings.Repeat("x", 61)) == nil {

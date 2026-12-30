@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,9 +21,10 @@ import (
 // own browser opens it when they press the button.
 
 const (
-	tradeSite  = "https://www.pathofexile.com/trade2/search/poe2/"
-	maxURL     = 2000 // Windows cuts off addresses that are much longer than this
-	tradeStats = 5    // the most stats to ask for. With more, few items match
+	tradeSite  = "https://pathofexile2.com/trade/search/poe2/"
+	oldTrade   = "https://www.pathofexile.com/trade2/search/poe2/" // the site before December 2026, for when the new one doesn't work
+	maxURL     = 2000                                              // Windows cuts off addresses that are much longer than this
+	tradeStats = 5                                                 // the most stats to ask for. With more, few items match
 )
 
 // tradeLeagues are the trade site's leagues in December 2026. The first one is the default.
@@ -244,13 +248,36 @@ func (s tradeSearch) query() obj {
 	return obj{"query": q, "sort": obj{"price": "asc"}}
 }
 
-func (s tradeSearch) url(league string) (string, error) {
+// packed writes a search the way the new site wants it: only the query, squeezed with gzip, in letters that fit an address.
+func packed(query any) (string, error) {
+	b, err := json.Marshal(query)
+	if err != nil {
+		return "", err
+	}
+	var out bytes.Buffer
+	z := gzip.NewWriter(&out)
+	z.Write(b)
+	z.Close()
+	return base64.RawURLEncoding.EncodeToString(out.Bytes()), nil
+}
+
+func (s tradeSearch) url(league string, old bool) (string, error) {
 	for {
-		b, err := json.Marshal(s.query())
-		if err != nil {
-			return "", err
+		q := s.query()
+		u := ""
+		if old {
+			b, err := json.Marshal(q)
+			if err != nil {
+				return "", err
+			}
+			u = oldTrade + url.PathEscape(league) + "?q=" + strings.ReplaceAll(url.QueryEscape(string(b)), "+", "%20")
+		} else {
+			p, err := packed(q["query"])
+			if err != nil {
+				return "", err
+			}
+			u = tradeSite + url.PathEscape(league) + "/" + p
 		}
-		u := tradeSite + url.PathEscape(league) + "?q=" + strings.ReplaceAll(url.QueryEscape(string(b)), "+", "%20")
 		if len(u) < maxURL {
 			return u, nil
 		}
@@ -272,7 +299,7 @@ func (a *App) league() string {
 
 func (a *App) setLeague(name string) error {
 	name = strings.Join(strings.Fields(name), " ")
-	if len(name) > 60 || strings.ContainsFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) {
+	if len(name) > 60 || name != "" && strings.Trim(name, ". ") == "" || strings.ContainsFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) {
 		return errors.New("that isn't a league name. Copy it from the top of the trade site")
 	}
 	for _, l := range tradeLeagues { // the site wants the exact capitals
@@ -336,11 +363,11 @@ func isMartial(it Item, slug string) bool {
 
 func (a *App) priceURL() (string, error) {
 	if g := parseGem(a.lastText); g != nil && a.gem != nil {
-		return gemSearch(g, a.lastText).url(a.league())
+		return gemSearch(g, a.lastText).url(a.league(), a.S.OldTrade)
 	}
 	if a.last == nil {
 		if name := currencyName(a.lastText); name != "" {
-			return tradeSearch{base: name}.url(a.league())
+			return tradeSearch{base: name}.url(a.league(), a.S.OldTrade)
 		}
 		return "", errors.New("check a piece of gear or a gem first. Then I can look up its price")
 	}
@@ -350,7 +377,7 @@ func (a *App) priceURL() (string, error) {
 		return "", err
 	}
 	s.width(a.S.Width)
-	return s.url(a.league())
+	return s.url(a.league(), a.S.OldTrade)
 }
 
 // width makes a price search ask for less than usual, to find more, or for items as good as yours.
@@ -497,7 +524,7 @@ func (a *App) upgradeURL(slot string) (string, error) {
 			if known {
 				s.base = about[0].(string)
 			}
-			return s.url(a.league())
+			return s.url(a.league(), a.S.OldTrade)
 		}
 		mods = bench{b: a.S.Build, i: i}.rareMods(g.Class) // too early for it, so look for a good rare
 	}
@@ -509,7 +536,7 @@ func (a *App) upgradeURL(slot string) (string, error) {
 	share := progress(st, level) * 0.85 // a little under the guide, because a perfect match is rare and dear
 	if len(mods) == 0 {
 		a.plainUpgrade(&s, *g, level)
-		return s.url(a.league())
+		return s.url(a.league(), a.S.OldTrade)
 	}
 	if now := a.slotNow(slot); now != nil && !a.endgame && wears && itemClasses[worn.Class] == g.Class { // what helps you now, and not what the guide has at the end of the act
 		mods, share = now.Want, 0.85
@@ -533,7 +560,7 @@ func (a *App) upgradeURL(slot string) (string, error) {
 	if wears && itemClasses[worn.Class] == g.Class {
 		s.beat(wants(worn.Mods, worn.Mods, g.Class, statWeight))
 	}
-	return s.url(a.league())
+	return s.url(a.league(), a.S.OldTrade)
 }
 
 // beat raises the bar above the item you wear: one more of the wanted stats, or the same ones at least as high.
@@ -587,7 +614,7 @@ func openTrade(link string, err error) error {
 		return err
 	}
 	u, err := url.Parse(link)
-	if err != nil || u.Scheme != "https" || u.Host != "www.pathofexile.com" || u.User != nil || !strings.HasPrefix(link, tradeSite) {
+	if err != nil || u.Scheme != "https" || u.User != nil || !strings.HasPrefix(link, tradeSite) && !strings.HasPrefix(link, oldTrade) {
 		return errors.New("I only open the official trade site")
 	}
 	return openLink(link)

@@ -303,12 +303,13 @@ func (a *App) saveFilter(base string, hide bool) error {
 		if err != nil {
 			return errors.New("Windows wouldn't let me read that filter")
 		}
-		rest, when = "# From here on: "+base+", as you had it.\n\n"+strings.TrimPrefix(string(raw), "\ufeff"), st.ModTime().Unix()
+		rest, when = "# From here on: "+base+", as you had it.\n\n"+useNewNames(strings.TrimPrefix(string(raw), "\ufeff")), st.ModTime().Unix()
 	}
 	path := filepath.Join(game, ownFilter)
 	if err := os.WriteFile(path, []byte(strings.ReplaceAll(strings.ReplaceAll(rules+rest, "\r", ""), "\n", "\r\n")), 0o644); err != nil {
 		return errors.New("Windows wouldn't let me save the filter in " + game + ". Check that the folder isn't read-only")
 	}
+	a.S.UsesFilter = "" // from now on that is this one
 	a.S.Filter = &madeFilter{path, checksum([]byte(rules)), base, when, hide}
 	return nil
 }
@@ -320,7 +321,7 @@ func (a *App) filterState() obj {
 		a.filtersAt = time.Now()
 	}
 	names, paths := append([]string{}, a.filterNames...), a.filterPaths // the page needs a list, also when there are none
-	v := obj{"names": names, "made": false, "old": false, "base": "", "hide": false, "file": strings.TrimSuffix(ownFilter, ".filter")}
+	v := obj{"names": names, "made": false, "old": false, "base": "", "hide": false, "file": strings.TrimSuffix(ownFilter, ".filter"), "uses": a.S.UsesFilter, "alarm": a.filterAlarm()}
 	f := a.S.Filter
 	if f == nil {
 		return v

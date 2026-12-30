@@ -33,66 +33,69 @@ var errNothing = errors.New("the game copied nothing. Point at an item, or at th
 
 const (
 	windowTitle = "Exile Coach"
-	version     = "6.8"
+	version     = "6.9"
 	address     = "127.0.0.1:47613"
 )
 
 // Saved is what survives a restart.
 type Saved struct {
-	Build     *Build
-	Hero      string
-	LogPath   string
-	Stage     int             // -1 follows your act automatically
-	Fixed     map[string]bool // passives you ticked or unticked by hand
-	Gems      map[string]bool
-	GemsRead  bool // the levels below come from the game. Older versions let you set them by hand
-	Worn      map[string]Item
-	Waiting   []Item
-	Visited   map[string]bool
-	Voice     bool
-	OnTop     bool
-	Mini      bool
-	OneKey    bool // F6 and F7 press Ctrl+C too
-	Tuck      bool // hide the window while another program is in front of the game
-	NoNumbers bool // the damage calculator stays off
-	Started   bool // the getting-started list is done or dismissed
-	Snap      *Snapshot
-	Cleared   bool // the log was cleared while following this character, so it no longer holds the whole story
-	Others    map[string]*Kept
-	Glass     int                          // how solid the window is, in percent. 0 means fully
-	Version   string                       // the version that saved this last
-	GemLevels map[string]map[string]int    // how high your gems are, for each character
-	GemBonus  map[string]map[string]int    // the levels your gear adds to them
-	KnowsKey  bool                         // the player was told which key brings the window back
-	Sockets   map[string]map[string]int    // support sockets of your skills, when you said so
-	GemSeen   map[string]map[string]int    // your level when the app last saw each gem
-	Notes     map[string]string            // what the player wrote down, for each character
-	Newest    map[string]string            // the area each character found last, for its hints
-	League    string                       // where the player trades. Empty means the current league
-	Picked    map[string]map[string]string // which attribute each character's attribute points give
-	Filter    *madeFilter                  `json:",omitempty"` // the loot filter the app saved
-	Planner   map[string]planned           // the Build Planner files the app saved, by file name
-	Keys      []string                     // the keys for the four jobs, see keys.go. Empty means the usual ones
-	GainsRead bool                         // the log was read for permanent rewards
-	Guess     string                       // a character the app picked by itself, until you say it's yours
-	NotMe     []string                     // names that belong to other players
-	TextSize  string                       // small, large, or empty for normal
-	Checked   []Checked                    // the items checked last, newest first
-	Flags     []Flagged                    // answers the player says are wrong
-	NoCard    bool                         // no answer beside the mouse
-	Main      map[string]string            // the skill each character calls the main one
-	Goals     map[string]string            // the one thing each character works towards
-	GoalWhy   map[string]string            // and why, as it was when it was pinned
-	Marks     map[string]string            // waystone lines you judge yourself: "bad" or "fine"
-	Places    map[string]string            // notes about areas, by character and area
-	Colours   bool                         // blue and orange in place of green and red
-	ShopLevel map[string]int               // your level when you last left a town, so new things in shops are news
-	Hired     map[string]int               // how many recruits you had ticked then
-	Width     string                       // how close a price search stays to your item: near, wide, or empty for normal
-	Orbs      map[string]Rate              `json:",omitempty"` // what orbs are worth, from the game's public hourly list
-	OrbsAt    int64                        // the hour that list is for
-	OrbsIn    string                       // and its league
-	GameKeys  bool                         // the keys only work while the game or the app is in front
+	Build      *Build
+	Hero       string
+	LogPath    string
+	Stage      int             // -1 follows your act automatically
+	Fixed      map[string]bool // passives you ticked or unticked by hand
+	Gems       map[string]bool
+	GemsRead   bool // the levels below come from the game. Older versions let you set them by hand
+	Worn       map[string]Item
+	Waiting    []Item
+	Visited    map[string]bool
+	Voice      bool
+	OnTop      bool
+	Mini       bool
+	OneKey     bool // F6 and F7 press Ctrl+C too
+	Tuck       bool // hide the window while another program is in front of the game
+	NoNumbers  bool // the damage calculator stays off
+	Started    bool // the getting-started list is done or dismissed
+	Snap       *Snapshot
+	Cleared    bool // the log was cleared while following this character, so it no longer holds the whole story
+	Others     map[string]*Kept
+	Glass      int                          // how solid the window is, in percent. 0 means fully
+	Version    string                       // the version that saved this last
+	GemLevels  map[string]map[string]int    // how high your gems are, for each character
+	GemBonus   map[string]map[string]int    // the levels your gear adds to them
+	KnowsKey   bool                         // the player was told which key brings the window back
+	Sockets    map[string]map[string]int    // support sockets of your skills, when you said so
+	GemSeen    map[string]map[string]int    // your level when the app last saw each gem
+	Notes      map[string]string            // what the player wrote down, for each character
+	Newest     map[string]string            // the area each character found last, for its hints
+	League     string                       // where the player trades. Empty means the current league
+	UsesFilter string                       // the loot filter you said you use in the game
+	Seen       string                       // the version whose news you have read
+	OldTrade   bool                         // searches open on the trade site from before December 2026
+	Picked     map[string]map[string]string // which attribute each character's attribute points give
+	Filter     *madeFilter                  `json:",omitempty"` // the loot filter the app saved
+	Planner    map[string]planned           // the Build Planner files the app saved, by file name
+	Keys       []string                     // the keys for the four jobs, see keys.go. Empty means the usual ones
+	GainsRead  bool                         // the log was read for permanent rewards
+	Guess      string                       // a character the app picked by itself, until you say it's yours
+	NotMe      []string                     // names that belong to other players
+	TextSize   string                       // small, large, or empty for normal
+	Checked    []Checked                    // the items checked last, newest first
+	Flags      []Flagged                    // answers the player says are wrong
+	NoCard     bool                         // no answer beside the mouse
+	Main       map[string]string            // the skill each character calls the main one
+	Goals      map[string]string            // the one thing each character works towards
+	GoalWhy    map[string]string            // and why, as it was when it was pinned
+	Marks      map[string]string            // waystone lines you judge yourself: "bad" or "fine"
+	Places     map[string]string            // notes about areas, by character and area
+	Colours    bool                         // blue and orange in place of green and red
+	ShopLevel  map[string]int               // your level when you last left a town, so new things in shops are news
+	Hired      map[string]int               // how many recruits you had ticked then
+	Width      string                       // how close a price search stays to your item: near, wide, or empty for normal
+	Orbs       map[string]Rate              `json:",omitempty"` // what orbs are worth, from the game's public hourly list
+	OrbsAt     int64                        // the hour that list is for
+	OrbsIn     string                       // and its league
+	GameKeys   bool                         // the keys only work while the game or the app is in front
 }
 
 // Kept is what you ticked and loaded for a character you aren't playing now.
@@ -169,6 +172,12 @@ type App struct {
 	filterFor         *Build // what filterSum was worked out for
 	filterHide        bool
 	filterSum         string
+	filterRead        *readFilterFile // the filter you use, taken apart
+	filterStat        time.Time
+	why               *whyView // which of its rules the last check meets
+	whyFor            string
+	left              *leftover // what to do with the piece you just took off
+	news              []string  // what this version brought, until you have read it
 	mappedAt          time.Time // when that waystone was checked
 	mapUsed           bool      // and whether you've gone in
 	orb               *OrbReport
@@ -206,6 +215,7 @@ func newApp(dir string) *App {
 			os.WriteFile(filepath.Join(dir, "state.before-update.json"), b, 0o600)
 		}
 	}
+	a.news = a.whatsNew()
 	a.S.Version = version
 	a.sums = counter{engine: newEngine(dir), wake: make(chan bool, 1)}
 	a.sums.engine.off.Store(a.S.NoNumbers)
@@ -678,7 +688,8 @@ func (a *App) view() obj {
 	first := a.upgradeFirst(gear)
 	have, left := a.rewardTotals()
 	extra := obj{"fixes": a.fixes(first), "whole": a.buildView(), "deep": a.deepView(), "goal": a.S.Goals[a.S.Hero], "goalWhy": a.S.GoalWhy[a.S.Hero], "foes": a.foes(a.area), "pace": a.pace(), "inTown": a.inTown(),
-		"recap": a.recap, "totals": obj{"have": have, "left": left}, "trials": a.trials(), "place": a.placeNote(), "mapSteps": a.mapSteps(), "orb": a.orb, "rates": a.rateList(), "colours": a.S.Colours, "width": a.S.Width}
+		"recap": a.recap, "totals": obj{"have": have, "left": left}, "trials": a.trials(), "place": a.placeNote(), "mapSteps": a.mapSteps(), "orb": a.orb, "rates": a.rateList(), "colours": a.S.Colours, "width": a.S.Width,
+		"why": a.filterWhy(), "oldTrade": a.S.OldTrade, "news": a.news, "nextReward": a.nextReward(), "left": a.leftView()}
 	v := obj{"overview": gear, "upgrade": first, "stuck": a.stuck(first), "version": version, "heroes": heroes, "hero": a.S.Hero, "level": 0, "area": areas[a.area].Name, "act": a.act, "log": a.S.LogPath, "logError": a.logErr, "keyErrors": a.keyErrs,
 		"voice": a.S.Voice, "onTop": a.S.OnTop, "alerts": a.alerts, "item": a.last, "big": a.last.bigNumber(), "gem": a.gem, "map": a.mapped, "tablet": a.tablet, "worn": a.S.Worn, "waiting": a.S.Waiting, "stagePick": a.S.Stage, "waitingFor": a.wantLink, "tracking": a.tracking, "newHero": a.newHero, "guess": a.S.Guess != "" && a.S.Guess == a.S.Hero, "areaLevel": a.areaLevel, "mini": a.S.Mini, "oneKey": a.S.OneKey, "tuck": a.S.Tuck, "calculator": !a.S.NoNumbers, "started": a.S.Started, "town": strings.HasSuffix(a.area, "_town"), "update": a.update, "quests": a.questsHere(), "route": a.here(), "guide": a.areaGuide(), "army": a.army(), "missed": a.missed(), "errands": a.errandsHere(), "asked": a.asked(), "people": towns[a.area].People, "matches": a.matches(), "matched": a.matched(), "resistAim": resistAim(a.act, a.endgame), "saveNote": a.wantNote, "ready": a.ready, "planned": a.planned, "wrongClass": a.wrongClass(), "resist": a.resistances(), "placed": a.placed, "scanning": a.scanned != nil, "redo": a.redo, "run": a.run, "soon": a.comingUp(), "checks": a.readyCheck(), "rewards": a.rewardList(), "note": a.S.Notes[a.S.Hero], "league": a.league(), "leagues": tradeLeagues, "diary": a.diaryView(), "xp": a.xpHere(), "glass": a.S.Glass, "through": a.through, "numbers": a.numbersView(), "acts": a.actTimes(), "keys": a.keys(), "textSize": a.S.TextSize, "checked": a.checkedList(), "flagged": a.isFlagged(), "card": !a.S.NoCard, "gameKeys": a.S.GameKeys, "build": nil}
 	maps.Copy(v, extra)
@@ -775,7 +786,7 @@ func (a *App) check(text string) (string, error) {
 	if why := cantTell(text, a.S.Build); why != "" {
 		return "Gear", errors.New(why)
 	}
-	if a.checkThing(text) {
+	if a.checkThing(text) || a.unread(text) {
 		return "Gear", nil
 	}
 	return "Gear", a.checkItem(text)
@@ -1387,6 +1398,16 @@ func (a *App) do(r request) (any, error) {
 			r.Text = ""
 		}
 		a.S.TextSize = r.Text
+	case "oldtrade":
+		a.S.OldTrade = r.On
+	case "usesfilter": // Text is the loot filter you use in the game
+		if r.Text == "" || a.filterPaths[r.Text] != "" {
+			a.S.UsesFilter = r.Text
+		}
+	case "ahead": // Value is the level you want to look at
+		return a.ahead(r.Value), nil
+	case "news":
+		a.S.Seen, a.news = version, nil
 	case "undo":
 		a.undo()
 	case "resume":

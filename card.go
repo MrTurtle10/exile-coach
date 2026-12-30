@@ -78,6 +78,14 @@ func (a *App) answer(problem string) *mouseCard {
 		return c
 	case a.orb != nil:
 		c := &mouseCard{Word: "Use it", Kind: "good", Name: a.orb.Name, Rarity: "Normal"}
+		if a.orb.Unread {
+			c.Word = "Identify it"
+			if a.orb.Right == "no" {
+				c.Word, c.Kind = "Not worth much to you", "no"
+			}
+			c.add("", "%s", a.orb.Why)
+			return c
+		}
 		switch a.orb.Right {
 		case "yes":
 			c.add("ok", "On %s.", a.orb.For)
@@ -130,6 +138,8 @@ func (r *ItemReport) word() (text, kind string) {
 		return "Swap it", "good"
 	case r.Swap == "catch":
 		return "Swap it, but read this", "wait"
+	case r.WithRune != "":
+		return "Better with a rune", "wait"
 	case r.Swap == "even":
 		return "No need to swap", "no"
 	case r.Swap == "keep":

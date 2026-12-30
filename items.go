@@ -57,6 +57,7 @@ type ItemReport struct {
 	Warn                  []string `json:",omitempty"` // what wearing it would cost
 	Next                  string   `json:",omitempty"` // your resistances once the next act starts
 	Full                  []Change `json:",omitempty"` // what 20% quality would add
+	WithRune              string   `json:",omitempty"` // the rune that would make it better than yours
 	edge                  float64  // what the calculated change is worth, in percent of damage
 	failed, assumed       bool     // the numbers didn't work, or used the guide's gems
 }
